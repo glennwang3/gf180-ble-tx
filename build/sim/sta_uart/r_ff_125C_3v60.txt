@@ -1,0 +1,18 @@
+CORNER ff_125C_3v60
+worst slack max 106.95
+worst slack min 0.67
+tns max 0.00
+min_delay/hold group asynchronous
+
+                                     Required  Actual
+Endpoint                               Delay   Delay   Slack
+------------------------------------------------------------
+_2566_/RN (gf180mcu_fd_sc_mcu7t5v0__dffrnq_1)    4.46   13.51    9.04 (MET)
+
+min_delay/hold group clk
+
+                                     Required  Actual
+Endpoint                               Delay   Delay   Slack
+------------------------------------------------------------
+_2408_/D (gf180mcu_fd_sc_mcu7t5v0__dffq_1)    4.53    5.19    0.67 (MET)
+

@@ -1,38 +1,81 @@
 #!/usr/bin/env python3
-"""RC extraction of the PLL_COMPACT RF / supply partition: VCO (+XOR, Schottky path), RF_CONV_PA, prescaler,
+"""RC extraction of the PLL_COMPACT RF / supply partition: low-cap Schottky VCO, RF_CHAIN_PA, prescaler,
 VCO_REG_L, PLL_BIAS and ALL top-level routing.  Writes pex_rf/RF_PART_rcpex.spice (subckt RF_PART)."""
 import os
 import subprocess
 import klayout.db as db
+import json
 import build_top as BT
+from route_top import chain_label
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, os.environ.get("PEX_OUT", "pex_rf"))
-KEEP = tuple(os.environ.get("PEX_KEEP", "vco,conv,prescaler,reg,bias").split(","))
+import lm  # noqa: E402
+# 5LM (lm.LM5 + PINS8, default): PLL_C5 from layout/lm5, labels on Metal5 (81/10), the 5LM Schottky-fix tech;
+# MT-labelled ports below move to their route5 positions (CORE_CLK / VDD_VCO hand routes on M5).
+L5 = lm.LM5 and BT.PINS8
+DIRJ = lm.OUT if L5 else HERE
+OUT = os.path.join(DIRJ, os.environ.get("PEX_OUT", "pex_rf"))
+KEEP = tuple(os.environ.get("PEX_KEEP", "vco,chain,prescaler,reg,bias" + (",vtn" if L5 else "")).split(","))
+_land = json.load(open(os.path.join(DIRJ, BT.PINS_JSON)))["land"]
+# VSS port: c2 = the PA ground landing (chain local x 60), where the E03 vss pin now is (lvs_top.py VSS_PIN);
+# PEX_VSS=chain puts it on the first chain landing (x 10) as in pex_rf_c2 and older extractions
+_vss_chain = [(x, y) for n, b, x, y in _land if n == "VSS" and b == "chain"]
+VSS_CHAIN = _vss_chain[-1] if os.environ.get("PEX_VSS", "pa" if BT.C2 else "chain") == "pa" else _vss_chain[0]
+CPI_BIAS = next((x, y) for n, b, x, y in _land if n == "CP_IBIAS" and b == "bias")      # MT escape landings
+TB_BIAS = next((x, y) for n, b, x, y in _land if n == "TAIL_BIAS" and b == "bias")
 PORTS = [  # name, (layer, dt), x, y
-    ("VDD", (53, 10), 146.12, -75.07), ("VSS", (53, 10), 1.68, -79.51), ("VCTRL", (46, 10), 150.9, -89.47),
-    ("VDD_VCO", (81, 10), 5.0, -1.75), ("CORE_CLK", (53, 10), -7.31, 20.0), ("PRESCALED", (53, 10), 4.33, 30.58),
-    ("MC", (46, 10), 10.0, 24.26), ("PA_DRAIN", (46, 10), -52.80, -74.30), ("D1", (34, 10), -47.20, -73.22),
-    ("XP", (42, 10), -19.02, -44.03), ("XN", (42, 10), -12.72, -43.0), ("TAIL_BIAS", (53, 10), 108.2, 19.8),
-    ("CP_IBIAS", (53, 10), 108.2, 32.6), ("VTUNE", (34, 10), -12.20, 14.18), ("RF_OUT", (34, 10), -24.83, 4.79),
+    ("VDD", (53, 10), 146.12, -75.07), ("VSS", (53, 10), *VSS_CHAIN), ("VCTRL", (46, 10), 150.9, -89.47),
+    ("VDD_VCO", (53, 10), 5.0, -1.75), ("CORE_CLK", (53, 10), -8.0, 20.0), ("PRESCALED", (53, 10), 4.33, 30.58),
+    ("MC", (46, 10), 10.0, 24.26), ("PA_DRAIN", (46, 10), *chain_label("PA_DRAIN")), ("D1", (34, 10), *chain_label("D1")),
+    ("RF_DRV1", (42, 10), -25.0, 5.5), ("TAIL_BIAS", (53, 10), *TB_BIAS),
+    ("CP_IBIAS", (53, 10), *CPI_BIAS), ("VTUNE", (34, 10), -11.70, 14.18),
     ("DOUBLER_K", (34, 10), -8.98, 3.975), ("MIM_TOP", (34, 10), -15.85, 4.25),
-    ("O1N", (36, 10), -8.42, -9.25), ("O1P", (36, 10), -11.52, -9.25), ("O2N", (36, 10), -7.72, -12.61),
-    ("O2P", (36, 10), -12.22, -12.61), ("O3N", (36, 10), -5.58, -15.97), ("O3P", (36, 10), -14.36, -15.97),
-    ("O4N", (36, 10), -4.48, -19.33), ("O4P", (36, 10), -15.46, -19.33),
+    ("O1P", (34, 10), -3.47, 6.31), ("O1N", (34, 10), -3.79, 4.84), ("O2N", (34, 10), 3.33, -5.31),
+    ("O2P", (36, 10), 0.3, 6.85), ("O3N", (34, 10), 3.33, 4.69), ("O3P", (36, 10), -0.44, -5.85),
+    ("O4N", (34, 10), -3.47, -3.69), ("O4P", (34, 10), -3.79, -5.16),
 ]
 
 LOOP_PORTS = [("VDD", (53, 10), 146.12, -75.07), ("VSS", (53, 10), 108.2, 15.0), ("VCTRL", (46, 10), 150.9, -89.47),
-              ("VDD_VCO", (81, 10), 5.0, -1.75), ("REF_1M", (36, 10), 89.11, 32.10), ("FB_1M", (42, 10), 75.5, 32.10),
-              ("UPB", (53, 10), 80.80, 30.47), ("DN", (53, 10), 83.45, 29.52), ("CP_IBIAS", (53, 10), 108.2, 32.6),
-              ("TAIL_BIAS", (53, 10), 108.2, 19.8)]
+              ("VDD_VCO", (53, 10), 5.0, -1.75), ("REF_1M", (36, 10), 89.11, 32.10), ("FB_1M", (42, 10), 75.5, 32.10),
+              ("UPB", (53, 10), 80.80, 30.47), ("DN", (53, 10), 83.45, 29.52), ("CP_IBIAS", (53, 10), *CPI_BIAS),
+              ("TAIL_BIAS", (53, 10), *TB_BIAS)]
+if BT.PFD_TS:      # TS_PFD: REF_1M / UPB / DN ports on its pin landings (MetalTop)
+    LOOP_PORTS = [((n, (53, 10), *BT.ts_pt({"REF_1M": "R", "UPB": "UPB", "DN": "DN"}[n]))
+                   if n in ("REF_1M", "UPB", "DN") else (n, ld, x, y)) for n, ld, x, y in LOOP_PORTS]
+if BT.C2:
+    # c2 frame: regulator / bias / divider ports move with their block; VCTRL and MC sit on the new hand routes
+    _hr = json.load(open(os.path.join(DIRJ, BT.PINS_JSON)))["hr"]
+
+    def _c2(n, ld, x, y):
+        if n in ("VCTRL", "MC"):
+            return (n, ld, *_hr[n])
+        if n == "VDD":
+            return (n, ld, *BT.mv("reg", x, y))
+        if n == "VSS" and (x, y) == (108.2, 15.0):
+            return (n, ld, *BT.mv("bias", x, y))
+        if n == "FB_1M":
+            return (n, ld, *BT.mv("divider", x, y))
+        return (n, ld, x, y)
+    PORTS = [_c2(*p) for p in PORTS]
+    LOOP_PORTS = [_c2(*p) for p in LOOP_PORTS]
+if L5:
+    # 5LM loop partition: + glue_a (the on-chip 1 MHz reference = clk / 8, reset by reset_n): ports CLK_8M / RST_N on
+    # glue_a's clk / rst_n landings; REF_1M is then driven by the chip (its label stays as a probe port)
+    if os.environ.get("PEX_LOOP"):
+        LOOP_PORTS = LOOP_PORTS + [(n, (81, 10), *next((x, y) for nn, b, x, y in _land if nn == n and b == "glue_a"))
+                                   for n in ("CLK_8M", "RST_N")]
+    _p5 = {"CORE_CLK": (-8.1, 20.0), "VDD_VCO": tuple(_hr["VDD_VCO"])}
+    PORTS = [(n, (81, 10) if ld == (53, 10) else ld, *(_p5.get(n, (x, y)))) for n, ld, x, y in PORTS]
+    LOOP_PORTS = [(n, (81, 10) if ld == (53, 10) else ld, *(_p5.get(n, (x, y)))) for n, ld, x, y in LOOP_PORTS]
+    PORTS.append(("DAC_M", (81, 10), *next((x, y) for n, b, x, y in _land if n == "DAC_M" and b == "vtn")))
 if os.environ.get("PEX_LOOP"):
     PORTS = LOOP_PORTS
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    ly = db.Layout(); ly.read(os.path.join(HERE, "PLL_COMPACT.gds"))
-    top = ly.cell("PLL_COMPACT")
+    ly = db.Layout(); ly.read(os.path.join(DIRJ, BT.TOP + ".gds"))
+    top = ly.cell(BT.TOP)
     keep_cells = {BT.PLACE[k][1] for k in KEEP}
     for inst in list(top.each_inst()):
         if inst.cell.name.split("$")[0] not in keep_cells:
@@ -49,8 +92,7 @@ def main():
     gds = os.path.join(OUT, CELL + ".gds")
     ly.write(gds)
     rc = os.path.join(OUT, "magicrc_e")
-    open(rc, "w").write("crashbackups stop\ntech load {/foss/designs/pll_integration_repo/build/tech/gf180mcuE.tech}\n"
-                        "scalegrid 1 10\ndrc off\n")
+    open(rc, "w").write(f"crashbackups stop\ntech load {{{lm.TECH}}}\nscalegrid 1 10\ndrc off\n")
     tcl = f"""gds read {gds}
 load {CELL}
 select top cell
@@ -69,6 +111,14 @@ quit -noprompt
     open(os.path.join(OUT, "ext.tcl"), "w").write(tcl)
     subprocess.run(f"cd {OUT} && magic -dnull -noconsole -rcfile magicrc_e ext.tcl > magic.log 2>&1", shell=True)
     sp = open(os.path.join(OUT, CELL + "_rcpex.spice")).read()
+    if os.environ.get("PEX_LOOP"):
+        # sim/lock/*.py and sim/tx/tx_loop.py instantiate LOOP_PART by position: keep the port order fixed
+        import re
+        hdr = ".subckt LOOP_PART VDD_VCO VDD VSS UPB DN CP_IBIAS TAIL_BIAS REF_1M FB_1M VCTRL" +             (" CLK_8M RST_N" if L5 else "")
+        m = re.search(r"^\.subckt LOOP_PART [^\n]*(\n\+[^\n]*)*", sp, re.M)        # incl. continuation lines
+        assert set(m.group(0).replace("\n+", " ").split()[2:]) == set(hdr.split()[2:]), m.group(0)
+        sp = sp.replace(m.group(0), hdr, 1)
+        open(os.path.join(OUT, CELL + "_rcpex.spice"), "w").write(sp)
     print("subckt line:", [l for l in sp.splitlines() if l.startswith(".subckt")][:1])
     print("devices X:", sum(1 for l in sp.splitlines() if l.startswith("X")), " R:", sum(1 for l in sp.splitlines() if l.startswith("R")),
           " C:", sum(1 for l in sp.splitlines() if l.startswith("C")))

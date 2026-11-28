@@ -11,11 +11,12 @@ prescaler and an integer-N divider close the feedback loop. A 6-bit `CFG` word
 selects the BLE channel. The digital block receives packets over a 1 Mbaud
 UART and produces a signed GFSK modulation word for the DAC.
 
-The integrated top cell, `PLL_COMPACT`, is in [build/](build/README.md). It
-holds the PLL, the VCO supply regulator, on-chip bias, loop filter, RF converter
-and PA device, and the UART/modulator. The PLL block layouts are in
-[PLL/analog/](PLL/analog/README.md). The DAC, pad ring and metal fill are not
-integrated yet. See [docs/plan.md](docs/plan.md) for the original project plan.
+The tapeout top cell, `E03` (Chipathon 2026 team E03), is in [build/](build/README.md)
+as `build/gds/E03.gds`, on **gf180mcuD** with the shuttle's 5-metal stack (MIM-B on Metal4/Metal5). It is
+the 705 × 1110 µm block CV7 of the pad ring, with eight pins. It holds the PLL with the low-cap Schottky-doubler VCO,
+the VCO supply regulator, on-chip bias, the loop filter, the on-chip 1 MHz reference and channel select, the VTUNE
+DAC, an RF buffer chain with the PA device, and the UART/modulator. The PLL block layouts are in
+[PLL/analog/](PLL/analog/README.md). See [docs/plan.md](docs/plan.md) for the original project plan.
 
 ## Layout
 
@@ -26,7 +27,7 @@ integrated yet. See [docs/plan.md](docs/plan.md) for the original project plan.
 | `analog/`  | xschem schematics, ngspice/Xyce testbenches, layouts for DCO, PA, dividers |
 | `digital/` | Verilog modulator, FLL calibration, SPI; cocotb tests; LibreLane config |
 | `PLL/analog/` | Current PLL block layouts, extracted netlists and Xschem sheets |
-| `build/`   | `PLL_COMPACT` integration: layout, LVS reference, build scripts, verification, post-PEX lock sims |
+| `build/`   | `E03` tapeout integration: GDS, LVS reference, build and export scripts, verification, post-PEX sims |
 | `tapeout/` | Chip top-level in the shuttle template, DRC/LVS runs |
 | `board/`   | KiCad bring-up board: crystal, RF match, antenna |
 
@@ -51,17 +52,32 @@ block has a GDS and an extracted SPICE netlist. Details are in
 
 ## Top-level integration (`build/`)
 
-`build/` holds `PLL_COMPACT`, a compact integration of the PLL blocks, the
-3.3 V VCO supply regulator, a bias block (2.5 µA charge-pump current, 1.7 V
-TAIL_BIAS), a stacked loop filter (440 kΩ, 143.6 pF, 1.29 pF), the RF converter
-and PA device, and the BLE UART/modulator, on the six-metal GF180MCU E stack.
-It replaces the first integration, `A01_topcell` (commit f8b50d8). Details,
-checks and rebuild commands are in [build/README.md](build/README.md).
+`build/gds/E03.gds` (top cell `E03`) integrates:
 
-- **Checks:** DRC 78, all inherited from the VCO (OFFGRID, DF.9). Full-chip LVS matches uniquely (22,912 devices). The connectivity check finds no problems.
-- **Post-PEX lock (SS, 125 °C):** channel 0 locks within ±50 kHz at 498 µs; a hop to channel 15 locks 478 µs after the hop.
-- **LVS config:** the root [`lvs_config.json`](lvs_config.json) points at `build/gds/PLL_COMPACT.gds` and the reference netlists in `build/spice/`.
-- **Open:** the PA converter fails after extraction (needs a CML pre-amp), channels 34–39 are out of tuning range at SS/125 °C, and the A01 PFD has no frequency detection (slow acquisition).
+- the low-cap Schottky-doubler VCO;
+- a graded self-biased buffer chain and the 50 µm class-C PA device;
+- the A01 prescaler, divider and charge pump;
+- a three-state TSPC PFD with frequency detection (`TS_PFD`, Centurelli et al., Fig. 4);
+- the 3.3 V VCO supply regulator (VDD_VCO = 1.40 V + 0.65·VCTRL);
+- a bias block;
+- a stacked loop filter (440 kΩ, 143.6 pF, C1 10 pF);
+- the on-chip glue: the 1 MHz reference (`clk` / 8), the channel word (BLE channel 37), the VTUNE DAC and the pad
+  control ties;
+- the BLE UART/modulator.
+
+- **Process:** gf180mcuD, five metals (Metal1..Metal5, 11 kÅ top metal), MIM-B between Metal4 and Metal5, KLayout DRC
+  variant D. There is no MetalTop or Via5.
+- **Frame:** a 0/0 layer rectangle covers (0, 0)..(705, 1110) µm. All other cells carry the `E03_` prefix.
+- **Pins:** the `info.yaml` pins (`vdd`, `vss`, `reset_n`, `clk`, `clk_fdbk`, `v_ctrl`, `Tx`, `ANT`) and the pad
+  control ties, all on the top edge. `v_ctrl` carries VTUNE through 100 kΩ.
+- **Checks:** DRC 0 and antenna 0 (variant D). LVS against `build/spice/` matches uniquely (23,375 devices,
+  12,846 nets). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/E03.gds`.
+- **After PEX:** BLE channel 37 is reached at TT/27 (+4.3 dBm), FF/−40 (+3.7 dBm) and TT/125 (+3.5 dBm). A
+  pins-only DC run of the whole extracted chip gives VTUNE 1.20 V.
+- **Open:** SS/85 °C tops out at 2.35 GHz, below the BLE band. The harmonics need an off-chip low-pass filter.
+  Details are in [build/README.md](build/README.md).
+
+Earlier integrations on a six-metal stack (superseded): commits a347b34, ac855a7, f8b50d8 and b418248.
 
 ## Golden model
 

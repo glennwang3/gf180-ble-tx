@@ -1,0 +1,52 @@
+* E03 analog cells (layout/dac/build_dac.py)
+.subckt DACR DT D0 D1 D2 D3 D4 D5 D6 D7 M VSS
+XRDA_0 DT XT VSS ppolyf_u_1k r_width=1u r_length=20u
+XRDA_1 N0 XT VSS ppolyf_u_1k r_width=1u r_length=19u
+XRDA_2 N0 X0 VSS ppolyf_u_1k r_width=1u r_length=19u
+XRDA_3 D0 X0 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRDA_4 N0 N1 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRDA_5 X1 N1 VSS ppolyf_u_1k r_width=1u r_length=19u
+XRDA_6 X1 D1 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRDA_7 N2 N1 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRDA_8 N2 X2 VSS ppolyf_u_1k r_width=1u r_length=19u
+XRDA_9 D2 X2 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRDA_10 N2 N3 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRDA_11 X3 N3 VSS ppolyf_u_1k r_width=1u r_length=19u
+XRDA_12 X3 D3 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRDA_13 N4 N3 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRDB_0 N4 X4 VSS ppolyf_u_1k r_width=1u r_length=19u
+XRDB_1 D4 X4 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRDB_2 N4 N5 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRDB_3 X5 N5 VSS ppolyf_u_1k r_width=1u r_length=19u
+XRDB_4 X5 D5 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRDB_5 N6 N5 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRDB_6 N6 X6 VSS ppolyf_u_1k r_width=1u r_length=19u
+XRDB_7 D6 X6 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRDB_8 N6 N7 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRDB_9 X7 N7 VSS ppolyf_u_1k r_width=1u r_length=19u
+XRDB_10 X7 D7 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRDB_11 RA N7 VSS ppolyf_u_1k r_width=1u r_length=19u
+XRDB_12 RA M VSS ppolyf_u_1k r_width=1u r_length=19u
+XRDB_13 VSS M VSS ppolyf_u_1k r_width=1u r_length=2u
+XRDB_14 VSS M VSS ppolyf_u_1k r_width=1u r_length=2u
+.ends DACR
+
+.subckt VTN M VDD VSS VTUNE
+XRVT_0 VSS VTUNE VSS ppolyf_u_1k r_width=1u r_length=4u
+XRVT_1 VDD VTUNE VSS ppolyf_u_1k r_width=1u r_length=6.65u
+XRVT_2 RC1 VTUNE VSS ppolyf_u_1k r_width=1u r_length=11.23u
+XRVT_3 RC1 RC2 VSS ppolyf_u_1k r_width=1u r_length=11.23u
+XRVT_4 RC3 RC2 VSS ppolyf_u_1k r_width=1u r_length=11.23u
+XRVT_5 RC3 RC4 VSS ppolyf_u_1k r_width=1u r_length=11.23u
+XRVT_6 M RC4 VSS ppolyf_u_1k r_width=1u r_length=11.23u
+XCT VTUNE VSS cap_nmos_03v3 c_length=13u c_width=21u
+.ends VTN
+
+.subckt VCR VCTRL V_CTRL_PAD VSS
+XRVC_0 VCTRL a1 VSS ppolyf_u_1k r_width=1u r_length=19.27u
+XRVC_1 a2 a1 VSS ppolyf_u_1k r_width=1u r_length=19.27u
+XRVC_2 a2 a3 VSS ppolyf_u_1k r_width=1u r_length=19.27u
+XRVC_3 a4 a3 VSS ppolyf_u_1k r_width=1u r_length=19.27u
+XRVC_4 a4 V_CTRL_PAD VSS ppolyf_u_1k r_width=1u r_length=19.27u
+.ends VCR
+

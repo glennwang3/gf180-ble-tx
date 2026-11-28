@@ -1,0 +1,18 @@
+#!/bin/bash
+# route PLL_C5 + DRC (variant D); optional LVS with ITER_LVS=1.  Log: iter5.log
+cd /foss/designs/pll_compact/layout
+export FLOOR=c2 PFD_VARIANT=ts LF_VARIANT=c10
+R=$PDK_ROOT/$PDK/libs.tech/klayout/tech/drc/run_drc.py
+echo "$(date +%T) route"
+python3 route5.py > lm5/route5.log 2>&1
+grep -E "wrote|routing failed|Traceback" lm5/route5.log | tail -2
+cd lm5
+rm -rf drc_c5
+python3 $R --path=PLL_C5.gds --variant=D --topcell=PLL_C5 --run_dir=drc_c5 --thr=4 --run_mode=deep > drc_c5.log 2>&1
+python3 /foss/designs/Diff_VCO_Second_Layout/vco_xor_layout/lyrdb_summary.py drc_c5/*_main.lyrdb > drc_c5.out 2>&1
+echo "$(date +%T) DRC: $(grep TOTAL drc_c5.out)"
+if [ "$ITER_LVS" = "1" ]; then
+  (cd .. && python3 lvs_top.py > lm5/lvs_c5.log 2>&1)
+  echo "$(date +%T) LVS: $(grep -E 'Final result' lvs_c5.log | tail -1)"
+fi
+echo ITERDONE

@@ -1,0 +1,8 @@
+* E03_VCR: LVS reference of GDS cell E03_VCR (from ref_VCR.spice, subckt VCR)
+.subckt E03_VCR VCTRL V_CTRL_PAD VSS
+XRVC_0 VCTRL a1 VSS ppolyf_u_1k r_width=1u r_length=19.27u
+XRVC_1 a2 a1 VSS ppolyf_u_1k r_width=1u r_length=19.27u
+XRVC_2 a2 a3 VSS ppolyf_u_1k r_width=1u r_length=19.27u
+XRVC_3 a4 a3 VSS ppolyf_u_1k r_width=1u r_length=19.27u
+XRVC_4 a4 V_CTRL_PAD VSS ppolyf_u_1k r_width=1u r_length=19.27u
+.ends E03_VCR

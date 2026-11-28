@@ -1,0 +1,264 @@
+chip_op_final: tt27 VDD 3.3 DC operating point (pins only)
+vdd_vco             3.1031
+vctrl               2.6188
+tail_bias           2.3088
+cp_ibias            0.7143
+vtune               1.1996
+dac_m               0.0510
+ref_1m              0.0000
+fb_1m               0.0000
+core_clk            1.5322
+prescaled           1.6210
+prescaled_n         0.4062
+rst                 3.3000
+upb                 0.0000
+dn                  1.9234
+vctl_pad            1.1877
+fdbk                0.0000
+mc                  0.0000
+dac_d0              3.2481
+dac_d1              3.2728
+dac_d2              3.2839
+dac_d3              3.2871
+dac_d4              3.2840
+dac_d5              3.2729
+dac_d6              3.2482
+dac_d7              0.0199
+dac_dt              0.0402
+clk_pu              0.0000
+clk_pd              0.0000
+tx_pu               3.3000
+tx_pd               0.0000
+reset_n_pu          3.3000
+reset_n_pd          0.0000
+clk_fdbk_oe         3.3000
+clk_fdbk_ie         0.0000
+clk_fdbk_pu         0.0000
+clk_fdbk_pd         0.0000
+clk_fdbk_cs         0.0000
+clk_fdbk_sl         3.3000
+clk_fdbk_pdrv0      0.0000
+clk_fdbk_pdrv1      0.0000
+e.xchip.x198.ec_moscap#branch    0.0000 mA
+e.xchip.x308.ec_moscap#branch    0.0000 mA
+e.xchip.x641.ec_moscap#branch    0.0000 mA
+e.xchip.x762.ec_moscap#branch    0.0000 mA
+e.xchip.x977.ec_moscap#branch    0.0000 mA
+e.xchip.x1063.ec_moscap#branch    0.0000 mA
+e.xchip.x1171.ec_moscap#branch    0.0000 mA
+e.xchip.x1501.ec_moscap#branch    0.0000 mA
+e.xchip.x1638.ec_moscap#branch    0.0000 mA
+e.xchip.x1665.ec_moscap#branch    0.0000 mA
+e.xchip.x1674.ec_moscap#branch    0.0000 mA
+e.xchip.x1789.ec_moscap#branch    0.0000 mA
+e.xchip.x1949.ec_moscap#branch    0.0000 mA
+e.xchip.x2332.ec_moscap#branch    0.0000 mA
+e.xchip.x2457.ec_moscap#branch    0.0000 mA
+e.xchip.x2563.ec_moscap#branch    0.0000 mA
+e.xchip.x2587.ec_moscap#branch    0.0000 mA
+e.xchip.x2767.ec_moscap#branch    0.0000 mA
+e.xchip.x2806.ec_moscap#branch    0.0000 mA
+e.xchip.x2917.ec_moscap#branch    0.0000 mA
+e.xchip.x3062.ec_moscap#branch    0.0000 mA
+e.xchip.x3212.ec_moscap#branch    0.0000 mA
+e.xchip.x3228.ec_moscap#branch    0.0000 mA
+e.xchip.x3405.ec_moscap#branch    0.0000 mA
+e.xchip.x3446.ec_moscap#branch    0.0000 mA
+e.xchip.x3687.ec_moscap#branch    0.0000 mA
+e.xchip.x3810.ec_moscap#branch    0.0000 mA
+e.xchip.x3824.ec_moscap#branch    0.0000 mA
+e.xchip.x3953.ec_moscap#branch    0.0000 mA
+e.xchip.x4007.ec_moscap#branch    0.0000 mA
+e.xchip.x4146.ec_moscap#branch    0.0000 mA
+e.xchip.x4173.ec_moscap#branch    0.0000 mA
+e.xchip.x4252.ec_moscap#branch    0.0000 mA
+e.xchip.x4304.ec_moscap#branch    0.0000 mA
+e.xchip.x4368.ec_moscap#branch    0.0000 mA
+e.xchip.x4417.ec_moscap#branch    0.0000 mA
+e.xchip.x4451.ec_moscap#branch    0.0000 mA
+e.xchip.x4659.ec_moscap#branch    0.0000 mA
+e.xchip.x4775.ec_moscap#branch    0.0000 mA
+e.xchip.x4868.ec_moscap#branch    0.0000 mA
+e.xchip.x4968.ec_moscap#branch    0.0000 mA
+e.xchip.x4984.ec_moscap#branch    0.0000 mA
+e.xchip.x4998.ec_moscap#branch    0.0000 mA
+e.xchip.x5006.ec_moscap#branch    0.0000 mA
+e.xchip.x5083.ec_moscap#branch    0.0000 mA
+e.xchip.x5126.ec_moscap#branch    0.0000 mA
+e.xchip.x5191.ec_moscap#branch    0.0000 mA
+e.xchip.x5276.ec_moscap#branch    0.0000 mA
+e.xchip.x5381.ec_moscap#branch    0.0000 mA
+e.xchip.x5608.ec_moscap#branch    0.0000 mA
+e.xchip.x5690.ec_moscap#branch    0.0000 mA
+e.xchip.x5802.ec_moscap#branch    0.0000 mA
+e.xchip.x5832.ec_moscap#branch    0.0000 mA
+e.xchip.x5935.ec_moscap#branch    0.0000 mA
+e.xchip.x5992.ec_moscap#branch   -0.0000 mA
+e.xchip.x6125.ec_moscap#branch    0.0000 mA
+e.xchip.x6306.ec_moscap#branch   -0.0000 mA
+e.xchip.x6354.ec_moscap#branch    0.0000 mA
+e.xchip.x6470.ec_moscap#branch    0.0000 mA
+e.xchip.x6498.ec_moscap#branch    0.0000 mA
+e.xchip.x6706.ec_moscap#branch    0.0000 mA
+e.xchip.x6845.ec_moscap#branch    0.0000 mA
+e.xchip.x6866.ec_moscap#branch    0.0000 mA
+e.xchip.x7154.ec_moscap#branch    0.0000 mA
+e.xchip.x7163.ec_moscap#branch    0.0000 mA
+e.xchip.x7457.ec_moscap#branch    0.0000 mA
+e.xchip.x7502.ec_moscap#branch    0.0000 mA
+e.xchip.x7589.ec_moscap#branch    0.0000 mA
+e.xchip.x7710.ec_moscap#branch    0.0000 mA
+e.xchip.x7779.ec_moscap#branch    0.0000 mA
+e.xchip.x8191.ec_moscap#branch    0.0000 mA
+e.xchip.x8288.ec_moscap#branch    0.0000 mA
+e.xchip.x8404.ec_moscap#branch    0.0000 mA
+e.xchip.x8463.ec_moscap#branch    0.0000 mA
+e.xchip.x8683.ec_moscap#branch    0.0000 mA
+e.xchip.x8801.ec_moscap#branch    0.0000 mA
+e.xchip.x8842.ec_moscap#branch    0.0000 mA
+e.xchip.x8843.ec_moscap#branch    0.0000 mA
+e.xchip.x9130.ec_moscap#branch    0.0000 mA
+e.xchip.x9268.ec_moscap#branch    0.0000 mA
+e.xchip.x9329.ec_moscap#branch    0.0000 mA
+e.xchip.x9337.ec_moscap#branch    0.0000 mA
+e.xchip.x9582.ec_moscap#branch    0.0000 mA
+e.xchip.x9835.ec_moscap#branch    0.0000 mA
+e.xchip.x9914.ec_moscap#branch    0.0000 mA
+e.xchip.x10043.ec_moscap#branch    0.0000 mA
+e.xchip.x10210.ec_moscap#branch    0.0000 mA
+e.xchip.x10252.ec_moscap#branch    0.0000 mA
+e.xchip.x10448.ec_moscap#branch    0.0000 mA
+e.xchip.x10714.ec_moscap#branch    0.0000 mA
+e.xchip.x10854.ec_moscap#branch    0.0000 mA
+e.xchip.x10872.ec_moscap#branch    0.0000 mA
+e.xchip.x10874.ec_moscap#branch    0.0000 mA
+e.xchip.x10996.ec_moscap#branch    0.0000 mA
+e.xchip.x11057.ec_moscap#branch    0.0000 mA
+e.xchip.x11148.ec_moscap#branch    0.0000 mA
+e.xchip.x11478.ec_moscap#branch    0.0000 mA
+e.xchip.x11540.ec_moscap#branch    0.0000 mA
+e.xchip.x11620.ec_moscap#branch    0.0000 mA
+e.xchip.x11672.ec_moscap#branch    0.0000 mA
+e.xchip.x11684.ec_moscap#branch   -0.0000 mA
+e.xchip.x11727.ec_moscap#branch    0.0000 mA
+e.xchip.x11761.ec_moscap#branch    0.0000 mA
+e.xchip.x11899.ec_moscap#branch    0.0000 mA
+e.xchip.x12123.ec_moscap#branch    0.0000 mA
+e.xchip.x12160.ec_moscap#branch    0.0000 mA
+e.xchip.x12294.ec_moscap#branch    0.0000 mA
+e.xchip.x12342.ec_moscap#branch    0.0000 mA
+e.xchip.x12406.ec_moscap#branch    0.0000 mA
+e.xchip.x12600.ec_moscap#branch    0.0000 mA
+e.xchip.x12726.ec_moscap#branch    0.0000 mA
+e.xchip.x12829.ec_moscap#branch    0.0000 mA
+e.xchip.x12930.ec_moscap#branch    0.0000 mA
+e.xchip.x12953.ec_moscap#branch   -0.0000 mA
+e.xchip.x13013.ec_moscap#branch    0.0000 mA
+e.xchip.x13056.ec_moscap#branch    0.0000 mA
+e.xchip.x13058.ec_moscap#branch    0.0000 mA
+e.xchip.x13139.ec_moscap#branch    0.0000 mA
+e.xchip.x13254.ec_moscap#branch    0.0000 mA
+e.xchip.x13784.ec_moscap#branch    0.0000 mA
+e.xchip.x13785.ec_moscap#branch    0.0000 mA
+e.xchip.x13817.ec_moscap#branch    0.0000 mA
+e.xchip.x13909.ec_moscap#branch    0.0000 mA
+e.xchip.x13933.ec_moscap#branch    0.0000 mA
+e.xchip.x14110.ec_moscap#branch    0.0000 mA
+e.xchip.x14166.ec_moscap#branch    0.0000 mA
+e.xchip.x14189.ec_moscap#branch    0.0000 mA
+e.xchip.x14377.ec_moscap#branch    0.0000 mA
+e.xchip.x14585.ec_moscap#branch    0.0000 mA
+e.xchip.x14757.ec_moscap#branch    0.0000 mA
+e.xchip.x14815.ec_moscap#branch    0.0000 mA
+e.xchip.x15484.ec_moscap#branch    0.0000 mA
+e.xchip.x15562.ec_moscap#branch    0.0000 mA
+e.xchip.x15796.ec_moscap#branch    0.0000 mA
+e.xchip.x15801.ec_moscap#branch    0.0000 mA
+e.xchip.x15905.ec_moscap#branch    0.0000 mA
+e.xchip.x15998.ec_moscap#branch    0.0000 mA
+e.xchip.x16112.ec_moscap#branch    0.0000 mA
+e.xchip.x16182.ec_moscap#branch    0.0000 mA
+e.xchip.x16232.ec_moscap#branch    0.0000 mA
+e.xchip.x16294.ec_moscap#branch    0.0000 mA
+e.xchip.x16301.ec_moscap#branch    0.0000 mA
+e.xchip.x16356.ec_moscap#branch    0.0000 mA
+e.xchip.x16750.ec_moscap#branch    0.0000 mA
+e.xchip.x16825.ec_moscap#branch    0.0000 mA
+e.xchip.x16954.ec_moscap#branch    0.0000 mA
+e.xchip.x16999.ec_moscap#branch    0.0000 mA
+e.xchip.x17448.ec_moscap#branch    0.0000 mA
+e.xchip.x17537.ec_moscap#branch    0.0000 mA
+e.xchip.x17647.ec_moscap#branch    0.0000 mA
+e.xchip.x17652.ec_moscap#branch    0.0000 mA
+e.xchip.x17676.ec_moscap#branch    0.0000 mA
+e.xchip.x17820.ec_moscap#branch    0.0000 mA
+e.xchip.x17821.ec_moscap#branch    0.0000 mA
+e.xchip.x17983.ec_moscap#branch    0.0000 mA
+e.xchip.x18033.ec_moscap#branch    0.0000 mA
+e.xchip.x18090.ec_moscap#branch    0.0000 mA
+e.xchip.x18231.ec_moscap#branch    0.0000 mA
+e.xchip.x18297.ec_moscap#branch    0.0000 mA
+e.xchip.x18428.ec_moscap#branch    0.0000 mA
+e.xchip.x18436.ec_moscap#branch    0.0000 mA
+e.xchip.x18508.ec_moscap#branch    0.0000 mA
+e.xchip.x18832.ec_moscap#branch    0.0000 mA
+e.xchip.x18853.ec_moscap#branch    0.0000 mA
+e.xchip.x19090.ec_moscap#branch    0.0000 mA
+e.xchip.x19760.ec_moscap#branch    0.0000 mA
+e.xchip.x19818.ec_moscap#branch    0.0000 mA
+e.xchip.x19918.ec_moscap#branch   -0.0000 mA
+e.xchip.x20102.ec_moscap#branch    0.0000 mA
+e.xchip.x20195.ec_moscap#branch    0.0000 mA
+e.xchip.x20406.ec_moscap#branch    0.0000 mA
+e.xchip.x20581.ec_moscap#branch    0.0000 mA
+e.xchip.x20627.ec_moscap#branch    0.0000 mA
+e.xchip.x20707.ec_moscap#branch    0.0000 mA
+e.xchip.x20868.ec_moscap#branch    0.0000 mA
+e.xchip.x21185.ec_moscap#branch    0.0000 mA
+e.xchip.x21391.ec_moscap#branch    0.0000 mA
+e.xchip.x21469.ec_moscap#branch    0.0000 mA
+e.xchip.x21649.ec_moscap#branch    0.0000 mA
+e.xchip.x21780.ec_moscap#branch    0.0000 mA
+e.xchip.x21943.ec_moscap#branch    0.0000 mA
+e.xchip.x21971.ec_moscap#branch    0.0000 mA
+e.xchip.x22149.ec_moscap#branch    0.0000 mA
+e.xchip.x22274.ec_moscap#branch    0.0000 mA
+e.xchip.x22415.ec_moscap#branch    0.0000 mA
+e.xchip.x22432.ec_moscap#branch   -0.0000 mA
+e.xchip.x22670.ec_moscap#branch    0.0000 mA
+e.xchip.x22702.ec_moscap#branch    0.0000 mA
+e.xchip.x22862.ec_moscap#branch    0.0000 mA
+e.xchip.x22880.ec_moscap#branch    0.0000 mA
+e.xchip.x22896.ec_moscap#branch    0.0000 mA
+e.xchip.x23032.ec_moscap#branch    0.0000 mA
+e.xchip.x23109.ec_moscap#branch   -0.0000 mA
+e.xchip.x23123.ec_moscap#branch    0.0000 mA
+e.xchip.x23195.ec_moscap#branch    0.0000 mA
+e.xchip.x23271.ec_moscap#branch   -0.0000 mA
+e.xchip.x23311.ec_moscap#branch    0.0000 mA
+e.xchip.x23326.ec_moscap#branch    0.0000 mA
+e.xchip.x23336.ec_moscap#branch    0.0000 mA
+e.xchip.x23475.ec_moscap#branch    0.0000 mA
+e.xchip.x23523.ec_moscap#branch    0.0000 mA
+e.xchip.x23735.ec_moscap#branch    0.0000 mA
+e.xchip.x23882.ec_moscap#branch    0.0000 mA
+e.xchip.x24014.ec_moscap#branch    0.0000 mA
+e.xchip.x24147.ec_moscap#branch    0.0000 mA
+e.xchip.x24177.ec_moscap#branch    0.0000 mA
+e.xchip.x24408.ec_moscap#branch    0.0000 mA
+e.xchip.x24610.ec_moscap#branch    0.0000 mA
+e.xchip.x24716.ec_moscap#branch    0.0000 mA
+e.xchip.x24827.ec_moscap#branch    0.0000 mA
+e.xchip.x24902.ec_moscap#branch    0.0000 mA
+e.xchip.x24939.ec_moscap#branch    0.0000 mA
+e.xchip.x25060.ec_moscap#branch    0.0000 mA
+e.xchip.x25064.ec_moscap#branch    0.0000 mA
+lbw#branch         -6.3005 mA
+lt#branch          -6.3005 mA
+vclk#branch         0.0000 mA
+vmain#branch       -9.7768 mA
+vpa#branch         -6.3005 mA
+vrst#branch        -0.0000 mA
+vtx#branch         -0.0000 mA
+i(vmain)           -9.7768 mA
+i(vpa)             -6.3005 mA

@@ -337,7 +337,7 @@ def assemble(destination):
     destination.mkdir(parents=True,exist_ok=True)
     gds=destination/f"{TOP}.gds"
     layout.write(str(gds))
-    metadata={"top":TOP,"dbu_um":DBU,"pdk":"gf180mcuE","bbox_um":str(top.dbbox()),
+    metadata={"top":TOP,"dbu_um":DBU,"pdk":"gf180mcuD","bbox_um":str(top.dbbox()),
               "gds_sha256":hashlib.sha256(gds.read_bytes()).hexdigest(),
               "placement":placement,"pins":pins,"terminals":terminals,
               "sources":{k:{"path":f,"sha256":hashlib.sha256((REPO/f).read_bytes()).hexdigest()}

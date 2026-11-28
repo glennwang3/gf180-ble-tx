@@ -1,0 +1,11 @@
+* E03_VTN: LVS reference of GDS cell E03_VTN (from ref_VTN.spice, subckt VTN)
+.subckt E03_VTN M VDD VSS VTUNE
+XRVT_0 VSS VTUNE VSS ppolyf_u_1k r_width=1u r_length=4u
+XRVT_1 VDD VTUNE VSS ppolyf_u_1k r_width=1u r_length=6.65u
+XRVT_2 RC1 VTUNE VSS ppolyf_u_1k r_width=1u r_length=11.23u
+XRVT_3 RC1 RC2 VSS ppolyf_u_1k r_width=1u r_length=11.23u
+XRVT_4 RC3 RC2 VSS ppolyf_u_1k r_width=1u r_length=11.23u
+XRVT_5 RC3 RC4 VSS ppolyf_u_1k r_width=1u r_length=11.23u
+XRVT_6 M RC4 VSS ppolyf_u_1k r_width=1u r_length=11.23u
+XCT VTUNE VSS cap_nmos_03v3 c_length=13u c_width=21u
+.ends E03_VTN
