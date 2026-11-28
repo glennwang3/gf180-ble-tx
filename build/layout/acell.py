@@ -291,33 +291,35 @@ class Mim:
     top-plate tab on side `tside`; each tab is a 2.4 um strip along the plate height."""
 
     def __init__(self, cv, w, l, x, y, top, bot, bside="r", tside="l", name="C"):
+        import lm       # 5LM: bottom plate / island Metal4, top strip Metal5, via4 (6LM: Metal5 / MetalTop / via5)
+        MB, MTOP, VT = lm.MB, lm.MTOP, lm.VTOP
         ly = cv.ly
         cell = P.mim(ly, w, l)
         cv.place(cell, x, y)
         self.cv, self.w, self.l, self.x, self.y, self.top, self.bot, self.name = cv, w, l, x, y, top, bot, name
-        # bottom plate (M5) widening
+        # bottom plate widening
         if bside == "r":
             bx0, bx1 = x + w + 0.6, x + w + 3.0
         else:
             bx0, bx1 = x - 3.0, x - 0.6
-        cv.rect("m5", bx0, y - 0.6, bx1, y + l + 0.6)
-        self.bx = snap((bx0 + bx1) / 2 + (0.3 if bside == "r" else -0.3))      # via4 column (>=1.2 from fuse)
-        # top plate: MT strip from the plate edge outward, M5 island under it (0.6 gap to the plate M5)
-        # MIMTM.1: other M5 >= 1.2 um from the virtual plate (FuseTop + 1.06)
+        cv.rect(MB, bx0, y - 0.6, bx1, y + l + 0.6)
+        self.bx = snap((bx0 + bx1) / 2 + (0.3 if bside == "r" else -0.3))      # down-via column (>=1.2 from fuse)
+        # top plate: top-metal strip from the plate edge outward, bottom-metal island under it (1.7 off the plate)
+        # MIMTM.1: other bottom-plate metal >= 1.2 um from the virtual plate (FuseTop + 1.06, clipped to the plate)
         if tside == "l":
             tx0, tx1 = x - 5.6, x + 0.5
             ix0, ix1 = x - 5.6, x - 2.3
         else:
             tx0, tx1 = x + w - 0.5, x + w + 5.6
             ix0, ix1 = x + w + 2.3, x + w + 5.6
-        cv.rect("mt", tx0, y + 0.5, tx1, y + l - 0.5)
-        cv.rect("m5", ix0, y + 0.5, ix1, y + l - 0.5)
+        cv.rect(MTOP, tx0, y + 0.5, tx1, y + l - 0.5)
+        cv.rect(MB, ix0, y + 0.5, ix1, y + l - 0.5)
         self.tx = snap((ix0 + ix1) / 2 + (-0.25 if tside == "l" else 0.25))
-        # via5 column on the island
+        # top-via column on the island
         n = int((l - 1.6) / 0.76)
         for i in range(n):
             yy = y + 0.9 + i * 0.76
-            cv.pad("v5", self.tx, yy, 0.26)
+            cv.pad(VT, self.tx, yy, 0.26)
         self.span = (y + 0.9, y + l - 0.9)
         self.bb = (min(x - 5.6, bx0), y - 0.6, max(x + w + 5.6, bx1), y + l + 0.6)
         self.ix = (ix0, ix1)
@@ -331,13 +333,17 @@ class Mim:
         self.router = router
 
     def finish(self):
+        import lm
+        if lm.LM5:
+            raise RuntimeError("Mim.finish (router hook) is 6LM only: in 5LM the M4 tracks would cross the plate")
         cv = self.cv
         yb, yt = self.router.track[self.bot], self.router.track[self.top]
         cv.pad("m4", self.bx, yb); cv.pad("v4", self.bx, yb, 0.26); cv.pad("m5", self.bx, yb)
         cv.pad("m4", self.tx, yt); cv.pad("v4", self.tx, yt, 0.26)
 
     def spice(self):
-        return f"X{self.name} {self.top} {self.bot} cap_mim_2f0_m5m6_noshield c_width={self.w:g}u c_length={self.l:g}u"
+        import lm
+        return f"X{self.name} {self.top} {self.bot} {lm.MIMDEV} c_width={self.w:g}u c_length={self.l:g}u"
 
 
 def taps_row(cv, kind, x0, x1, y, pitch=4.0):
@@ -399,4 +405,49 @@ class MimComb:
 
     def spice(self):
         return [f"X{self.name}_{i} {self.top} {self.bot} cap_mim_2f0_m5m6_noshield c_width={self.wf:g}u c_length={self.l:g}u"
+                for i in range(self.n)]
+
+
+class MimComb5:
+    """5LM MIM-B comb (Metal4 bottom plate, FuseTop, Via4 sea, Metal5 top): n fingers wf x l at (x, y), gap GAP.
+    The Router's M4 tracks cannot pass under the plates (they ARE Metal4), so:
+      bottom:  each finger has a 1.8 um M4 tab below it (y-2.4 .. y-0.6); the tab is a router link terminal
+               (via3 at y-1.6, >= 1.06 um off the fuse: outside the virtual plate, MIMTM.10 only bans via3 under the
+               fuse) whose M3 column runs to the `bot` track wherever the router puts it;
+      top:     an M5 strip joins the fingers above them (y+l-1.0 .. y+l+4.5); the `top` track (M4) runs under the
+               strip (window y+l+2.7 .. y+l+3.9, >= 2.26 um off the fuse: MIMTM.1) with a via4 per finger;
+      blockage: no M4 track of any net within 2.26 um of a fuse (virtual plate + 1.2 um, MIMTM.1) or under a tab."""
+    GAP = 3.0
+
+    def __init__(self, cv, n, wf, l, x, y, top, bot, name="C"):
+        self.cv, self.n, self.wf, self.l, self.x, self.y, self.top, self.bot, self.name = cv, n, wf, l, x, y, top, bot, name
+        cell = P.mim(cv.ly, wf, l)
+        self.fx = [snap(x + i * (wf + self.GAP)) for i in range(n)]
+        self.ix = [snap(fx + wf / 2) for fx in self.fx]
+        for fx, ix in zip(self.fx, self.ix):
+            cv.place(cell, fx, y)
+            cv.rect("m4", ix - 0.9, y - 2.4, ix + 0.9, y - 0.6)
+        x1 = self.fx[-1] + wf
+        cv.rect("m5", x - 0.5, y + l - 1.0, x1 + 0.5, y + l + 4.5)
+        self.bb = (x - 0.6, y - 2.4, x1 + 0.6, y + l + 4.5)
+        self.x1 = x1
+
+    def hook(self, router):
+        w = router.track_window.get(self.top, (-1e9, 1e9))
+        router.track_window[self.top] = (max(w[0], self.y + self.l + 2.7), min(w[1], self.y + self.l + 3.9))
+        router.extra_track_x.setdefault(self.top, []).extend([self.ix[0], self.ix[-1]])
+        router.add([Term(self.bot, frange(ix - 0.2, ix + 0.2, 0.05), snap(self.y - 1.6), "m4", f"{self.name}.bot{i}",
+                         link=self.bot) for i, ix in enumerate(self.ix)])
+        router.blockage("m4", (self.x - 1.96, self.y - 2.4, self.x1 + 1.96, self.y + self.l + 1.96), None)
+        self.router = router
+
+    def finish(self):
+        cv = self.cv
+        yt = self.router.track[self.top]
+        for xx in self.ix:
+            cv.pad("m4", xx, yt); cv.pad("v4", xx, yt, 0.26)
+
+    def spice(self):
+        import lm
+        return [f"X{self.name}_{i} {self.top} {self.bot} {lm.MIMDEV} c_width={self.wf:g}u c_length={self.l:g}u"
                 for i in range(self.n)]

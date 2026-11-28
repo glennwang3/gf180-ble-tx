@@ -1,5 +1,8 @@
 # E03: integrated BLE PLL / TX layout (GF180MCU, 6-metal E stack)
 
+> **Final tape-out (2026-11-28): 5-metal stack.** The Chipathon 2026 shuttle is 5LM (Metal1..Metal5, MIM-B on Metal4/Metal5); everything below that refers to MetalTop / Via5 or `cap_mim_2f0_m5m6` is the superseded 6LM layout.  The current `gds/E03.gds` is the 5LM, 8-pin final-chip block (705 x 1110 um frame on 0/0, block type CV7): see [README_E03_5LM.md](README_E03_5LM.md) for pins, checks and the rebuild flow (`layout/lm.py`, `layout/route5.py`, `layout/lm5/`).
+
+
 The tapeout GDS is `gds/E03.gds`, top cell `E03` (Chipathon 2026, team E03). It integrates:
 
 - the low-cap Schottky-doubler VCO (`macros/vco_lowcap/`), without its doubler's 2nd / 3rd output inverters;

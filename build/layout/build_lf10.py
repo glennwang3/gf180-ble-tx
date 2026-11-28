@@ -16,7 +16,7 @@ import pdkcells as P
 from geom import Canvas
 from acell import snap
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = B.HERE                         # lm.OUT (layout/lm5 for the 5LM default)
 NAME = "PLL_LF_L10"
 C1X_PF = float(os.environ.get("C1X_PF", "8.71"))      # MIM part; + 1.29 pF MOS C1 = 10 pF
 K = 6
@@ -38,22 +38,23 @@ def build(ly):
     mcell = P.mim(ly, wf, h)
     for x in fx:
         cv.place(mcell, x, fy)
-    # bottom-plate tabs (M5, VCTRL) below the row -> via4 row -> M4 strap
+    # bottom-plate tabs (VCTRL) below the row -> via row -> strap (5LM: M4 tabs, via3, M3 strap; 6LM: M5, via4, M4)
     for x in fx:
-        cv.rect("m5", x - 0.6, fy - 2.1, x + wf + 0.6, fy - 0.6)
+        cv.rect(B.MB, x - 0.6, fy - 2.1, x + wf + 0.6, fy - 0.6)
         for k in range(int((wf - 0.6) / 0.9)):
-            cv.pad("v4", x + 0.4 + k * 0.9, fy - 1.35, 0.26)
+            cv.pad(B.VB, x + 0.4 + k * 0.9, fy - 1.35, 0.26)
     ys0, ys1 = fy - 1.85, fy - 0.85
-    cv.rect("m4", xv - 0.3, ys0, Wb, ys1)
-    # VCTRL riser: M3 (x = xv) up from the existing top via (Hb - 0.5) to the strap, via M3 -> M4
+    cv.rect(B.MS, xv - 0.3, ys0, Wb, ys1)
+    # VCTRL riser: M3 (x = xv) up from the existing top via (Hb - 0.5) to the strap (6LM: via M3 -> M4)
     cv.vline("m3", xv, Hb - 0.5, ys0 + 0.5, w=0.40)
-    cv.via(xv, ys0 + 0.5, "m3", "m4")
-    # VSS: MT straps across the row, MT edge columns joining them to the filter's VSS MT edge straps (top Hb - 0.3)
+    if B.MS != "m3":
+        cv.via(xv, ys0 + 0.5, "m3", B.MS)
+    # VSS: top-metal straps across the row, edge columns joining them to the filter's VSS edge straps (top Hb - 0.3)
     yt = fy + h
     for yy in (fy + 2.0, fy + h / 2 - 1.0, fy + h - 4.0):
-        cv.rect("mt", xl - 0.5, yy, xr + 0.5, yy + 2.0)
-    cv.rect("mt", xl - 0.5, Hb - 1.0, fx[0] + 1.0, fy + h - 2.0)
-    cv.rect("mt", fx[-1] + wf - 1.0, Hb - 1.0, xr + 0.5, fy + h - 2.0)
+        cv.rect(B.MT_, xl - 0.5, yy, xr + 0.5, yy + 2.0)
+    cv.rect(B.MT_, xl - 0.5, Hb - 1.0, fx[0] + 1.0, fy + h - 2.0)
+    cv.rect(B.MT_, fx[-1] + wf - 1.0, Hb - 1.0, xr + 0.5, fy + h - 2.0)
     cmim = K * mim_pf(wf, h)
     cmos1 = 2 * 6 * 27 * 3.983e-3
     b = top.dbbox()
@@ -65,7 +66,7 @@ def build(ly):
 
 def netlist(info):
     base = B.netlist(info).replace(f".subckt {B.NAME} ", f".subckt {NAME} ").replace(f".ends {B.NAME}", "")
-    add = [f"XC1M{i} VSS VCTRL cap_mim_2f0_m5m6_noshield c_width={info['c1x_w']:g}u c_length={info['c1x_h']:g}u"
+    add = [f"XC1M{i} VSS VCTRL {B.lm.MIMDEV} c_width={info['c1x_w']:g}u c_length={info['c1x_h']:g}u"
            for i in range(info["c1x_n"])]
     return base.rstrip("\n") + "\n" + "\n".join(add) + f"\n.ends {NAME}\n"
 

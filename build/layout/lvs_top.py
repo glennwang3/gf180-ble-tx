@@ -16,8 +16,23 @@ import build_top as BT
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, ("lvs_top_ts" if BT.PFD_TS else "lvs_top") + ("_c1" if BT.LF10 else ""))
+if BT.C2:
+    OUT = os.path.join(HERE, "lvs_top_c2")
+if BT.PINS8:
+    OUT = os.path.join(HERE, "lvs_top_c3")
+import lm  # noqa: E402
+# 5LM (lm.LM5, default): PLL_C5 in layout/lm5 (gf180mcuD + Schottky-fix magic tech, M5 = top metal: labels on 81/10)
+DIRJ = lm.OUT if (lm.LM5 and BT.PINS8) else HERE         # where the top GDS / pins json live
+if lm.LM5 and BT.PINS8:
+    OUT = os.path.join(lm.OUT, "lvs_top_c5")
+    os.environ["EXT_TECH"] = lm.TECH
+TL = (81, 10) if lm.LM5 else (53, 10)                     # top-metal label layer
 TOPN = BT.TOP
 VCO_REF = os.path.join(HERE, "vco_lc", "ref_lc.spice")      # vco_lc/make_ref.py
+if os.environ.get("VCO_CC") != "0":
+    VCO_REF = os.path.join(HERE, "vco_cc", "ref_cc.spice")  # CORE_CLK fix (vco_cc/build_vco_cc.py)
+if lm.LM5:
+    VCO_REF = os.path.join(lm.OUT, "vco", "ref_5lm.spice")  # vco_cc/build_vco_5lm.py
 from route_top import chain_label  # noqa: E402
 PA_PIN = chain_label("PA_DRAIN")
 CODES = {f"fine_code[{i}]": f"FINE_CODE[{i}]" for i in range(8)}
@@ -37,10 +52,41 @@ MAP = {
     "bias": {"VDD": "VDD", "VSS": "VSS", "IBIAS": "CP_IBIAS", "TAIL_BIAS": "TAIL_BIAS"},
 }
 MAP["tspfd"] = {"R": "REF_1M", "V": "FB_1M", "UPB": "UPB", "DN": "DN", "3v3": "VDD", "vss": "VSS"}
+# PINS8: 8-pin final integration (glue macros, VTUNE DAC, v_ctrl isolation); E03 pin names for the pad-control ties
+P8_TIES_A = {"clk_pu": "clk_PU", "clk_pd": "clk_PD", "tx_pu": "Tx_PU", "tx_pd": "Tx_PD", "rst_pu": "reset_n_PU",
+             "rst_pd": "reset_n_PD"}
+P8_TIES_B = {"fdbk_out": "clk_fdbk_OUT", "fdbk_oe": "clk_fdbk_OE", "fdbk_ie": "clk_fdbk_IE", "fdbk_pu": "clk_fdbk_PU",
+             "fdbk_pd": "clk_fdbk_PD", "fdbk_cs": "clk_fdbk_CS", "fdbk_sl": "clk_fdbk_SL",
+             "fdbk_pdrv0": "clk_fdbk_PDRV0", "fdbk_pdrv1": "clk_fdbk_PDRV1"}
+if BT.PINS8:
+    MAP["divider"]["clk_prescaled"] = "PRESCALED_N"
+    MAP["glue_a"] = {"VDD": "VDD", "VSS": "VSS", "clk": "CLK_8M", "rst_n": "RST_N", "ref_1m": "REF_1M",
+                     "dac_dt": "DAC_DT", **{f"fine_code[{i}]": f"FINE_CODE[{i}]" for i in range(8)},
+                     **{f"dac_d[{i}]": f"DAC_D{i}" for i in range(8)}, **P8_TIES_A}
+    MAP["glue_b"] = {"VDD": "VDD", "VSS": "VSS", "prescaled": "PRESCALED", "prescaled_n": "PRESCALED_N",
+                     "fb_1m": "FB_1M", **{f"cfg[{i}]": f"CFG[{i}]" for i in range(6)}, **P8_TIES_B}
+    MAP["dacr"] = {"DT": "DAC_DT", **{f"D{i}": f"DAC_D{i}" for i in range(8)}, "M": "DAC_M", "VSS": "VSS"}
+    MAP["vtn"] = {"M": "DAC_M", "VDD": "VDD", "VSS": "VSS", "VTUNE": "VTUNE"}
+    MAP["vcr"] = {"VCTRL": "VCTRL", "V_CTRL_PAD": "V_CTRL_PAD", "VSS": "VSS"}
+    if lm.LM5:
+        MAP["vcr"]["VCTRL"] = "VTUNE"        # final chip: the v_ctrl pad exposes VTUNE through VCR's 100 kOhm
+# E03 pin name -> top-level (PLL_C3) net name
+P8_NET = {"ANT": "PA_DRAIN", "vss": "VSS", "vdd": "VDD", "clk": "CLK_8M", "reset_n": "RST_N", "v_ctrl": "V_CTRL_PAD",
+          "Tx": "UART_RX"}
 OWN_REF = {"reg": ("VCO_REG_L.spice", "VCO_REG_L"), "lf": ("PLL_LF_L.spice", "PLL_LF_L"),
            "chain": ("RF_CHAIN_PA.spice", "RF_CHAIN_PA"), "bias": ("PLL_BIAS.spice", "PLL_BIAS")}
 if BT.LF10:
     OWN_REF["lf"] = ("PLL_LF_L10.spice", "PLL_LF_L10")
+if BT.C2:
+    OWN_REF["reg"] = ("VCO_REG_L_r270.spice", "VCO_REG_L")       # rotated regulator: MIM W / L as extracted
+if BT.PINS8:
+    OWN_REF.update({"dacr": ("dac/dac_cells.spice", "DACR"), "vtn": ("dac/dac_cells.spice", "VTN"),
+                    "vcr": ("dac/dac_cells.spice", "VCR")})
+if lm.LM5 and BT.PINS8:                                     # 5LM cells (absolute paths: os.path.join keeps them)
+    OWN_REF.update({"reg": (f"{lm.OUT}/VCO_REG_L_r270.spice", "VCO_REG_L"), "lf": (f"{lm.OUT}/PLL_LF_L10.spice", "PLL_LF_L10"),
+                    "chain": (f"{lm.OUT}/RF_CHAIN_PA.spice", "RF_CHAIN_PA"),
+                    "dacr": (f"{lm.OUT}/dac/dac_cells.spice", "DACR"), "vtn": (f"{lm.OUT}/dac/dac_cells.spice", "VTN"),
+                    "vcr": (f"{lm.OUT}/dac/dac_cells.spice", "VCR")})
 TX0 = (-340.0, -95.0)
 TOP_LABELS = [  # net, layer(l, d), x, y  -- one per net
     ("CORE_CLK", (53, 10), -8.0, 20.0), ("MC", (46, 10), 10.0, 24.26), ("FB_1M", (42, 10), 75.5, 32.10),
@@ -58,6 +104,43 @@ TOP_LABELS = [  # net, layer(l, d), x, y  -- one per net
 
 if BT.PFD_TS:
     TOP_LABELS = [((n, (53, 10), *BT.ts_pt("R")) if n == "REF_1M" else (n, ld, x, y)) for n, ld, x, y in TOP_LABELS]
+TX_LBL = ("CLK_8M", "UART_RX", "CODE_VALID", "AIR_BIT", "SYM_STROBE")
+if BT.C2:
+    # c2 frame: divider / tx labels move with their block, MC is on the new hand route (pins_c2.json "hr");
+    # CORE_CLK, VDD_VCO, VTUNE, RF_DRV1 stay (VCO frame), REF_1M via ts_pt, PA_DRAIN via chain_label
+    _hr = json.load(open(os.path.join(DIRJ, BT.PINS_JSON)))["hr"] if os.path.exists(os.path.join(DIRJ, BT.PINS_JSON)) else {}
+
+    def _c2(n, ld, x, y):
+        if n == "MC":
+            return (n, ld, *_hr["MC"])
+        if n == "FB_1M" or n.startswith("CFG"):
+            return (n, ld, *BT.mv("divider", x, y))
+        if n in TX_LBL or n.startswith("FINE_CODE"):
+            return (n, ld, *BT.mv("tx", x, y))
+        return (n, ld, x, y)
+    TOP_LABELS = [_c2(*t) for t in TOP_LABELS]
+    if lm.LM5:                                              # route5: CORE_CLK / VDD_VCO / REF_1M on M5
+        _p5 = {"CORE_CLK": ((81, 10), -8.1, 20.0), "REF_1M": ((81, 10), *BT.ts_pt("R"))}
+        if "VDD_VCO" in _hr:
+            _p5["VDD_VCO"] = ((81, 10), *_hr["VDD_VCO"])
+        TOP_LABELS = [((n, *_p5[n]) if n in _p5 else (n, ld, x, y)) for n, ld, x, y in TOP_LABELS]
+    # VSS pin (-> E03 "vss") on the PA ground landing (RF_CHAIN_PA local x 60, MetalTop) instead of the first VSS
+    # landing (VCO).  With the PA ground split from the chain rail (build_chain_c CHAIN_FIX) the PA current then
+    # leaves at the pin and no longer crosses the grid between the chain and the VCO / RF_DRV1-driver ground taps:
+    # PA -> (S1 - driver) ground coupling 6.3 ohm with the pin at the VCO landing, 0.03 ohm here (rnet3.py).
+    # VSS_PIN=vco restores the old position.
+    if os.environ.get("VSS_PIN", "pa") == "pa" and os.path.exists(os.path.join(DIRJ, BT.PINS_JSON)):
+        _vss = [(x, y) for n, b, x, y in json.load(open(os.path.join(DIRJ, BT.PINS_JSON)))["land"]
+                if n == "VSS" and b == "chain"]
+        TOP_LABELS.append(("VSS", TL, *_vss[-1]))
+    # PINS8: boundary pins / pad ties (pins json "p8_labels", E03 names -> net names); VSS keeps the PA landing label
+    if BT.PINS8 and os.path.exists(os.path.join(DIRJ, BT.PINS_JSON)):
+        _LD = {"m2": (36, 10), "mt": (53, 10), "m5": (81, 10)}
+        _have = {t[0] for t in TOP_LABELS}
+        for _n, _l, _x, _y in json.load(open(os.path.join(DIRJ, BT.PINS_JSON))).get("p8_labels", []):
+            _net = P8_NET.get(_n, _n)
+            if _net not in _have:
+                TOP_LABELS.append((_net, _LD[_l], _x, _y)); _have.add(_net)
 
 
 def sh(cmd):
@@ -73,7 +156,7 @@ def subckt_ports(path, name):
 def macro_refs():
     """self-extract the A01 macros (flattened, own labels kept)"""
     refs = {}
-    for key in ("prescaler", "divider", "pfd", "pump", "tx"):
+    for key in ("prescaler", "divider", "pfd", "pump", "tx", "glue_a", "glue_b"):
         if key not in BT.PLACE:
             continue
         gds, cell = BT.PLACE[key][0], BT.PLACE[key][1]
@@ -103,7 +186,8 @@ def macro_refs():
         refs[key] = (os.path.join(d, name + ".spice"), name)
     refs["vco"] = (VCO_REF, "Differential_VCO_LC")
     if BT.PFD_TS:
-        refs["tspfd"] = ("/foss/designs/pll_compact/pfd/ref_pfd.spice", "TS_PFD")
+        refs["tspfd"] = ("/foss/designs/pll_compact/pfd/" + ("ref_pfd_l028.spice" if BT.C2 else "ref_pfd.spice"),
+                         "TS_PFD")
     for k, (f, n) in OWN_REF.items():
         refs[k] = (os.path.join(HERE, f), n)
     return refs
@@ -118,6 +202,8 @@ def reference(refs):
             seen.add(f)
     nets = sorted({l[0] for l in TOP_LABELS} | {"VDD", "VSS", "VCTRL", "PRESCALED", "UPB", "DN", "CP_IBIAS",
                                                  "TAIL_BIAS", "RST_N"})
+    if BT.PINS8:                                    # every grid-routed net gets a layout label -> port here too
+        nets = sorted(set(nets) | {l[0] for l in json.load(open(os.path.join(DIRJ, BT.PINS_JSON)))["land"]})
     lines.append(f".subckt {TOPN} " + " ".join(nets))
     for key, (f, n) in refs.items():
         ports = subckt_ports(f, n)
@@ -128,18 +214,18 @@ def reference(refs):
 
 
 def layout():
-    ly = db.Layout(); ly.read(os.path.join(HERE, f"{TOPN}.gds"))
+    ly = db.Layout(); ly.read(os.path.join(DIRJ, f"{TOPN}.gds"))
     top = ly.cell(TOPN)
     top.flatten(True)
     for li in ly.layer_indexes():
         if ly.get_info(li).datatype == 10:
             top.shapes(li).clear()
-    land = json.load(open(os.path.join(HERE, BT.PINS_JSON)))["land"]
+    land = json.load(open(os.path.join(DIRJ, BT.PINS_JSON)))["land"]
     done = set(l[0] for l in TOP_LABELS)
     labels = list(TOP_LABELS)
     for net, blk, x, y in land:
         if net not in done:
-            labels.append((net, (53, 10), x, y))
+            labels.append((net, TL, x, y))
             done.add(net)
     for net, (l, d), x, y in labels:
         top.shapes(ly.layer(l, d)).insert(db.Text(net, db.Trans(round(x * 1000), round(y * 1000))))

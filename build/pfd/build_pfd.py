@@ -17,12 +17,16 @@ import klayout.db as db
 
 sys.path.insert(0, "/foss/designs/pll_compact/layout")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from route_top import Grid, Draw, LAY, U  # noqa: E402
+from route_top import Grid, Draw, LAY, U, RL as GL, RH as GH  # noqa: E402
+import lm  # noqa: E402
+# 5LM (lm.LM5, default; 2026-11-28): pins land on M4 and the maze route uses M4 / M5 (6LM: M5 / MetalTop); the
+# SR_FlipFlop's own M4 is an obstacle.  The 5LM cell is written to layout/lm5/TS_PFD.gds (the user's folder keeps the
+# 6LM TS_PFD.gds).
 from access import access  # noqa: E402
 import numpy as np  # noqa: E402
 
 D = "/foss/designs/Tri_State_Phase_Detector"
-OUT = f"{D}/TS_PFD.gds"
+OUT = f"{lm.OUT}/TS_PFD.gds" if lm.LM5 else f"{D}/TS_PFD.gds"
 TOP = "TS_PFD"
 CELLS = {"SR": ("SR_FlipFlop_fixed.gds", "SR_FlipFlop"), "R": ("R_FlipFlop_fixed.gds", "R_FlipFlop"),
          "AND": ("2_Input_And_fixed.gds", "2_Input_And"), "ANDI": ("2_Input_And_Inv_Input_fixed.gds", "2_Input_And_Inv_Input"),
@@ -96,22 +100,28 @@ def main(order):
             else:
                 xs, ys = gp(inst, acc[k][pin])
                 lo = "m2" if acc[k][pin] in vias[k] else "m1"         # on an existing via1: keep the cell's M1 pad
-            d.stack(xs, ys, lo, "m5", net)                            # pins land on M5: MetalTop stays free above
+            d.stack(xs, ys, lo, GL, net)                              # pins land on GL: GH stays free above
             land.append((net, xs, ys))
     for net, (x, y) in EXT.items():                       # boundary ports join their nets in the maze route
-        d.rect("m5", x - 0.4, y - 0.4, x + 0.4, y + 0.4, net)
+        d.rect(GL, x - 0.4, y - 0.4, x + 0.4, y + 0.4, net)
         land.append((net, x, y))
     # maze route on M5 / MT
     b = top.dbbox()
     g = Grid(b.left - 4, b.bottom - 4, b.right + 4, b.top + 4)
-    Grid.WW = {"m5": 1.2, "mt": 1.2}
+    Grid.WW = {GL: 1.2, GH: 1.2}
     for l, box, net in d.shapes:
-        if l in ("m5", "mt"):
+        if l in (GL, GH):
             g.add(l, box, net)
-    for l in ("m5", "mt"):                                   # nothing routes below the port row
+    for l in (GL, GH):                                       # the cells' own GL / GH metal (5LM: SR_FlipFlop M4)
+        it = top.begin_shapes_rec(ly.layer(*LAY[l]))
+        it.min_depth = 1                                     # instance shapes only, not what we drew in the top
+        for p in db.Region(it).merged().each():
+            bb = p.bbox()
+            g.add(l, (bb.left / U, bb.bottom / U, bb.right / U, bb.top / U))
+    for l in (GL, GH):                                       # nothing routes below the port row
         g.add(l, (b.left - 4, b.bottom - 4, b.right + 4, EXT_Y - 1.2))
-    for net, (x, y) in EXT.items():                          # keep MetalTop over each port free for the top-level stack
-        g.add("mt", (x - 0.4, y - 0.4, x + 0.4, y + 0.4), net)
+    for net, (x, y) in EXT.items():                          # keep GH over each port free for the top-level stack
+        g.add(GH, (x - 0.4, y - 0.4, x + 0.4, y + 0.4), net)
     nets = {}
     for net, x, y in land:
         nets.setdefault(net, []).append((x, y))
@@ -120,9 +130,9 @@ def main(order):
         for (x, y) in nets[net]:
             i, j = g.ij(x, y)
             gx, gy = g.xy(i, j)
-            d.wire("m5", (x, y), (gx, y), 0.6, net); d.wire("m5", (gx, y), (gx, gy), 0.6, net)
-            g.add("m5", (min(x, gx) - 0.3, y - 0.3, max(x, gx) + 0.3, y + 0.3), net)
-            g.add("m5", (gx - 0.3, min(y, gy) - 0.3, gx + 0.3, max(y, gy) + 0.3), net)
+            d.wire(GL, (x, y), (gx, y), 0.6, net); d.wire(GL, (gx, y), (gx, gy), 0.6, net)
+            g.add(GL, (min(x, gx) - 0.3, y - 0.3, max(x, gx) + 0.3, y + 0.3), net)
+            g.add(GL, (gx - 0.3, min(y, gy) - 0.3, gx + 0.3, max(y, gy) + 0.3), net)
             landing.setdefault(net, []).append((i, j, 0))
     for net in order:
         c = 1 if net in ("3v3", "vss") else 0
@@ -145,16 +155,16 @@ def main(order):
             for a, b_ in zip(path, path[1:]):
                 (xa, ya), (xb, yb) = g.xy(a[0], a[1]), g.xy(b_[0], b_[1])
                 if a[2] == b_[2]:
-                    l = "mt" if a[2] else "m5"
+                    l = GH if a[2] else GL
                     w = Grid.W[l] if (not cc or near(a) or near(b_)) else Grid.WW[l]
                     d.wire(l, (xa, ya), (xb, yb), w, net)
                     g.add(l, (min(xa, xb) - w / 2, min(ya, yb) - w / 2, max(xa, xb) + w / 2, max(ya, yb) + w / 2), net)
                 else:
-                    d.stack(xa, ya, "m5", "mt", net)
-                    g.add("m5", (xa - 0.3, ya - 0.3, xa + 0.3, ya + 0.3), net); g.add("mt", (xa - 0.4, ya - 0.4, xa + 0.4, ya + 0.4), net)
+                    d.stack(xa, ya, GL, GH, net)
+                    g.add(GL, (xa - 0.3, ya - 0.3, xa + 0.3, ya + 0.3), net); g.add(GH, (xa - 0.4, ya - 0.4, xa + 0.4, ya + 0.4), net)
         print(f"{net:5s} {len(nodes)} pins ~{total * g.P:.0f} um")
         # close same-net notches
-        for l, sp in (("m5", 300), ("mt", 480)):
+        for l, sp in ((GL, 300), (GH, 480)):
             r = db.Region()
             for ll, box, nn in d.shapes:
                 if ll == l and nn == net:
@@ -164,8 +174,8 @@ def main(order):
                 top.shapes(ly.layer(*LAY[l])).insert(p)
     # top labels (MT) at the first landing of each external net
     for net in ("R", "V", "UPB", "DN", "3v3", "vss"):
-        d.label("m5", net, *EXT[net])
-    d.label("m5", "UP", *nets["UP"][0])
+        d.label(GL, net, *EXT[net])
+    d.label(GL, "UP", *nets["UP"][0])
     ly.write(OUT, db.SaveLayoutOptions())
     bb = top.dbbox()
     print(f"wrote {OUT}: {bb.width():.1f} x {bb.height():.1f} um")

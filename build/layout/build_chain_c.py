@@ -22,11 +22,23 @@ import os
 import klayout.db as db
 from geom import Canvas
 import pdkcells as P
-from acell import RChain, boxes, bbox, snap, taps_row
+from acell import Mim, RChain, boxes, bbox, snap, taps_row
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+import lm                                   # 5LM (default): MIM-B on M4 / M5, outputs in layout/lm5
+HERE = lm.OUT
 NAME = "RF_CHAIN_PA"
 L = 0.28
+# Chain fix (user-approved 2026-11-27; CHAIN_FIX=0 rebuilds the previous cell, backup in backup_c2_pre_chainfix/):
+#  1. series MIM-B 6 x 6 um in the N3 -> S4 and N5 -> S6 links.  S4 / S6 gates + the input end of RS4 / RS6 become
+#     N3C / N5C, so S4 and S6 are self-biased by their own feedback resistor and the DC offset of S1..S3 (S4..S5)
+#     no longer accumulates down the chain (the PA gate used to idle at a rail).
+#  2. separate PA ground: the VSS rail / M4 strap / substrate-tap row is cut between S7 and the PA.  The PA keeps the
+#     top-level VSS landing at x 60, the chain keeps x 10, so the PA current no longer flows through the chain's
+#     ground strap (the shared ~3.6 ohm closed a positive-feedback loop PA current -> chain VSS -> S1 -> D1 -> PA).
+CHAIN_FIX = os.environ.get("CHAIN_FIX", "1") != "0"
+AC = {2: ("r", 4.0), 4: ("l", 4.0)} if CHAIN_FIX else {}    # link k (N_{k+1} -> S_{k+2}): top-plate side, FuseTop y
+AC_W = 6.0                                              # MIM side (um); 6 x 6 validated in sim/tx_tt chx_fix_* / cps_*
+AC_YB, AC_YT = 5.0, 8.8                                 # bottom-plate M3 link row / top-plate via row (on the gate riser)
 # name, n total, nf_n, p total, nf_p, Rf (ohm, 0 = none)
 STAGES = [("S1", 1.0, 1, 2.0, 1, 40e3), ("S2", 1.6, 1, 3.2, 1, 30e3), ("S3", 2.5, 1, 5.0, 1, 20e3),
           ("S4", 4.0, 2, 8.0, 2, 12e3), ("S5", 7.0, 3, 14.0, 3, 8e3), ("S6", 12.0, 4, 24.0, 5, 5e3),
@@ -64,6 +76,11 @@ class Dev:
 
 def xc(b):
     return snap((b[0] + b[2]) / 2)
+
+
+def gate_net(k):
+    """input net of stage k (0-based): RF_DRV1, N_k, or N_kC behind a series MIM"""
+    return "RF_DRV1" if k == 0 else (f"N{k}C" if (k - 1) in AC else f"N{k}")
 
 
 def build(ly):
@@ -114,8 +131,7 @@ def build(ly):
         # output column: N drain bar -> (through the band) -> resistor top-right end (or the band only)
         y_top = ydp
         if rf:
-            c = RChain(cv, n, ls, x_res, YR, f"XR{nm}", f"N{k + 1}" if k < len(STAGES) - 1 else "D1",
-                       "RF_DRV1" if k == 0 else f"N{k}")
+            c = RChain(cv, n, ls, x_res, YR, f"XR{nm}", f"N{k + 1}" if k < len(STAGES) - 1 else "D1", gate_net(k))
             rchains[nm] = c
             # input: gate bar -> M3 riser -> resistor bottom-left end (a)
             cv.via(x_g, ypg, "m1", "m3")
@@ -147,9 +163,30 @@ def build(ly):
     cv.rect("m4", xc(pa.d[0]) - 0.3, ypd - 0.9, W + 0.4, ypd + 0.9)
     cv.label("m4t", "PA_DRAIN", W, ypd)
     # links: output column k -> gate bar of stage k+1 (or the PA), alternating band tracks
+    mims = []
     for k, x_col in enumerate(cols):
         y = YA if k % 2 == 0 else YB
         x_g, yng, ypg = gates[k + 1]
+        if k in AC:
+            # series MIM over the band (M5 / FuseTop / MT; the chain itself uses M1..M4 only):
+            # top plate on the gate side, its M5 island + via5 column placed right over the gate riser (M3)
+            tside, fy = AC[k]
+            fx = snap(x_g - AC_W - 4.2) if tside == "r" else snap(x_g + 4.2)
+            m = Mim(cv, AC_W, AC_W, fx, fy, top=gate_net(k + 1), bot=f"N{k + 1}",
+                    bside="l" if tside == "r" else "r", tside=tside, name=f"CAC{k + 1}")
+            assert abs(m.tx - x_g) < 0.006, (m.tx, x_g)
+            if not lm.LM5:                            # 6LM: M5 island -> via4 -> M4 pad; 5LM: the island is M4
+                cv.pad("m4", m.tx, AC_YT); cv.pad("v4", m.tx, AC_YT, 0.26)
+            cv.via(x_g, AC_YT, "m3", "m4")
+            # bottom plate: tab -> (6LM via4 /) via3 -> M3 row (below the risers' lower ends) -> via2 onto the output
+            # column (5LM: the tab is the M4 plate itself; the via3 sits 2 um off the fuse, outside the virtual plate)
+            if not lm.LM5:
+                cv.pad("m5", m.bx, AC_YB); cv.pad("v4", m.bx, AC_YB, 0.26)
+            cv.via(m.bx, AC_YB, "m3", "m4")
+            cv.hline("m3", m.bx, x_col, AC_YB, w=0.28)
+            cv.via(x_col, AC_YB, "m2", "m3")
+            mims.append(m)
+            continue
         cv.hline("m2", x_col, x_g, y, w=0.28)
         cv.pad("m2", x_col, y)
         cv.via(x_g, y, "m1", "m2")
@@ -162,18 +199,27 @@ def build(ly):
     cv.label("m1t", "D1", x_gpa, gates[-1][1])
     # rails, taps, n-well
     xr_p = max(d[2].comp[2] for d in devs) + 0.6
-    taps_row(cv, "p", 0.4, W - 0.4, 0.1, pitch=2.0)
-    cv.rect("m1", 0.0, -0.1, W, 0.3)
+    # VSS rail segments: one for S1..S7, a separate one for the PA (CHAIN_FIX), cut midway between S7 and the PA
+    if CHAIN_FIX:
+        xm = snap((devs[-1][1].comp[2] + pa.comp[0]) / 2)
+        segs = [(0.0, snap(xm - 0.5)), (snap(xm + 0.5), W)]
+    else:
+        segs = [(0.0, W)]
+    for s0, s1 in segs:
+        taps_row(cv, "p", s0 + 0.4, s1 - 0.4, 0.1, pitch=2.0)
+        cv.rect("m1", s0, -0.1, s1, 0.3)
     taps_row(cv, "n", 0.4, xr_p, YV, pitch=2.0)
     cv.rect("m1", 0.0, YV - 0.2, xr_p + 0.2, YV + 0.2)
     cv.rect("nwell", -0.3, YP - 0.6, xr_p + 0.7, YV + 0.6)
     # power straps on M4 over both rails (the 0.4 um M1 rails alone are too narrow for ~4 mA + the PA):
     # via stacks every ~1 um, clear of the M2 output columns and the M3 input risers that cross the VDD rail
-    cv.rect("m1", 0.0, -0.6, W, 0.3)
-    cv.rect("m4", 0.0, -0.3, W, 0.5)
+    for s0, s1 in segs:
+        cv.rect("m1", s0, -0.6, s1, 0.3)
+        cv.rect("m4", s0, -0.3, s1, 0.5)
     x = 0.6
     while x < W - 0.4:
-        if abs(x - gates[0][0]) >= 1.0:          # the top-level RF_DRV1 M3 link crosses the rail at the S1 gate x
+        inseg = any(s0 + 0.25 <= x <= s1 - 0.25 for s0, s1 in segs)
+        if inseg and abs(x - gates[0][0]) >= 1.0:  # the top-level RF_DRV1 M3 link crosses the rail at the S1 gate x
             cv.via(snap(x), 0.1, "m1", "m4")
         x += 1.0
     cv.rect("m4", 0.0, YV - 0.4, xr_p + 0.2, YV + 0.4)
@@ -184,17 +230,22 @@ def build(ly):
             cv.via(snap(x), YV, "m1", "m4")
         x += 0.5 if any(abs(x - c) < 0.75 for c in keep_out) else 1.0
     cv.label("m4t", "VSS", 0.3, 0.1)
+    if len(segs) > 1:                            # PA ground segment: same net, joined at the top level (landing x 60)
+        cv.label("m4t", "VSS", segs[1][0] + 0.3, 0.1)
     cv.label("m4t", "VDD", 0.3, YV)
     b = top.dbbox()
     print(f"{NAME}: bbox {b.left:.2f},{b.bottom:.2f} .. {b.right:.2f},{b.top:.2f}  ({b.width():.1f} x {b.height():.1f})")
     print("RF_DRV1 pin (M3)", xg1, YA)
-    return top, devs, pa, rchains
+    print("VSS segments", segs)
+    for m in mims:
+        print(f"MIM {m.name}: FuseTop ({m.x:.2f},{m.y:.2f}) {m.w}x{m.l}  top {m.top} @x {m.tx}  bottom {m.bot} @x {m.bx}  bb {m.bb}")
+    return top, devs, pa, rchains, mims
 
 
-def netlist(devs, pa, rchains):
+def netlist(devs, pa, rchains, mims=()):
     out = [f".subckt {NAME} RF_DRV1 VDD VSS PA_DRAIN D1"]
     for k, (nm, dn, dp) in enumerate(devs):
-        gi = "RF_DRV1" if k == 0 else f"N{k}"
+        gi = gate_net(k)
         do = f"N{k + 1}" if k < len(devs) - 1 else "D1"
         for i in range(dn.nf):
             out.append(f"X{nm}N_{i} {do} {gi} VSS VSS nfet_03v3 w={dn.wf:g}u l={L:g}u")
@@ -204,17 +255,20 @@ def netlist(devs, pa, rchains):
         out.append(f"XMPA_{i} PA_DRAIN D1 VSS VSS nfet_03v3 w={pa.wf:g}u l={L:g}u")
     for c in rchains.values():
         out += c.spice()
+    for m in mims:
+        out.append(m.spice())
     out.append(f".ends {NAME}")
     return "\n".join(out) + "\n"
 
 
 if __name__ == "__main__":
     ly = db.Layout(); ly.dbu = 0.001
-    top, devs, pa, rchains = build(ly)
+    top, devs, pa, rchains, mims = build(ly)
     for c in list(ly.top_cells()):
         if c.cell_index() != top.cell_index():
             ly.delete_cell(c.cell_index())
-    ly.write(os.path.join(HERE, NAME + ".gds"))
-    open(os.path.join(HERE, NAME + ".spice"), "w", newline="\n").write(netlist(devs, pa, rchains))
+    out = os.environ.get("CHAIN_OUT", HERE)
+    ly.write(os.path.join(out, NAME + ".gds"))
+    open(os.path.join(out, NAME + ".spice"), "w", newline="\n").write(netlist(devs, pa, rchains, mims))
     for nm, c in rchains.items():
         print(nm, c.nets, len(c.seg), "x", c.seg[0][1], "um")

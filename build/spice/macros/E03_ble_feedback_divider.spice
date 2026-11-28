@@ -1,5 +1,5 @@
 * E03_ble_feedback_divider: LVS reference of GDS cell E03_ble_feedback_divider (from M_divider.spice, subckt M_divider)
-* NGSPICE file created from M_divider.ext - technology: gf180mcuE
+* NGSPICE file created from M_divider.ext - technology: gf180mcuD
 
 .subckt E03_ble_feedback_divider VDD VSS cfg_divider[0] cfg_divider[3] cfg_divider[4] cfg_divider[5]
 + clk_feedback clk_prescaled modulus_33 cfg_divider[1] cfg_divider[2] rst_n

@@ -6,25 +6,25 @@ XS2N_0 N2 N1 VSS VSS nfet_03v3 w=1.6u l=0.28u
 XS2P_0 N2 N1 VDD VDD pfet_03v3 w=3.2u l=0.28u
 XS3N_0 N3 N2 VSS VSS nfet_03v3 w=2.5u l=0.28u
 XS3P_0 N3 N2 VDD VDD pfet_03v3 w=5u l=0.28u
-XS4N_0 N4 N3 VSS VSS nfet_03v3 w=2u l=0.28u
-XS4N_1 N4 N3 VSS VSS nfet_03v3 w=2u l=0.28u
-XS4P_0 N4 N3 VDD VDD pfet_03v3 w=4u l=0.28u
-XS4P_1 N4 N3 VDD VDD pfet_03v3 w=4u l=0.28u
+XS4N_0 N4 N3C VSS VSS nfet_03v3 w=2u l=0.28u
+XS4N_1 N4 N3C VSS VSS nfet_03v3 w=2u l=0.28u
+XS4P_0 N4 N3C VDD VDD pfet_03v3 w=4u l=0.28u
+XS4P_1 N4 N3C VDD VDD pfet_03v3 w=4u l=0.28u
 XS5N_0 N5 N4 VSS VSS nfet_03v3 w=2.33333u l=0.28u
 XS5N_1 N5 N4 VSS VSS nfet_03v3 w=2.33333u l=0.28u
 XS5N_2 N5 N4 VSS VSS nfet_03v3 w=2.33333u l=0.28u
 XS5P_0 N5 N4 VDD VDD pfet_03v3 w=4.66667u l=0.28u
 XS5P_1 N5 N4 VDD VDD pfet_03v3 w=4.66667u l=0.28u
 XS5P_2 N5 N4 VDD VDD pfet_03v3 w=4.66667u l=0.28u
-XS6N_0 N6 N5 VSS VSS nfet_03v3 w=3u l=0.28u
-XS6N_1 N6 N5 VSS VSS nfet_03v3 w=3u l=0.28u
-XS6N_2 N6 N5 VSS VSS nfet_03v3 w=3u l=0.28u
-XS6N_3 N6 N5 VSS VSS nfet_03v3 w=3u l=0.28u
-XS6P_0 N6 N5 VDD VDD pfet_03v3 w=4.8u l=0.28u
-XS6P_1 N6 N5 VDD VDD pfet_03v3 w=4.8u l=0.28u
-XS6P_2 N6 N5 VDD VDD pfet_03v3 w=4.8u l=0.28u
-XS6P_3 N6 N5 VDD VDD pfet_03v3 w=4.8u l=0.28u
-XS6P_4 N6 N5 VDD VDD pfet_03v3 w=4.8u l=0.28u
+XS6N_0 N6 N5C VSS VSS nfet_03v3 w=3u l=0.28u
+XS6N_1 N6 N5C VSS VSS nfet_03v3 w=3u l=0.28u
+XS6N_2 N6 N5C VSS VSS nfet_03v3 w=3u l=0.28u
+XS6N_3 N6 N5C VSS VSS nfet_03v3 w=3u l=0.28u
+XS6P_0 N6 N5C VDD VDD pfet_03v3 w=4.8u l=0.28u
+XS6P_1 N6 N5C VDD VDD pfet_03v3 w=4.8u l=0.28u
+XS6P_2 N6 N5C VDD VDD pfet_03v3 w=4.8u l=0.28u
+XS6P_3 N6 N5C VDD VDD pfet_03v3 w=4.8u l=0.28u
+XS6P_4 N6 N5C VDD VDD pfet_03v3 w=4.8u l=0.28u
 XS7N_0 D1 N6 VSS VSS nfet_03v3 w=2.85714u l=0.28u
 XS7N_1 D1 N6 VSS VSS nfet_03v3 w=2.85714u l=0.28u
 XS7N_2 D1 N6 VSS VSS nfet_03v3 w=2.85714u l=0.28u
@@ -73,9 +73,11 @@ XXRS3_1 XRS3_n1 XRS3_n2 VSS ppolyf_u_1k r_width=1u r_length=6.3u
 XXRS3_2 XRS3_n2 N2 VSS ppolyf_u_1k r_width=1u r_length=6.3u
 XXRS4_0 N4 XRS4_n1 VSS ppolyf_u_1k r_width=1u r_length=3.71u
 XXRS4_1 XRS4_n1 XRS4_n2 VSS ppolyf_u_1k r_width=1u r_length=3.71u
-XXRS4_2 XRS4_n2 N3 VSS ppolyf_u_1k r_width=1u r_length=3.71u
+XXRS4_2 XRS4_n2 N3C VSS ppolyf_u_1k r_width=1u r_length=3.71u
 XXRS5_0 N5 XRS5_n1 VSS ppolyf_u_1k r_width=1u r_length=2.42u
 XXRS5_1 XRS5_n1 XRS5_n2 VSS ppolyf_u_1k r_width=1u r_length=2.42u
 XXRS5_2 XRS5_n2 N4 VSS ppolyf_u_1k r_width=1u r_length=2.42u
-XXRS6_0 N6 N5 VSS ppolyf_u_1k r_width=1u r_length=4.68u
+XXRS6_0 N6 N5C VSS ppolyf_u_1k r_width=1u r_length=4.68u
+XCAC3 N3C N3 cap_mim_2f0_m4m5_noshield c_width=6u c_length=6u
+XCAC5 N5C N5 cap_mim_2f0_m4m5_noshield c_width=6u c_length=6u
 .ends E03_RF_CHAIN_PA

@@ -23,14 +23,19 @@
 	"LVS_SPICE_FILES": [
 		"$UPRJ_ROOT/build/spice/macros/E03_32_33_Complete_Prescaler.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_Charge_Pump_FE.spice",
+		"$UPRJ_ROOT/build/spice/macros/E03_DACR.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_Differential_VCO_LC.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_PLL_BIAS.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_PLL_LF_L10.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_RF_CHAIN_PA.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_TS_PFD.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_VCO_REG_L.spice",
+		"$UPRJ_ROOT/build/spice/macros/E03_VCR.spice",
+		"$UPRJ_ROOT/build/spice/macros/E03_VTN.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_ble_feedback_divider.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_ble_tx_uart.spice",
+		"$UPRJ_ROOT/build/spice/macros/E03_e03_glue_a.spice",
+		"$UPRJ_ROOT/build/spice/macros/E03_e03_glue_b.spice",
 		"$UPRJ_ROOT/build/spice/E03_lvs.spice"
 	],
 	"LVS_VERILOG_FILES": [

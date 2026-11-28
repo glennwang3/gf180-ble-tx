@@ -65,7 +65,9 @@ def pfet(layout, w, l=0.28, nf=1, gate="top", name=None):
 def mim(layout, w, l, name=None):
     name = name or f"MIM_{w:g}x{l:g}".replace(".", "p")
     if name in _cache: return _cache[name]
-    return _import(layout, lambda L: draw_cap_mim(L, mim_option="MIM-B", metal_level="M6", lc=l, wc=w), name)
+    import lm   # 5LM: MIM-B = Metal4 bottom / FuseTop / Via4 / Metal5 top; 6LM: Metal5 / MetalTop
+    return _import(layout, lambda L: draw_cap_mim(L, mim_option="MIM-B", metal_level="M5" if lm.LM5 else "M6",
+                                                  lc=l, wc=w), name)
 
 
 def ppoly_hr(layout, w, l, name=None):

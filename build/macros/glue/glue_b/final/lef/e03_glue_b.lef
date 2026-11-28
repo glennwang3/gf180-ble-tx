@@ -1,0 +1,266 @@
+VERSION 5.7 ;
+  NOWIREEXTENSIONATPIN ON ;
+  DIVIDERCHAR "/" ;
+  BUSBITCHARS "[]" ;
+MACRO e03_glue_b
+  CLASS BLOCK ;
+  FOREIGN e03_glue_b ;
+  ORIGIN 0.000 0.000 ;
+  SIZE 44.000 BY 28.000 ;
+  PIN VDD
+    DIRECTION INOUT ;
+    USE POWER ;
+    PORT
+      LAYER Metal4 ;
+        RECT 3.320 3.620 4.920 23.820 ;
+    END
+    PORT
+      LAYER Metal4 ;
+        RECT 15.320 3.620 16.920 23.820 ;
+    END
+    PORT
+      LAYER Metal4 ;
+        RECT 27.320 3.620 28.920 23.820 ;
+    END
+    PORT
+      LAYER Metal4 ;
+        RECT 39.320 3.620 40.920 23.820 ;
+    END
+    PORT
+      LAYER Metal5 ;
+        RECT 1.120 6.120 42.560 7.720 ;
+    END
+    PORT
+      LAYER Metal5 ;
+        RECT 1.120 16.120 42.560 17.720 ;
+    END
+  END VDD
+  PIN VSS
+    DIRECTION INOUT ;
+    USE GROUND ;
+    PORT
+      LAYER Metal4 ;
+        RECT 6.620 3.620 8.220 23.820 ;
+    END
+    PORT
+      LAYER Metal4 ;
+        RECT 18.620 3.620 20.220 23.820 ;
+    END
+    PORT
+      LAYER Metal4 ;
+        RECT 30.620 3.620 32.220 23.820 ;
+    END
+    PORT
+      LAYER Metal5 ;
+        RECT 1.120 9.420 42.560 11.020 ;
+    END
+    PORT
+      LAYER Metal5 ;
+        RECT 1.120 19.420 42.560 21.020 ;
+    END
+  END VSS
+  PIN cfg[0]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.536800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 16.800 0.000 17.360 0.560 ;
+    END
+  END cfg[0]
+  PIN cfg[1]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 21.280 0.000 21.840 0.560 ;
+    END
+  END cfg[1]
+  PIN cfg[2]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 25.760 0.000 26.320 0.560 ;
+    END
+  END cfg[2]
+  PIN cfg[3]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 30.240 0.000 30.800 0.560 ;
+    END
+  END cfg[3]
+  PIN cfg[4]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.536800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 34.720 0.000 35.280 0.560 ;
+    END
+  END cfg[4]
+  PIN cfg[5]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 39.200 0.000 39.760 0.560 ;
+    END
+  END cfg[5]
+  PIN fb_1m
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 4.408000 ;
+    ANTENNADIFFAREA 0.410400 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 12.320 0.000 12.880 0.560 ;
+    END
+  END fb_1m
+  PIN fdbk_cs
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 25.760 27.440 26.320 28.000 ;
+    END
+  END fdbk_cs
+  PIN fdbk_ie
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 12.320 27.440 12.880 28.000 ;
+    END
+  END fdbk_ie
+  PIN fdbk_oe
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.536800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 7.840 27.440 8.400 28.000 ;
+    END
+  END fdbk_oe
+  PIN fdbk_out
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 4.731200 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 3.360 27.440 3.920 28.000 ;
+    END
+  END fdbk_out
+  PIN fdbk_pd
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 21.280 27.440 21.840 28.000 ;
+    END
+  END fdbk_pd
+  PIN fdbk_pdrv0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 34.720 27.440 35.280 28.000 ;
+    END
+  END fdbk_pdrv0
+  PIN fdbk_pdrv1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 39.200 27.440 39.760 28.000 ;
+    END
+  END fdbk_pdrv1
+  PIN fdbk_pu
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 16.800 27.440 17.360 28.000 ;
+    END
+  END fdbk_pu
+  PIN fdbk_sl
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.536800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 30.240 27.440 30.800 28.000 ;
+    END
+  END fdbk_sl
+  PIN prescaled
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 1.796000 ;
+    ANTENNADIFFAREA 0.410400 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 3.360 0.000 3.920 0.560 ;
+    END
+  END prescaled
+  PIN prescaled_n
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 1.006000 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 7.840 0.000 8.400 0.560 ;
+    END
+  END prescaled_n
+  OBS
+      LAYER Nwell ;
+        RECT 0.690 21.360 42.990 23.950 ;
+      LAYER Pwell ;
+        RECT 0.690 17.840 42.990 21.360 ;
+      LAYER Nwell ;
+        RECT 0.690 13.520 42.990 17.840 ;
+      LAYER Pwell ;
+        RECT 0.690 10.000 42.990 13.520 ;
+      LAYER Nwell ;
+        RECT 0.690 5.680 42.990 10.000 ;
+      LAYER Pwell ;
+        RECT 0.690 3.490 42.990 5.680 ;
+      LAYER Metal1 ;
+        RECT 1.120 3.620 42.560 23.820 ;
+      LAYER Metal2 ;
+        RECT 4.220 27.140 7.540 27.440 ;
+        RECT 8.700 27.140 12.020 27.440 ;
+        RECT 13.180 27.140 16.500 27.440 ;
+        RECT 17.660 27.140 20.980 27.440 ;
+        RECT 22.140 27.140 25.460 27.440 ;
+        RECT 26.620 27.140 29.940 27.440 ;
+        RECT 31.100 27.140 34.420 27.440 ;
+        RECT 35.580 27.140 38.900 27.440 ;
+        RECT 40.060 27.140 40.780 27.440 ;
+        RECT 3.460 0.860 40.780 27.140 ;
+        RECT 4.220 0.560 7.540 0.860 ;
+        RECT 8.700 0.560 12.020 0.860 ;
+        RECT 13.180 0.560 16.500 0.860 ;
+        RECT 17.660 0.560 20.980 0.860 ;
+        RECT 22.140 0.560 25.460 0.860 ;
+        RECT 26.620 0.560 29.940 0.860 ;
+        RECT 31.100 0.560 34.420 0.860 ;
+        RECT 35.580 0.560 38.900 0.860 ;
+        RECT 40.060 0.560 40.780 0.860 ;
+      LAYER Metal3 ;
+        RECT 3.410 0.700 40.830 24.500 ;
+  END
+END e03_glue_b
+END LIBRARY
+

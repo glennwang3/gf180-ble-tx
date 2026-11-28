@@ -7,6 +7,9 @@ PLL_BIAS: on-chip bias for the charge pump and the VCO buffer tail (see ../bias_
                           (was 1.04/2 = 2.5 uA, and 2 x 4/2 = 20 uA before that; cut 5x with the widened
                           regulator gain 0.2 -> 0.6 V/V, see ../sim/regwide/loopsize.py)
   MT (4/2, x1) -> MTD (1.0/5.6 NMOS diode) -> TAIL_BIAS : 1.70 V at TT/27 C/3.3 V (+ ~1 pF cap_nmos)
+  TAIL_DIV="nt,lt,nb,lb" instead: TAIL_BIAS from a ppolyf_u_1k divider VDD - nt x lt um - TAIL_BIAS - nb x lb um - VSS
+  in the free column east of RREF (one ratio-set voltage at every corner; the MTD diode's Vgs moved 1.51 V FF/-40 ..
+  1.87 V TT/125), MT and MTD removed.  Unset: the original cell (backup_pre_div_build_bias.py).
 Writes PLL_BIAS.gds and PLL_BIAS.spice.
 """
 import os
@@ -24,6 +27,10 @@ PROW = [("MPD", "p", 4, 2, 1, "PG", "PG", "VDD"), ("MCP0", "p", 1.04, 5, 1, "CPM
         ("MCP1", "p", 1.04, 5, 1, "IBIAS", "PG", "CPM"),
         ("MT", "p", 4, 2, 1, "TAIL_BIAS", "PG", "VDD")]
 NROW = [("MTD", "n", 1.0, 5.6, 1, "TAIL_BIAS", "TAIL_BIAS", "VSS")]
+TAIL_DIV = os.environ.get("TAIL_DIV")
+if TAIL_DIV:
+    PROW = [p for p in PROW if p[0] != "MT"]
+    NROW = []
 
 
 def place_row(cv, spec, x0, x1, y0):
@@ -55,16 +62,29 @@ def build(ly):
     taps_w = taps_row(cv, "n", 1.0, W - 1.0, pmax + 0.9, pitch=3.0)
     # Rref above (10 x 18.6 um)
     rr = RChain(cv, 10, 18.6, 4.0, pmax + 3.4, "RREF", "PG", "VSS")
-    ytop = snap(rr.bb[3] + 1.0)
+    rdiv = []
+    if TAIL_DIV:
+        nt, lt, nb, lb = TAIL_DIV.split(",")
+        nt, nb, lt, lb = int(nt), int(nb), float(lt), float(lb)
+        xd = 25.8                                   # body-tap COMP 0.4 um from RREF's resistor marker (HRES.6 0.3)
+        assert nt + nb <= 10, "the divider column holds 10 rows (RREF's height)"
+        assert xd + max(lt, lb) + 1.46 <= W, "divider segments too long for the column east of RREF"
+        rdiv = [RChain(cv, nb, lb, xd, pmax + 3.4, "RTB", "VSS", "TAIL_BIAS"),
+                RChain(cv, nt, lt, xd, pmax + 3.4 + nb * 2.6, "RTT", "TAIL_BIAS", "VDD")]
+    ytop = snap(max([rr.bb[3]] + [c.bb[3] for c in rdiv]) + 1.0)
     r = Router(cv, 0.6, ytop - 0.6, 0.0, W, debug=DEBUG and (ly.layer(42, 10), ly.layer(46, 10), ly.layer(36, 10)))
     for f in nrow + prow:
         r.add(f.terms())
     r.add(dterms)
     r.add(rr.terms(stub=2.0, tap=False))
+    for c in rdiv:                                  # odd nt puts the VDD end on the east side, away from the west ends
+        r.add(c.terms(stub=float(os.environ.get("DIV_STUB", "2.0")), tap=False))
     r.add([Term("VSS", frange(x - 1.2, x + 1.2), 1.2, "m1", "ptap") for x in taps_n[1::4]])
     r.add([Term("VDD", frange(x - 1.2, x + 1.2), pmax + 0.9, "m1", "ntap") for x in taps_w[::4]])
     for net in ("VDD", "VSS", "IBIAS", "TAIL_BIAS"):
         r.extra_track_x.setdefault(net, []).append(0.0)
+    if TAIL_DIV:                                    # keep the original pin tracks, so the top-level routes still land
+        r.fixed_track.update({"VSS": 11.8, "TAIL_BIAS": 16.6, "IBIAS": 28.6, "VDD": 31.8})
     trk = r.solve()
     for net in ("VDD", "VSS", "IBIAS", "TAIL_BIAS"):
         cv.label("m4t", net, 0.2, trk[net])
@@ -72,10 +92,10 @@ def build(ly):
     b = top.dbbox()
     print(f"{NAME}: bbox {b.left:.2f},{b.bottom:.2f} .. {b.right:.2f},{b.top:.2f}  ({b.width():.1f} x {b.height():.1f}), "
           f"tail decap {len(units)} units = {len(units) * 6 * 20 * 4.0e-3:.2f} pF")
-    return top, nrow + prow, rr, units
+    return top, nrow + prow, rr, units, rdiv
 
 
-def netlist(devs, rr, units):
+def netlist(devs, rr, units, rdiv=()):
     L = [f".subckt {NAME} VDD VSS IBIAS TAIL_BIAS"]
     for f in devs:
         w, l, nf, kind = f.spec
@@ -83,6 +103,8 @@ def netlist(devs, rr, units):
         for i in range(nf):
             L.append(f"X{f.name}_{i} {f.nets['d']} {f.nets['g']} {f.nets['s']} {body} {model} w={w / nf:g}u l={l:g}u")
     L += rr.spice()
+    for c in rdiv:
+        L += c.spice()
     for i, (lc, wc) in enumerate(units):
         L.append(f"XCT{i} TAIL_BIAS VSS cap_nmos_03v3 c_width={wc:g}u c_length={lc:g}u")
     L.append(f".ends {NAME}")
@@ -91,9 +113,9 @@ def netlist(devs, rr, units):
 
 if __name__ == "__main__":
     ly = db.Layout(); ly.dbu = 0.001
-    top, devs, rr, units = build(ly)
+    top, devs, rr, units, rdiv = build(ly)
     for c in list(ly.top_cells()):
         if c.cell_index() != top.cell_index():
             ly.delete_cell(c.cell_index())
     ly.write(os.path.join(HERE, NAME + ".gds"))
-    open(os.path.join(HERE, NAME + ".spice"), "w", newline="\n").write(netlist(devs, rr, units))
+    open(os.path.join(HERE, NAME + ".spice"), "w", newline="\n").write(netlist(devs, rr, units, rdiv))

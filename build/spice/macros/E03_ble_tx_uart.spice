@@ -1,5 +1,5 @@
 * E03_ble_tx_uart: LVS reference of GDS cell E03_ble_tx_uart (from M_tx.spice, subckt M_tx)
-* NGSPICE file created from M_tx.ext - technology: gf180mcuE
+* NGSPICE file created from M_tx.ext - technology: gf180mcuD
 
 .subckt E03_ble_tx_uart VDD VSS air_bit clk code_valid rst_n sym_strobe fine_code[0] fine_code[1]
 + fine_code[2] fine_code[3] fine_code[4] fine_code[5] fine_code[6] fine_code[7] uart_rx

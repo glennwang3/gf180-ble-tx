@@ -28,18 +28,18 @@ XRZ_24 RZ_n24 RZ_n25 VSS ppolyf_u_1k r_width=1u r_length=15.08u
 XRZ_25 RZ_n25 RZ_n26 VSS ppolyf_u_1k r_width=1u r_length=15.08u
 XRZ_26 RZ_n26 RZ_n27 VSS ppolyf_u_1k r_width=1u r_length=15.08u
 XRZ_27 RZ_n27 LF_RZ VSS ppolyf_u_1k r_width=1u r_length=15.08u
-XC2M0 VSS LF_RZ cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=80.64u
-XC2M1 VSS LF_RZ cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=80.64u
-XC2M2 VSS LF_RZ cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=80.64u
-XC2M3 VSS LF_RZ cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=80.64u
-XC2M4 VSS LF_RZ cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=80.64u
-XC2M5 VSS LF_RZ cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=80.64u
-XC2M6 VSS LF_RZ cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=80.64u
-XC2M7 VSS LF_RZ cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=80.64u
-XC2M8 VSS LF_RZ cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=80.64u
-XC2M9 VSS LF_RZ cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=80.64u
-XC2M10 VSS LF_RZ cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=80.64u
-XC2M11 VSS LF_RZ cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=80.64u
+XC2M0 VSS LF_RZ cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=80.64u
+XC2M1 VSS LF_RZ cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=80.64u
+XC2M2 VSS LF_RZ cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=80.64u
+XC2M3 VSS LF_RZ cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=80.64u
+XC2M4 VSS LF_RZ cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=80.64u
+XC2M5 VSS LF_RZ cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=80.64u
+XC2M6 VSS LF_RZ cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=80.64u
+XC2M7 VSS LF_RZ cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=80.64u
+XC2M8 VSS LF_RZ cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=80.64u
+XC2M9 VSS LF_RZ cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=80.64u
+XC2M10 VSS LF_RZ cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=80.64u
+XC2M11 VSS LF_RZ cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=80.64u
 XC2N0 LF_RZ VSS cap_nmos_03v3 c_width=20.4u c_length=6u
 XC2N1 LF_RZ VSS cap_nmos_03v3 c_width=20.4u c_length=6u
 XC2N2 LF_RZ VSS cap_nmos_03v3 c_width=20.4u c_length=6u
@@ -224,10 +224,10 @@ XC2N180 LF_RZ VSS cap_nmos_03v3 c_width=20.4u c_length=6u
 XC2N181 LF_RZ VSS cap_nmos_03v3 c_width=20.4u c_length=6u
 XC1N0 VCTRL VSS cap_nmos_03v3 c_width=27u c_length=6u
 XC1N1 VCTRL VSS cap_nmos_03v3 c_width=27u c_length=6u
-XC1M0 VSS VCTRL cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=25.45u
-XC1M1 VSS VCTRL cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=25.45u
-XC1M2 VSS VCTRL cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=25.45u
-XC1M3 VSS VCTRL cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=25.45u
-XC1M4 VSS VCTRL cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=25.45u
-XC1M5 VSS VCTRL cap_mim_2f0_m5m6_noshield c_width=28.16u c_length=25.45u
+XC1M0 VSS VCTRL cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=25.45u
+XC1M1 VSS VCTRL cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=25.45u
+XC1M2 VSS VCTRL cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=25.45u
+XC1M3 VSS VCTRL cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=25.45u
+XC1M4 VSS VCTRL cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=25.45u
+XC1M5 VSS VCTRL cap_mim_2f0_m4m5_noshield c_width=28.16u c_length=25.45u
 .ends E03_PLL_LF_L10

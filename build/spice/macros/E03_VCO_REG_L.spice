@@ -1,4 +1,4 @@
-* E03_VCO_REG_L: LVS reference of GDS cell E03_VCO_REG_L (from VCO_REG_L.spice, subckt VCO_REG_L)
+* E03_VCO_REG_L: LVS reference of GDS cell E03_VCO_REG_L (from VCO_REG_L_r270.spice, subckt VCO_REG_L)
 .subckt E03_VCO_REG_L VIN VCTRL VOUT VSS
 XMBIAS_0 BIAS BIAS VSS VSS nfet_03v3 w=4u l=1u
 XMPSINK_0 PBIAS BIAS VSS VSS nfet_03v3 w=3u l=1u
@@ -104,10 +104,11 @@ XRFBHI_2 RFBHI_n2 FB VSS ppolyf_u_1k r_width=1u r_length=16u
 XRFBLO_0 FB RFBLO_n1 VSS ppolyf_u_1k r_width=1u r_length=16u
 XRFBLO_1 RFBLO_n1 RFBLO_n2 VSS ppolyf_u_1k r_width=1u r_length=16u
 XRFBLO_2 RFBLO_n2 VSS VSS ppolyf_u_1k r_width=1u r_length=16u
-XCCOMP_0 GATE COMP cap_mim_2f0_m5m6_noshield c_width=28.7u c_length=87u
-XCCOMP_1 GATE COMP cap_mim_2f0_m5m6_noshield c_width=28.7u c_length=87u
-XCCOMP_2 GATE COMP cap_mim_2f0_m5m6_noshield c_width=28.7u c_length=87u
-XCBUF_0 BUF BCOMP cap_mim_2f0_m5m6_noshield c_width=28.7u c_length=38.5u
+XCCOMP_0 GATE COMP cap_mim_2f0_m4m5_noshield c_width=73.9u c_length=25.3u
+XCCOMP_1 GATE COMP cap_mim_2f0_m4m5_noshield c_width=73.9u c_length=25.3u
+XCCOMP_2 GATE COMP cap_mim_2f0_m4m5_noshield c_width=73.9u c_length=25.3u
+XCCOMP_3 GATE COMP cap_mim_2f0_m4m5_noshield c_width=73.9u c_length=25.3u
+XCBUF_0 BUF BCOMP cap_mim_2f0_m4m5_noshield c_width=73.9u c_length=14.88u
 XCD0 VOUT VSS cap_nmos_03v3 c_width=10u c_length=6u
 XCD1 VOUT VSS cap_nmos_03v3 c_width=10u c_length=6u
 XCD2 VOUT VSS cap_nmos_03v3 c_width=10u c_length=6u

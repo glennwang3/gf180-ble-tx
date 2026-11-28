@@ -1,0 +1,292 @@
+* E03_e03_glue_a: LVS reference of GDS cell E03_e03_glue_a (from M_glue_a.spice, subckt M_glue_a)
+* NGSPICE file created from M_glue_a.ext - technology: gf180mcuD
+
+.subckt E03_e03_glue_a VDD VSS clk fine_code[0] fine_code[1] fine_code[2] fine_code[3] fine_code[4]
++ fine_code[5] fine_code[6] fine_code[7] ref_1m rst_n clk_pd clk_pu dac_d[0] dac_d[1]
++ dac_d[2] dac_d[3] dac_d[4] dac_d[5] dac_d[6] dac_d[7] dac_dt rst_pd rst_pu tx_pd
++ tx_pu
+X0 a_4816_4392# a_4404_4071# VDD VDD pfet_05v0 ad=0.3806p pd=2.61u as=0.2249p ps=1.385u w=0.865u l=0.5u
+X1 VSS fine_code[3] dac_d[3] VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X2 dac_d[5] fine_code[5] VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.3172p ps=1.74u w=1.22u l=0.5u
+X3 a_3036_4728# a_2948_4772# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X4 a_6616_4076# a_4816_4392# a_5676_4343# VSS nfet_05v0 ad=0.2007p pd=1.475u as=0.2007p ps=1.475u w=0.36u l=0.6u
+X5 a_5872_2445# a_5752_2401# a_5664_2445# VSS nfet_05v0 ad=57.59999f pd=0.68u as=0.1584p ps=1.6u w=0.36u l=0.6u
+D0 VSS rst_n diode_nd2ps_06v0 pj=1.86u area=0.2052p
+X6 VSS a_897_1636# dac_dt VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X7 a_1020_4728# a_932_4772# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X8 tx_pu a_3373_3944# VDD VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=0.5u
+D1 fine_code[4] VDD diode_pd2nw_06v0 pj=1.86u area=0.2052p
+X9 dac_d[6] fine_code[6] VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X10 dac_d[0] fine_code[0] VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.5368p ps=3.32u w=1.22u l=0.5u
+X11 VDD fine_code[3] dac_d[3] VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.4392p ps=1.94u w=1.22u l=0.5u
+X12 a_5572_4392# rst_n VDD VDD pfet_05v0 ad=0.3432p pd=2.44u as=0.45p ps=2.02u w=0.78u l=0.5u
+X13 VDD a_4604_1159# a_4516_1256# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X14 a_4743_3160# a_5399_3248# a_5295_3292# VDD pfet_05v0 ad=0.25375p pd=1.51u as=0.1313p ps=1.025u w=0.505u l=0.5u
+X15 a_3484_4728# a_3396_4772# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X16 VSS a_897_1636# dac_dt VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X17 VSS fine_code[4] dac_d[4] VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X18 a_3920_4392# a_1328_3944# VDD VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=0.5u
+X19 a_1736_3944# a_1512_3944# VSS VSS nfet_05v0 ad=93.59999f pd=0.88u as=0.218p ps=1.52u w=0.36u l=0.6u
+X20 a_5800_3292# a_5504_3648# a_4743_3160# VDD pfet_05v0 ad=0.2424p pd=1.465u as=0.25375p ps=1.51u w=0.505u l=0.5u
+X21 a_6316_2420# a_5664_2445# VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.218p ps=1.52u w=0.82u l=0.6u
+X22 VSS fine_code[0] dac_d[0] VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X23 a_2116_4524# a_1512_3944# VDD VDD pfet_05v0 ad=0.1456p pd=1.08u as=0.4005p ps=2.12u w=0.56u l=0.5u
+D2 fine_code[2] VDD diode_pd2nw_06v0 pj=1.86u area=0.2052p
+X24 dac_d[2] fine_code[2] VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X25 a_7292_5212# a_7292_5212# VDD VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=0.5u
+D3 rst_n VDD diode_pd2nw_06v0 pj=1.86u area=0.2052p
+X26 a_2140_4728# a_2052_4772# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X27 a_5992_3248# a_5399_3248# a_6728_3692# VSS nfet_05v0 ad=93.59999f pd=0.88u as=43.2f ps=0.6u w=0.36u l=0.6u
+X28 VSS a_4307_3205# a_5872_2445# VSS nfet_05v0 ad=0.218p pd=1.52u as=57.59999f ps=0.68u w=0.36u l=0.6u
+X29 VDD fine_code[4] dac_d[4] VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.4392p ps=1.94u w=1.22u l=0.5u
+X30 VDD a_5156_4772# a_5156_4772# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=0.5u
+X31 a_5368_4392# a_4816_4392# a_5164_4392# VDD pfet_05v0 ad=0.2028p pd=1.3u as=0.2028p ps=1.3u w=0.78u l=0.5u
+X32 dac_dt a_897_1636# VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.5368p ps=3.32u w=1.22u l=0.5u
+X33 VSS fine_code[1] dac_d[1] VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+D4 VSS clk diode_nd2ps_06v0 pj=1.86u area=0.2052p
+X34 VDD rst_n a_4395_3160# VDD pfet_05v0 ad=0.29465p pd=1.74u as=0.26p ps=1.52u w=1u l=0.5u
+X35 a_5504_3648# clk VSS VSS nfet_05v0 ad=0.1782p pd=1.69u as=0.1053p ps=0.925u w=0.405u l=0.6u
+X36 a_4828_2727# a_4740_2824# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X37 dac_d[5] fine_code[5] VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X38 dac_d[3] fine_code[3] VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X39 VSS rst_n a_4883_3692# VSS nfet_05v0 ad=0.1224p pd=1.04u as=0.134p ps=1.1u w=0.36u l=0.6u
+X40 VSS a_1736_3944# a_1144_3248# VSS nfet_05v0 ad=0.218p pd=1.52u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X41 a_4816_4392# a_4404_4071# VSS VSS nfet_05v0 ad=0.1782p pd=1.69u as=0.1053p ps=0.925u w=0.405u l=0.6u
+X42 a_1448_3292# a_896_3275# a_1244_3292# VDD pfet_05v0 ad=0.2028p pd=1.3u as=0.2028p ps=1.3u w=0.78u l=0.5u
+X43 a_1240_4392# a_1512_3944# a_1144_3248# VDD pfet_05v0 ad=0.3172p pd=1.74u as=0.3172p ps=1.74u w=1.22u l=0.5u
+X44 dac_d[7] a_1028_2420# VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.5368p ps=3.32u w=1.22u l=0.5u
+X45 VDD a_3596_1159# a_3508_1256# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X46 dac_d[4] fine_code[4] VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.3608p ps=2.52u w=0.82u l=0.6u
+X47 dac_d[6] fine_code[6] VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.3172p ps=1.74u w=1.22u l=0.5u
+X48 VSS fine_code[2] dac_d[2] VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X49 a_3596_1159# a_3508_1256# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X50 a_6252_3292# a_5800_3292# VDD VDD pfet_05v0 ad=0.2028p pd=1.3u as=0.45p ps=2.02u w=0.78u l=0.5u
+D5 clk VDD diode_pd2nw_06v0 pj=1.86u area=0.2052p
+X51 a_797_1592# a_797_1592# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=0.6u
+X52 a_2700_2727# a_2612_2824# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+D6 fine_code[7] VDD diode_pd2nw_06v0 pj=1.86u area=0.2052p
+X53 a_6928_4076# a_4404_4071# a_6616_4076# VSS nfet_05v0 ad=94.5f pd=0.885u as=0.2007p ps=1.475u w=0.36u l=0.6u
+X54 VSS a_6316_2849# a_7120_3692# VSS nfet_05v0 ad=0.1584p pd=1.6u as=93.59999f ps=0.88u w=0.36u l=0.6u
+X55 a_1028_2420# fine_code[7] VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=0.6u
+X56 dac_d[1] fine_code[1] VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.3608p ps=2.52u w=0.82u l=0.6u
+X57 dac_d[5] fine_code[5] VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.5368p ps=3.32u w=1.22u l=0.5u
+X58 a_4380_4728# a_4292_4772# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X59 VDD a_6616_4076# a_7033_4032# VDD pfet_05v0 ad=0.44p pd=2.88u as=0.26p ps=1.52u w=1u l=0.5u
+X60 VSS a_5504_3648# a_5399_3248# VSS nfet_05v0 ad=0.1053p pd=0.925u as=0.1782p ps=1.69u w=0.405u l=0.6u
+X61 dac_d[6] fine_code[6] VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.3608p ps=2.52u w=0.82u l=0.6u
+D7 VSS fine_code[7] diode_nd2ps_06v0 pj=1.86u area=0.2052p
+X62 a_5724_1592# a_5636_1636# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X63 VDD a_7033_4032# a_6928_4076# VDD pfet_05v0 ad=0.29465p pd=1.74u as=0.1313p ps=1.025u w=0.505u l=0.5u
+X64 VSS a_4395_3160# a_4307_3205# VSS nfet_05v0 ad=0.3586p pd=2.51u as=0.3586p ps=2.51u w=0.815u l=0.6u
+X65 dac_dt a_897_1636# VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.3608p ps=2.52u w=0.82u l=0.6u
+X66 a_6560_3692# rst_n VSS VSS nfet_05v0 ad=43.2f pd=0.6u as=0.2016p ps=1.48u w=0.36u l=0.6u
+X67 a_572_4728# a_484_4772# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X68 VSS fine_code[6] dac_d[6] VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X69 VSS a_1028_2420# dac_d[7] VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X70 dac_d[1] fine_code[1] VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X71 a_6284_4728# a_6196_4772# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X72 a_1144_3248# a_1512_3944# a_1448_3988# VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.1312p ps=1.14u w=0.82u l=0.6u
+X73 VDD a_6316_2849# a_7120_3692# VDD pfet_05v0 ad=0.3432p pd=2.44u as=0.2028p ps=1.3u w=0.78u l=0.5u
+D8 rst_n VDD diode_pd2nw_06v0 pj=1.86u area=0.2052p
+X74 a_4743_3160# a_5504_3648# a_5295_3292# VSS nfet_05v0 ad=0.2007p pd=1.475u as=94.5f ps=0.885u w=0.36u l=0.6u
+D9 clk VDD diode_pd2nw_06v0 pj=1.86u area=0.2052p
+X75 dac_d[2] fine_code[2] VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.3608p ps=2.52u w=0.82u l=0.6u
+X76 VDD a_4828_2727# a_4740_2824# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X77 a_5664_2445# a_5752_2401# VDD VDD pfet_05v0 ad=0.1456p pd=1.08u as=0.2464p ps=2u w=0.56u l=0.5u
+X78 dac_d[0] fine_code[0] VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.3608p ps=2.52u w=0.82u l=0.6u
+X79 a_896_3275# a_484_3688# VDD VDD pfet_05v0 ad=0.3806p pd=2.61u as=0.2249p ps=1.385u w=0.865u l=0.5u
+X80 a_8188_4728# a_8100_4772# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X81 VSS a_4307_3205# a_6720_1636# VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X82 VSS fine_code[2] dac_d[2] VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X83 VSS a_1328_3944# a_1736_3944# VSS nfet_05v0 ad=0.1584p pd=1.6u as=93.59999f ps=0.88u w=0.36u l=0.6u
+X84 VSS a_1684_4772# clk_pu VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=0.6u
+D10 VSS fine_code[3] diode_nd2ps_06v0 pj=1.86u area=0.2052p
+X85 a_7120_3692# a_5504_3648# a_5992_3248# VSS nfet_05v0 ad=93.59999f pd=0.88u as=93.59999f ps=0.88u w=0.36u l=0.6u
+X86 dac_d[2] fine_code[2] VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.3172p ps=1.74u w=1.22u l=0.5u
+X87 ref_1m a_6720_1636# VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X88 a_5676_4343# a_5368_4392# VDD VDD pfet_05v0 ad=0.2424p pd=1.465u as=0.2222p ps=1.89u w=0.505u l=0.5u
+X89 a_3113_3552# a_2696_3692# a_3489_3692# VSS nfet_05v0 ad=0.176p pd=1.68u as=0.134p ps=1.1u w=0.4u l=0.6u
+X90 a_4883_3692# a_4743_3160# a_4395_3160# VSS nfet_05v0 ad=0.134p pd=1.1u as=0.176p ps=1.68u w=0.4u l=0.6u
+X91 VDD fine_code[0] dac_d[0] VDD pfet_05v0 ad=0.3172p pd=1.74u as=0.4392p ps=1.94u w=1.22u l=0.5u
+D11 fine_code[0] VDD diode_pd2nw_06v0 pj=1.86u area=0.2052p
+X92 VDD a_5676_4343# a_5572_4392# VDD pfet_05v0 ad=0.45p pd=2.02u as=0.2028p ps=1.3u w=0.78u l=0.5u
+X93 a_3113_3552# rst_n VDD VDD pfet_05v0 ad=0.26p pd=1.52u as=0.29465p ps=1.74u w=1u l=0.5u
+D12 fine_code[6] VDD diode_pd2nw_06v0 pj=1.86u area=0.2052p
+X94 a_7628_2727# a_7540_2824# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X95 dac_d[3] fine_code[3] VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.3608p ps=2.52u w=0.82u l=0.6u
+X96 VDD a_2700_2727# a_2612_2824# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X97 a_1512_3944# a_3113_3552# VSS VSS nfet_05v0 ad=0.3586p pd=2.51u as=0.3586p ps=2.51u w=0.815u l=0.6u
+X98 a_1328_3944# a_7033_4032# VDD VDD pfet_05v0 ad=0.5346p pd=3.31u as=0.5346p ps=3.31u w=1.215u l=0.5u
+X99 VSS fine_code[3] dac_d[3] VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X100 VSS a_3113_3552# a_3008_3692# VSS nfet_05v0 ad=0.1224p pd=1.04u as=94.5f ps=0.885u w=0.36u l=0.6u
+X101 VDD a_3113_3552# a_3008_3692# VDD pfet_05v0 ad=0.29465p pd=1.74u as=0.1313p ps=1.025u w=0.505u l=0.5u
+X102 VDD a_5992_3248# a_5800_3292# VDD pfet_05v0 ad=0.2222p pd=1.89u as=0.2424p ps=1.465u w=0.505u l=0.5u
+X103 rst_pd a_7292_5212# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=0.6u
+X104 a_6616_4076# a_4404_4071# a_5676_4343# VDD pfet_05v0 ad=0.25375p pd=1.51u as=0.2424p ps=1.465u w=0.505u l=0.5u
+X105 a_7033_4032# a_6616_4076# a_7409_4076# VSS nfet_05v0 ad=0.176p pd=1.68u as=0.134p ps=1.1u w=0.4u l=0.6u
+X106 dac_d[6] fine_code[6] VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.5368p ps=3.32u w=1.22u l=0.5u
+X107 VSS fine_code[6] dac_d[6] VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X108 VDD a_2580_4392# a_2580_4392# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=0.5u
+X109 a_3008_3692# a_484_3688# a_2696_3692# VSS nfet_05v0 ad=94.5f pd=0.885u as=0.2007p ps=1.475u w=0.36u l=0.6u
+X110 dac_d[7] a_1028_2420# VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X111 dac_d[3] fine_code[3] VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.3172p ps=1.74u w=1.22u l=0.5u
+X112 a_6928_4076# a_4816_4392# a_6616_4076# VDD pfet_05v0 ad=0.1313p pd=1.025u as=0.25375p ps=1.51u w=0.505u l=0.5u
+X113 VDD a_1756_3248# a_1652_3292# VDD pfet_05v0 ad=0.45p pd=2.02u as=0.2028p ps=1.3u w=0.78u l=0.5u
+X114 VDD a_897_1636# dac_dt VDD pfet_05v0 ad=0.3172p pd=1.74u as=0.4392p ps=1.94u w=1.22u l=0.5u
+D13 VSS rst_n diode_nd2ps_06v0 pj=1.86u area=0.2052p
+X115 a_6720_1636# a_4307_3205# VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.3608p ps=2.52u w=0.82u l=0.6u
+X116 a_1144_3248# a_1328_3944# a_1240_4392# VDD pfet_05v0 ad=0.3172p pd=1.74u as=0.5368p ps=3.32u w=1.22u l=0.5u
+X117 dac_d[4] fine_code[4] VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.5368p ps=3.32u w=1.22u l=0.5u
+X118 VDD a_2588_4728# a_2500_4772# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X119 VDD a_1512_3944# a_5752_2401# VDD pfet_05v0 ad=0.4972p pd=3.14u as=0.2938p ps=1.65u w=1.13u l=0.5u
+X120 VDD a_572_4295# a_484_4392# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X121 a_3484_2727# a_3396_2824# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X122 a_6316_2420# a_5752_2401# a_6316_2849# VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.4161p ps=1.905u w=0.82u l=0.6u
+X123 a_1652_3292# rst_n VDD VDD pfet_05v0 ad=0.3432p pd=2.44u as=0.45p ps=2.02u w=0.78u l=0.5u
+D14 VSS fine_code[2] diode_nd2ps_06v0 pj=1.86u area=0.2052p
+X124 a_897_1636# a_797_1592# VDD VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=0.5u
+X125 VSS fine_code[4] dac_d[4] VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X126 VSS a_7033_4032# a_6928_4076# VSS nfet_05v0 ad=0.1224p pd=1.04u as=94.5f ps=0.885u w=0.36u l=0.6u
+X127 VSS fine_code[5] dac_d[5] VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.2132p ps=1.34u w=0.82u l=0.6u
+D15 VSS fine_code[4] diode_nd2ps_06v0 pj=1.86u area=0.2052p
+X128 a_6316_2849# a_5664_2445# VDD VDD pfet_05v0 ad=0.31207p pd=1.665u as=0.34437p ps=1.895u w=1.095u l=0.5u
+X129 VDD fine_code[0] dac_d[0] VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.4392p ps=1.94u w=1.22u l=0.5u
+X130 dac_d[1] fine_code[1] VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.5368p ps=3.32u w=1.22u l=0.5u
+X131 a_1756_3248# a_1448_3292# VSS VSS nfet_05v0 ad=0.2007p pd=1.475u as=0.2016p ps=1.48u w=0.36u l=0.6u
+X132 a_1756_3248# a_1448_3292# VDD VDD pfet_05v0 ad=0.2424p pd=1.465u as=0.2222p ps=1.89u w=0.505u l=0.5u
+X133 VDD a_8188_1159# a_8100_1256# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X134 VSS a_6720_1636# ref_1m VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X135 dac_d[7] a_1028_2420# VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.3608p ps=2.52u w=0.82u l=0.6u
+X136 VDD a_5724_1592# a_5636_1636# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X137 VDD clk a_4404_4071# VDD pfet_05v0 ad=0.2249p pd=1.385u as=0.3806p ps=2.61u w=0.865u l=0.5u
+X138 VDD a_7628_2727# a_7540_2824# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X139 a_8412_1592# a_8324_1636# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X140 VDD fine_code[5] dac_d[5] VDD pfet_05v0 ad=0.3172p pd=1.74u as=0.4392p ps=1.94u w=1.22u l=0.5u
+X141 dac_d[1] fine_code[1] VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.3172p ps=1.74u w=1.22u l=0.5u
+X142 VSS clk a_4404_4071# VSS nfet_05v0 ad=0.1053p pd=0.925u as=0.1782p ps=1.69u w=0.405u l=0.6u
+X143 a_5276_2727# a_5188_2824# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X144 a_3373_3944# a_3373_3944# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=0.6u
+D16 VSS clk diode_nd2ps_06v0 pj=1.86u area=0.2052p
+X145 VDD a_897_1636# dac_dt VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.4392p ps=1.94u w=1.22u l=0.5u
+X146 a_2696_3692# a_484_3688# a_1756_3248# VDD pfet_05v0 ad=0.25375p pd=1.51u as=0.2424p ps=1.465u w=0.505u l=0.5u
+X147 VSS a_5992_3248# a_5800_3292# VSS nfet_05v0 ad=0.2016p pd=1.48u as=0.2007p ps=1.475u w=0.36u l=0.6u
+X148 VSS fine_code[5] dac_d[5] VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X149 dac_d[2] fine_code[2] VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.5368p ps=3.32u w=1.22u l=0.5u
+X150 ref_1m a_6720_1636# VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X151 a_5676_4343# a_5368_4392# VSS VSS nfet_05v0 ad=0.2007p pd=1.475u as=0.2016p ps=1.48u w=0.36u l=0.6u
+X152 VSS a_5156_4772# tx_pd VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=0.6u
+X153 VDD a_3036_4728# a_2948_4772# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X154 a_3920_4392# a_1328_3944# VSS VSS nfet_05v0 ad=0.2112p pd=1.84u as=0.2112p ps=1.84u w=0.48u l=0.6u
+X155 a_1512_3944# a_3113_3552# VDD VDD pfet_05v0 ad=0.5346p pd=3.31u as=0.5346p ps=3.31u w=1.215u l=0.5u
+X156 a_5295_3292# a_4395_3160# VDD VDD pfet_05v0 ad=0.1313p pd=1.025u as=0.29465p ps=1.74u w=0.505u l=0.5u
+X157 dac_d[7] a_1028_2420# VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.3172p ps=1.74u w=1.22u l=0.5u
+X158 VDD a_4307_3205# a_6720_1636# VDD pfet_05v0 ad=0.3782p pd=1.84u as=0.3782p ps=1.84u w=1.22u l=0.5u
+X159 VDD fine_code[1] dac_d[1] VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.4392p ps=1.94u w=1.22u l=0.5u
+X160 dac_d[4] fine_code[4] VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X161 VDD a_1020_4728# a_932_4772# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X162 a_5824_4076# a_5676_4343# a_5656_4076# VSS nfet_05v0 ad=43.2f pd=0.6u as=43.2f ps=0.6u w=0.36u l=0.6u
+X163 VDD a_3484_2727# a_3396_2824# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X164 ref_1m a_6720_1636# VDD VDD pfet_05v0 ad=0.3782p pd=1.84u as=0.3782p ps=1.84u w=1.22u l=0.5u
+X165 VDD fine_code[2] dac_d[2] VDD pfet_05v0 ad=0.3172p pd=1.74u as=0.4392p ps=1.94u w=1.22u l=0.5u
+D17 rst_n VDD diode_pd2nw_06v0 pj=1.86u area=0.2052p
+X166 a_1736_3692# a_896_3275# a_1448_3292# VSS nfet_05v0 ad=43.2f pd=0.6u as=93.59999f ps=0.88u w=0.36u l=0.6u
+X167 a_4604_1159# a_4516_1256# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X168 VDD a_3484_4728# a_3396_4772# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X169 VDD a_1028_2420# dac_d[7] VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.4392p ps=1.94u w=1.22u l=0.5u
+X170 dac_d[3] fine_code[3] VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.5368p ps=3.32u w=1.22u l=0.5u
+X171 a_5164_4392# a_3920_4392# VDD VDD pfet_05v0 ad=0.2028p pd=1.3u as=0.3432p ps=2.44u w=0.78u l=0.5u
+X172 VDD a_6723_5256# rst_pu VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=0.5u
+D18 VSS fine_code[1] diode_nd2ps_06v0 pj=1.86u area=0.2052p
+X173 a_6172_1592# a_6084_1636# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X174 a_5295_3292# a_4395_3160# VSS VSS nfet_05v0 ad=94.5f pd=0.885u as=0.1224p ps=1.04u w=0.36u l=0.6u
+D19 VSS rst_n diode_nd2ps_06v0 pj=1.86u area=0.2052p
+X175 VDD a_2140_4728# a_2052_4772# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X176 a_4395_3160# a_4743_3160# VDD VDD pfet_05v0 ad=0.26p pd=1.52u as=0.44p ps=2.88u w=1u l=0.5u
+X177 a_5656_4076# a_4816_4392# a_5368_4392# VSS nfet_05v0 ad=43.2f pd=0.6u as=93.59999f ps=0.88u w=0.36u l=0.6u
+D20 VSS clk diode_nd2ps_06v0 pj=1.86u area=0.2052p
+X178 VDD fine_code[3] dac_d[3] VDD pfet_05v0 ad=0.3172p pd=1.74u as=0.4392p ps=1.94u w=1.22u l=0.5u
+X179 VDD a_1736_3944# a_1240_4392# VDD pfet_05v0 ad=0.4005p pd=2.12u as=0.3172p ps=1.74u w=1.22u l=0.5u
+X180 VDD a_5752_2401# a_6530_2849# VDD pfet_05v0 ad=0.4818p pd=3.07u as=0.55297p ps=2.105u w=1.095u l=0.5u
+X181 dac_dt a_897_1636# VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X182 a_6720_1636# a_4307_3205# VDD VDD pfet_05v0 ad=0.3782p pd=1.84u as=0.5368p ps=3.32u w=1.22u l=0.5u
+X183 VSS a_6723_5256# a_6723_5256# VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=0.6u
+X184 a_1244_3292# a_1144_3248# VDD VDD pfet_05v0 ad=0.2028p pd=1.3u as=0.3432p ps=2.44u w=0.78u l=0.5u
+X185 VDD a_5276_2727# a_5188_2824# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X186 a_5845_5256# a_1328_3944# VSS VSS nfet_05v0 ad=0.1312p pd=1.14u as=0.3608p ps=2.52u w=0.82u l=0.6u
+X187 VSS rst_n a_1904_3692# VSS nfet_05v0 ad=0.2016p pd=1.48u as=43.2f ps=0.6u w=0.36u l=0.6u
+X188 a_5504_3648# clk VDD VDD pfet_05v0 ad=0.3806p pd=2.61u as=0.2249p ps=1.385u w=0.865u l=0.5u
+X189 VDD fine_code[6] dac_d[6] VDD pfet_05v0 ad=0.3172p pd=1.74u as=0.4392p ps=1.94u w=1.22u l=0.5u
+X190 VSS a_6720_1636# ref_1m VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+D21 clk VDD diode_pd2nw_06v0 pj=1.86u area=0.2052p
+X191 VDD fine_code[4] dac_d[4] VDD pfet_05v0 ad=0.3172p pd=1.74u as=0.4392p ps=1.94u w=1.22u l=0.5u
+D22 VSS fine_code[6] diode_nd2ps_06v0 pj=1.86u area=0.2052p
+X192 dac_d[0] fine_code[0] VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X193 VDD a_6720_1636# ref_1m VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.3782p ps=1.84u w=1.22u l=0.5u
+X194 a_7033_4032# rst_n VDD VDD pfet_05v0 ad=0.26p pd=1.52u as=0.29465p ps=1.74u w=1u l=0.5u
+X195 a_5800_3292# a_5399_3248# a_4743_3160# VSS nfet_05v0 ad=0.2007p pd=1.475u as=0.2007p ps=1.475u w=0.36u l=0.6u
+X196 a_8076_2727# a_7988_2824# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X197 VSS rst_n a_5824_4076# VSS nfet_05v0 ad=0.2016p pd=1.48u as=43.2f ps=0.6u w=0.36u l=0.6u
+X198 a_896_3275# a_484_3688# VSS VSS nfet_05v0 ad=0.1782p pd=1.69u as=0.1053p ps=0.925u w=0.405u l=0.6u
+D23 VSS fine_code[0] diode_nd2ps_06v0 pj=1.86u area=0.2052p
+X199 VDD a_8412_1592# a_8324_1636# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X200 a_5368_4392# a_4404_4071# a_5164_4392# VSS nfet_05v0 ad=93.59999f pd=0.88u as=93.59999f ps=0.88u w=0.36u l=0.6u
+X201 a_1904_3692# a_1756_3248# a_1736_3692# VSS nfet_05v0 ad=43.2f pd=0.6u as=43.2f ps=0.6u w=0.36u l=0.6u
+X202 VDD rst_n a_6252_3292# VDD pfet_05v0 ad=0.45p pd=2.02u as=0.3432p ps=2.44u w=0.78u l=0.5u
+X203 VDD fine_code[1] dac_d[1] VDD pfet_05v0 ad=0.3172p pd=1.74u as=0.4392p ps=1.94u w=1.22u l=0.5u
+X204 a_5752_2401# a_1512_3944# a_5845_5256# VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.1312p ps=1.14u w=0.82u l=0.6u
+X205 VDD a_4380_4728# a_4292_4772# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X206 a_7120_3692# a_5399_3248# a_5992_3248# VDD pfet_05v0 ad=0.2028p pd=1.3u as=0.2028p ps=1.3u w=0.78u l=0.5u
+X207 a_1028_2420# fine_code[7] VDD VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=0.5u
+X208 VDD a_4307_3205# a_5664_2445# VDD pfet_05v0 ad=0.34437p pd=1.895u as=0.1456p ps=1.08u w=0.56u l=0.5u
+X209 a_8188_1159# a_8100_1256# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X210 a_1244_3292# a_1144_3248# VSS VSS nfet_05v0 ad=93.59999f pd=0.88u as=0.1584p ps=1.6u w=0.36u l=0.6u
+X211 ref_1m a_6720_1636# VDD VDD pfet_05v0 ad=0.3782p pd=1.84u as=0.3782p ps=1.84u w=1.22u l=0.5u
+X212 VDD clk a_484_3688# VDD pfet_05v0 ad=0.2249p pd=1.385u as=0.3806p ps=2.61u w=0.865u l=0.5u
+X213 VDD a_1028_2420# dac_d[7] VDD pfet_05v0 ad=0.3172p pd=1.74u as=0.4392p ps=1.94u w=1.22u l=0.5u
+X214 dac_d[4] fine_code[4] VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.3172p ps=1.74u w=1.22u l=0.5u
+X215 VDD a_572_4728# a_484_4772# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X216 VDD a_6284_4728# a_6196_4772# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X217 a_1328_3944# a_7033_4032# VSS VSS nfet_05v0 ad=0.3586p pd=2.51u as=0.3586p ps=2.51u w=0.815u l=0.6u
+X218 VDD fine_code[6] dac_d[6] VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.4392p ps=1.94u w=1.22u l=0.5u
+X219 a_7180_2727# a_7092_2824# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+D24 fine_code[1] VDD diode_pd2nw_06v0 pj=1.86u area=0.2052p
+X220 a_1736_3944# a_1328_3944# a_2116_4524# VDD pfet_05v0 ad=0.2464p pd=2u as=0.1456p ps=1.08u w=0.56u l=0.5u
+X221 dac_d[0] fine_code[0] VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.3172p ps=1.74u w=1.22u l=0.5u
+X222 VSS a_1028_2420# dac_d[7] VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+D25 VSS fine_code[5] diode_nd2ps_06v0 pj=1.86u area=0.2052p
+X223 VDD a_2696_3692# a_3113_3552# VDD pfet_05v0 ad=0.44p pd=2.88u as=0.26p ps=1.52u w=1u l=0.5u
+X224 VDD a_8188_4728# a_8100_4772# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X225 a_5572_4392# a_4404_4071# a_5368_4392# VDD pfet_05v0 ad=0.2028p pd=1.3u as=0.2028p ps=1.3u w=0.78u l=0.5u
+X226 a_5164_4392# a_3920_4392# VSS VSS nfet_05v0 ad=93.59999f pd=0.88u as=0.1584p ps=1.6u w=0.36u l=0.6u
+X227 VSS clk a_484_3688# VSS nfet_05v0 ad=0.1053p pd=0.925u as=0.1782p ps=1.69u w=0.405u l=0.6u
+X228 VSS fine_code[0] dac_d[0] VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X229 VDD a_1684_4772# a_1684_4772# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=0.5u
+X230 a_3489_3692# rst_n VSS VSS nfet_05v0 ad=0.134p pd=1.1u as=0.1224p ps=1.04u w=0.36u l=0.6u
+X231 VDD a_6172_1592# a_6084_1636# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X232 a_2588_4728# a_2500_4772# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X233 VDD a_8076_2727# a_7988_2824# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X234 a_3008_3692# a_896_3275# a_2696_3692# VDD pfet_05v0 ad=0.1313p pd=1.025u as=0.25375p ps=1.51u w=0.505u l=0.5u
+X235 VDD fine_code[5] dac_d[5] VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.4392p ps=1.94u w=1.22u l=0.5u
+X236 dac_dt a_897_1636# VDD VDD pfet_05v0 ad=0.4392p pd=1.94u as=0.3172p ps=1.74u w=1.22u l=0.5u
+X237 VSS fine_code[1] dac_d[1] VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.2132p ps=1.34u w=0.82u l=0.6u
+X238 VSS a_2580_4392# clk_pd VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=0.6u
+X239 a_6530_2849# a_4307_3205# a_6316_2849# VDD pfet_05v0 ad=0.55297p pd=2.105u as=0.31207p ps=1.665u w=1.095u l=0.5u
+X240 a_1652_3292# a_484_3688# a_1448_3292# VDD pfet_05v0 ad=0.2028p pd=1.3u as=0.2028p ps=1.3u w=0.78u l=0.5u
+X241 a_6728_3692# a_5800_3292# a_6560_3692# VSS nfet_05v0 ad=43.2f pd=0.6u as=43.2f ps=0.6u w=0.36u l=0.6u
+X242 a_1448_3988# a_1328_3944# VSS VSS nfet_05v0 ad=0.1312p pd=1.14u as=0.3608p ps=2.52u w=0.82u l=0.6u
+X243 a_572_4295# a_484_4392# VSS VSS nfet_05v0 ad=0.3608p pd=2.52u as=0.3608p ps=2.52u w=0.82u l=1u
+X244 VDD a_5504_3648# a_5399_3248# VDD pfet_05v0 ad=0.2249p pd=1.385u as=0.3806p ps=2.61u w=0.865u l=0.5u
+X245 dac_d[5] fine_code[5] VSS VSS nfet_05v0 ad=0.2132p pd=1.34u as=0.3608p ps=2.52u w=0.82u l=0.6u
+X246 a_5752_2401# a_1328_3944# VDD VDD pfet_05v0 ad=0.2938p pd=1.65u as=0.4972p ps=3.14u w=1.13u l=0.5u
+X247 a_7409_4076# rst_n VSS VSS nfet_05v0 ad=0.134p pd=1.1u as=0.1224p ps=1.04u w=0.36u l=0.6u
+X248 a_2696_3692# a_896_3275# a_1756_3248# VSS nfet_05v0 ad=0.2007p pd=1.475u as=0.2007p ps=1.475u w=0.36u l=0.6u
+D26 fine_code[5] VDD diode_pd2nw_06v0 pj=1.86u area=0.2052p
+X249 VDD a_6720_1636# ref_1m VDD pfet_05v0 ad=0.3782p pd=1.84u as=0.3782p ps=1.84u w=1.22u l=0.5u
+X250 a_1448_3292# a_484_3688# a_1244_3292# VSS nfet_05v0 ad=93.59999f pd=0.88u as=93.59999f ps=0.88u w=0.36u l=0.6u
+X251 VDD a_4395_3160# a_4307_3205# VDD pfet_05v0 ad=0.5346p pd=3.31u as=0.5346p ps=3.31u w=1.215u l=0.5u
+X252 a_5992_3248# a_5504_3648# a_6252_3292# VDD pfet_05v0 ad=0.2028p pd=1.3u as=0.2028p ps=1.3u w=0.78u l=0.5u
+D27 fine_code[3] VDD diode_pd2nw_06v0 pj=1.86u area=0.2052p
+X253 VDD fine_code[2] dac_d[2] VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.4392p ps=1.94u w=1.22u l=0.5u
+X254 VDD a_7180_2727# a_7092_2824# VDD pfet_05v0 ad=0.5368p pd=3.32u as=0.5368p ps=3.32u w=1.22u l=1u
+X255 a_6316_2849# a_4307_3205# a_6316_2420# VSS nfet_05v0 ad=0.4161p pd=1.905u as=0.2132p ps=1.34u w=0.82u l=0.6u
+.ends E03_e03_glue_a

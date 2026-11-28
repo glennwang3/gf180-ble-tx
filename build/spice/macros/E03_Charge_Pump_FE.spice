@@ -1,5 +1,5 @@
 * E03_Charge_Pump_FE: LVS reference of GDS cell E03_Charge_Pump_FE (from M_pump.spice, subckt M_pump)
-* NGSPICE file created from M_pump.ext - technology: gf180mcuE
+* NGSPICE file created from M_pump.ext - technology: gf180mcuD
 
 .subckt E03_Charge_Pump_FE VDD VSS UPb DN IBIAS OUT P_BIAS
 X0 P_BIAS IBIAS a_n712_n618# VSS nfet_03v3 ad=0.728p pd=3.54u as=0.224p ps=1.68u w=1.12u l=1u

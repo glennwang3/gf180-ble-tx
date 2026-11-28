@@ -1,5 +1,5 @@
 * E03_32_33_Complete_Prescaler: LVS reference of GDS cell E03_32_33_Complete_Prescaler (from M_prescaler.spice, subckt M_prescaler)
-* NGSPICE file created from M_prescaler.ext - technology: gf180mcuE
+* NGSPICE file created from M_prescaler.ext - technology: gf180mcuD
 
 .subckt E03_32_33_Complete_Prescaler CLK_IN Q2 X1_N1 X2_N1 Q3 X3_N1 X5_N1 X4_N1 MC NOR_OUT Q4b Q3n
 + Q5b CLK_OUT X1_N2 X2_N2 X3_N2 Q1 X6_DYN NOR_PSTACK X5_N2 X4_N2 VDD VSS

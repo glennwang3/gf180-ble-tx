@@ -31,8 +31,19 @@ C2NODE = next(l.split()[1] for l in open(LOOP) if "cap_nmos" in l and "c_width=2
 COLD = os.environ.get("COLD") == "1"
 UIC = COLD or os.environ.get("UIC") == "1"   # skip the DC op (all nodes 0 V); the 10 us precharge then sets VCTRL / C2          # cold start: VDD ramps 0 -> 3.3 V in 10 us, no precharge at all
 C2PRE = os.environ.get("C2IC", "1") == "1" and not COLD
+# REFCHIP=1 (5LM pins-only runs, layout/lm5/pex_loop5: LOOP_PART + glue_a): no ideal 1 MHz source - the chip's clk / 8
+# counter (glue_a) makes REF_1M from the 8 MHz clk pin; reset_n (RST_N) is released TRST us after t = 0
+REFCHIP = os.environ.get("REFCHIP") == "1"
+TRST = float(os.environ.get("TRST", "12" if COLD else "2"))
+if REFCHIP:
+    REF_SRC = ("Vclk CLKP 0 PULSE(0 3.3 31n 1n 1n 61.5n 125n)" + chr(10) +
+               f"Vrstn RSTP 0 PWL(0 0 {TRST}u 0 {TRST + 0.002}u 3.3)")
+    LOOP_EXTRA = " CLKP RSTP"
+else:
+    REF_SRC = f"Vref REF 0 PULSE(0 3.3 0 {os.environ.get('REFTR', '1n')} {os.environ.get('REFTR', '1n')} 499n 1u)"
+    LOOP_EXTRA = ""
 libs = "\n".join(f'.lib "/foss/pdks/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" {x}'
-                 for x in (LIB, "res_" + LIB, "mimcap_" + LIB, "moscap_" + LIB, "cap_mim"))
+                 for x in (LIB, "res_" + LIB, "mimcap_" + LIB, "moscap_" + LIB, "cap_mim", "diode_" + LIB))
 deck = f"""PLL lock {case}
 .include "/foss/pdks/gf180mcuD/libs.tech/ngspice/design.ngspice"
 {libs}
@@ -40,8 +51,8 @@ deck = f"""PLL lock {case}
 .temp {TEMP}
 .options method=gear reltol={os.environ.get("RELTOL", "1e-3")} abstol=1e-12 vntol=1e-6 itl4=100{" rshunt=" + os.environ.get("RSHUNT", "1e12") if UIC else ""}
 {"Vdd VDD 0 PWL(0 0 10u 3.3)" if COLD else "Vdd VDD 0 3.3"}
-Vref REF 0 PULSE(0 3.3 0 {os.environ.get("REFTR", "1n")} {os.environ.get("REFTR", "1n")} 499n 1u)
-XL VDD_VCO VDD 0 UPB DN IB TB {PFD_IN} VCTRL LOOP_PART
+{REF_SRC}
+XL VDD_VCO VDD 0 UPB DN IB TB {PFD_IN} VCTRL{LOOP_EXTRA} LOOP_PART
 {("CC1X VCTRL 0 " + os.environ["C1X"] + "  $ extra C1 (ripple cap), ideal") if os.environ.get("C1X") else "* C1 as laid out"}
 * VCO buffer tail gate on TAIL_BIAS
 XTAIL TD TB 0 0 nfet_03v3 w=1u l=0.28u
@@ -60,11 +71,12 @@ BFB FB 0 V = 1.65 + 1.65*tanh({os.environ.get("FBSHARP", "30")}*sin(6.283185307*
 .control
 set noaskquit
 set num_threads=1
-save v(vctrl) v(vdd_vco) v(ff) v(nn) v(ib) v(xl.{C2NODE})
+save v(vctrl) v(vdd_vco) v(ff) v(nn) v(ib) v(xl.{C2NODE}) v(ref) v(fb)
 tran {os.environ.get("TSTEP", "2n")} {T}u 0 {os.environ.get("TMAX", "4n")}{" uic" if UIC else ""}
 let frf = 2*v(nn)*v(ff)
 let ftgt = 2e6*v(nn)
 wrdata out.txt v(vctrl) v(vdd_vco) frf ftgt v(ib) v(xl.{C2NODE})
+wrdata ref.txt v(ref) v(fb)
 quit
 .endc
 .end

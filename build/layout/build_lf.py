@@ -18,8 +18,14 @@ import klayout.db as db
 from geom import Canvas, um
 import pdkcells as P
 from acell import RChain, taps_row, boxes, bbox, snap
+import lm
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+# 5LM (lm.LM5, default): every layer of the MIM structure moves down one level - bottom plates / tabs M4 (was M5),
+# tab vias + LF_RZ straps / lanes via3 / M3 (was via4 / M4), VSS top straps M5 (was MetalTop) fed by via4 (was via5)
+# from M4 edge islands (was M5).  Outputs go to lm.OUT (layout/lm5).
+MB, MT_, VT, VB = lm.MB, lm.MTOP, lm.VTOP, lm.VBOT          # m4 m5 v4 v3 (5LM) | m5 mt v5 v4 (6LM)
+MS = "m3" if lm.LM5 else "m4"                                 # LF_RZ strap / lane metal (under the bottom plates)
+HERE = lm.OUT
 NAME = "PLL_LF_L"
 NU, NR = 26, 7                  # MOS units per row, rows
 LC, WC = 6.0, 20.4
@@ -82,21 +88,21 @@ def build(ly):
     # bottom-plate tabs into the row gap, via4 rows, M4 strap under them (LF_RZ)
     ygc = INS + hf + GY / 2
     for x in fx:
-        cv.rect("m5", x - 0.6, fy[0] + hf + 0.6, x + wf + 0.6, fy[0] + hf + 2.1)
-        cv.rect("m5", x - 0.6, fy[1] - 2.1, x + wf + 0.6, fy[1] - 0.6)
+        cv.rect(MB, x - 0.6, fy[0] + hf + 0.6, x + wf + 0.6, fy[0] + hf + 2.1)
+        cv.rect(MB, x - 0.6, fy[1] - 2.1, x + wf + 0.6, fy[1] - 0.6)
         for k in range(int((wf - 0.6) / 0.9)):
             xx = x + 0.4 + k * 0.9
-            cv.pad("v4", xx, fy[0] + hf + 1.35, 0.26)
-            cv.pad("v4", xx, fy[1] - 1.35, 0.26)
-    cv.rect("m4", 0.0, fy[0] + hf + 0.9, Wb, fy[1] - 0.9)
-    # x-gap M4 straps (LF_RZ) from bottom to top; gate buses stack M2 -> M4 onto them
+            cv.pad(VB, xx, fy[0] + hf + 1.35, 0.26)
+            cv.pad(VB, xx, fy[1] - 1.35, 0.26)
+    cv.rect(MS, 0.0, fy[0] + hf + 0.9, Wb, fy[1] - 0.9)
+    # x-gap straps (LF_RZ, M3 in 5LM / M4 in 6LM) from bottom to top; gate buses stack M2 -> MS onto them
     lanes = [snap(fx[i] + wf + GAPC / 2) for i in range(K - 1)]
     for x in lanes:
-        cv.rect("m4", x - 0.5, 0.3, x + 0.5, Hb - 0.3)
+        cv.rect(MS, x - 0.5, 0.3, x + 0.5, Hb - 0.3)
     for yg, ybar, (xa, xb), gx in rows:
         cv.hline("m2", gx[0], gx[-1], yg, w=0.40)
         for x in lanes:
-            cv.via(x, yg, "m2", "m4")
+            cv.via(x, yg, "m2", MS)
     # ---------------- VSS: U bars -> edge rails (M1) -> M5 islands -> MT straps ----------------------
     xl, xr = -1.6, Wb + 1.6
     for yg, ybar, (xa, xb), gx in rows:
@@ -105,19 +111,19 @@ def build(ly):
     cv.rect("m1", xr - 0.3, 0.0, xr + 0.3, Hb)
     for x in (xl, xr):
         for yg, ybar, _, _ in rows:
-            cv.via(x, ybar, "m1", "m5")
-        cv.rect("m5", x - 0.5, 0.3, x + 0.5, Hb - 0.3)                  # island (VSS)
+            cv.via(x, ybar, "m1", MB)
+        cv.rect(MB, x - 0.5, 0.3, x + 0.5, Hb - 0.3)                    # island (VSS)
         n5 = int((Hb - 1.2) / 1.0)
         for k in range(n5):
-            cv.pad("v5", x, 0.9 + k * 1.0, 0.26)
-    cv.rect("mt", xl - 0.5, 0.3, INS + 1.0, Hb - 0.3)
-    cv.rect("mt", Wb - INS - 1.0, 0.3, xr + 0.5, Hb - 0.3)
-    # MT straps join every top plate (across the x-gaps), three per plate row
+            cv.pad(VT, x, 0.9 + k * 1.0, 0.26)
+    cv.rect(MT_, xl - 0.5, 0.3, INS + 1.0, Hb - 0.3)
+    cv.rect(MT_, Wb - INS - 1.0, 0.3, xr + 0.5, Hb - 0.3)
+    # top-metal straps join every top plate (across the x-gaps), three per plate row
     for y in fy:
         for yy in (y + 2.0, y + hf / 2 - 1.0, y + hf - 4.0):
-            cv.rect("mt", xl - 0.5, yy, xr + 0.5, yy + 2.0)
-    cv.label("mtt", "VSS", xl, Hb / 2)
-    cv.label("m4t", "LF_RZ", lanes[0], Hb / 2)
+            cv.rect(MT_, xl - 0.5, yy, xr + 0.5, yy + 2.0)
+    cv.label(MT_ + "t", "VSS", xl, Hb / 2)
+    cv.label(MS + "t", "LF_RZ", lanes[0], Hb / 2)
     # ---------------- side strip: Rz + C1 + VCTRL pin --------------------------------------------------
     c1, u1, gp1 = unit_geom(ly, 6.0, 27.0)
     xs0 = -22.0
@@ -132,8 +138,8 @@ def build(ly):
     yrz = by
     cv.pad("v1", bx, by, 0.26); cv.pad("m2", bx, by)
     cv.hline("m2", bx, bx - 1.0, by, w=0.40)
-    cv.via(bx - 1.0, by, "m2", "m4")
-    cv.hline("m4", bx - 1.0, lanes[0], by, w=0.40)
+    cv.via(bx - 1.0, by, "m2", MS)
+    cv.hline(MS, bx - 1.0, lanes[0], by, w=0.40)
     # VCTRL end -> M2 west -> M3 riser up to the C1 gate bus and the pin
     xv = xs0 - 2.0
     cv.pad("v1", ax, ay, 0.26); cv.pad("m2", ax, ay)
@@ -162,7 +168,7 @@ def netlist(info):
     L = [f".subckt {NAME} VCTRL VSS LF_RZ"]
     L += info["rz"].spice()
     for i in range(info["nplates"]):
-        L.append(f"XC2M{i} VSS LF_RZ cap_mim_2f0_m5m6_noshield c_width={info['wp']:g}u c_length={info['hp']:g}u")
+        L.append(f"XC2M{i} VSS LF_RZ {lm.MIMDEV} c_width={info['wp']:g}u c_length={info['hp']:g}u")
     for i in range(info["nmos"]):
         L.append(f"XC2N{i} LF_RZ VSS cap_nmos_03v3 c_width={WC:g}u c_length={LC:g}u")
     for i in range(2):

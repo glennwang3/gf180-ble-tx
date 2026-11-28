@@ -15,10 +15,42 @@ import os
 import klayout.db as db
 from geom import Canvas, um
 import pdkcells as P
-from acell import Fet, RChain, Router, Mim, MimComb, Term, taps_row, bbox, boxes, snap, frange
+from acell import Fet, RChain, Router, Mim, MimComb, MimComb5, Term, taps_row, bbox, boxes, snap, frange
+import lm
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+# 5LM (lm.LM5, default; 2026-11-28): the MIM plates are Metal4 - the router's track layer - so Ccomp / Cbuf move from
+# over the device rows into their own band above the routing band (fuse bottom YP5): Ccomp 4 fingers + Cbuf 1 finger,
+# all FH5 tall, values unchanged (15.07 / 2.23 pF, solved below).  The pass device moves up above the band; its VIN
+# strap / east bus are Metal5 (was MetalTop), the VOUT bus Metal4 (was Metal5).  Outputs in layout/lm5/.
+HERE = lm.OUT
 NAME = "VCO_REG_L"
+YP5 = 38.0                     # 5LM fuse bottom: tabs (YP5 - 2.4) >= 0.4 um above the routing band top track (VSSR 35.0)
+X0_5, X1_5 = 0.7, 128.78       # 5LM fuse x range (the Metal5 VIN east bus is at x 130.0 .. 135.6)
+
+
+def mim_pf(w, l):
+    return 1.99e-3 * w * l + 0.2383e-3 * 2 * (w + l)
+
+
+def plates5():
+    """(wc, h, wb): Ccomp 4 x wc x h = 15.07 pF (= the 6LM 3 x 28.7 x 87), Cbuf wb x h = 2.231 pF (28.7 x 38.5),
+    4 wc + wb + 4 gaps = X1_5 - X0_5"""
+    cc, cb = 3 * mim_pf(28.7, 87.0), mim_pf(28.7, 38.5)
+    g = MimComb5.GAP
+    span = X1_5 - X0_5 - 4 * g
+    lo, hi = 20.0, 31.0
+    for _ in range(60):                    # wc: Ccomp sets h, Cbuf at that h sets wb; fit the span
+        wc = (lo + hi) / 2
+        h = (cc / 4 - 0.2383e-3 * 2 * wc) / (1.99e-3 * wc + 0.2383e-3 * 2)
+        wb = (cb - 0.2383e-3 * 2 * h) / (1.99e-3 * h + 0.2383e-3 * 2)
+        if 4 * wc + wb > span:
+            hi = wc
+        else:
+            lo = wc
+    wc = snap(lo, 0.01)
+    h = snap((cc / 4 - 0.2383e-3 * 2 * wc) / (1.99e-3 * wc + 0.2383e-3 * 2), 0.01)
+    wb = snap((cb - 0.2383e-3 * 2 * h) / (1.99e-3 * h + 0.2383e-3 * 2), 0.01)
+    return wc, h, wb
 RSEG = lambda R, n: snap((R / n - 176.1) / 1030.5, 0.01)
 
 # (name, kind, w_total, l, nf, d, g, s)
@@ -95,11 +127,14 @@ def decap_row(cv, x0, x1, y0, lc, wc, gate_net="VOUT"):
     return units, terms, (xs[0] + u[0], y0 + u[1], xs[-1] + u[2], y0 + max(b[3] for b in m1))
 
 
-def vin_power(cv, mp, yvin_trk):
+def vin_power(cv, mp, yvin_trk, ypass=96.0):
     """Low-resistance VIN feed for the 2 mA pass device (post-PEX the router-width VIN path dropped ~100 mV).
     2-cut M2..MT stacks on the source strips (where M2..M5 is clear) -> 4.2 um MT strap over the device band
     -> 5.6 um MT bus down the free east column -> M4->MT cut row onto the VIN pin track (top-level VDD lands on MT)."""
     ly, c = cv.ly, cv.c
+    TM = lm.MTOP                                            # strap / bus metal: Metal5 (5LM) | MetalTop (6LM)
+    smet = ("m2", "m3", "m4") if lm.LM5 else ("m2", "m3", "m4", "m5")
+    svia = ("v1", "v2", "v3", "v4") if lm.LM5 else ("v1", "v2", "v3", "v4", "v5")
     reg = {m: db.Region(c.begin_shapes_rec(cv.li(m))) for m in ("m2", "m3", "m4", "m5")}
     y0, y1 = mp.ys - 0.20, mp.ys + 0.80                     # stack column: S bar (ys) .. ys + 0.6
     used = []
@@ -112,23 +147,50 @@ def vin_power(cv, mp, yvin_trk):
                 clear = False
         if not clear:
             continue
-        for m in ("m2", "m3", "m4", "m5"):
+        for m in smet:
             cv.rect(m, xc - 0.20, y0, xc + 0.20, y1)
         for yy in (mp.ys, mp.ys + 0.60):                     # the source strip's own M1 encloses the via1 cuts
-            for v in ("v1", "v2", "v3", "v4", "v5"):
+            for v in svia:
                 cv.pad(v, xc, yy, 0.26)
         used.append(xc)
-    ymt0, ymt1 = mp.ys - 0.38, 100.40
-    cv.rect("mt", mp.s[0][0], ymt0, 135.6, ymt1)                           # strap over the device band
-    cv.rect("mt", 130.0, yvin_trk - 2.2, 135.6, ymt1)                     # east bus down to the VIN track
-    cv.rect("m5", 130.2, yvin_trk - 0.20, 135.4, yvin_trk + 0.20)
+    ymt0, ymt1 = mp.ys - 0.38, ypass + 4.40
+    cv.rect(TM, mp.s[0][0], ymt0, 135.6, ymt1)                             # strap over the device band
+    cv.rect(TM, 130.0, yvin_trk - 2.2, 135.6, ymt1)                       # east bus down to the VIN track
+    if not lm.LM5:
+        cv.rect("m5", 130.2, yvin_trk - 0.20, 135.4, yvin_trk + 0.20)
     for k in range(8):
         xx = 130.6 + 0.6 * k
         cv.pad("v4", xx, yvin_trk, 0.26)
-        cv.pad("v5", xx, yvin_trk, 0.26)
-    cv.label("mtt", "VIN", 132.8, yvin_trk)
+        if not lm.LM5:
+            cv.pad("v5", xx, yvin_trk, 0.26)
+    cv.label(TM + "t", "VIN", 132.8, yvin_trk)
     print(f"VIN power: {len(used)} source stacks (x {used[0]:.2f} .. {used[-1]:.2f}), MT strap y {ymt0:.2f}..{ymt1}, "
           f"east bus x 130.0..135.6 down to y {yvin_trk - 2.2:.2f}")
+
+
+def antenna_diode(cv, devs):
+    """5LM antenna fix: the KLayout antenna deck connects the Ccomp via4 sea (top plate) to the Metal4 bottom plate (COMP)
+    and, through RZERO's poly, to DRIVE = the MNGATE gate (3 x 0.6 x 8 um): ANT.16_i_ANT.12 ratio 30.9 > 20 (the 6LM
+    via5 version was flagged the same way).  An n+ / p-substrate diode on DRIVE (reverse biased: DRIVE >= 0 V) in the gap
+    right of MNGATE, on the N row's substrate-tap row, M1 straight onto MNGATE's gate bar: the ratio drops to ~14."""
+    names = [f.name for f in devs]
+    f = devs[names.index("MNGATE")]
+    g = devs[names.index("MNGATE") + 1]
+    x0, x1 = snap(f.comp[2] + 0.70), snap(g.comp[0] - 0.70)
+    y0, y1 = f.comp[1], f.comp[3]
+    assert x1 - x0 >= 1.4, (x0, x1)
+    x1 = min(x1, x0 + 2.6)
+    cv.rect("comp", x0, y0, x1, y1)
+    cv.rect("nplus", f.comp[2] + 0.05, y0 - 0.18, x1 + 0.18, y1 + 0.18)     # merges with MNGATE's Nplus (NP.2)
+    xc = snap((x0 + x1) / 2)
+    yy = y0 + 0.35
+    while yy + 0.11 <= y1 - 0.20:
+        cv.rect("cont", xc - 0.11, yy - 0.11, xc + 0.11, yy + 0.11)
+        yy += 0.50
+    gb = f.gbar
+    cv.rect("m1", xc - 0.20, y0 + 0.15, xc + 0.20, gb[3])
+    cv.rect("m1", gb[2] - 0.05, gb[1], xc + 0.20, gb[3])
+    print(f"antenna diode on DRIVE: n+ {x1 - x0:.2f} x {y1 - y0:.2f} = {(x1 - x0) * (y1 - y0):.1f} um2 at x {x0:.2f}")
 
 
 def build(ly):
@@ -166,6 +228,9 @@ def build(ly):
         yd = bb[3] + 3.4
     # ------------------------------------------------------------------ pass device (top band)
     ypass = 96.0
+    if lm.LM5:                                          # above the 5LM plate band + the GATE / BUF / VOUT tracks
+        WC5, FH5, WB5 = plates5()
+        ypass = snap(YP5 + FH5 + 8.4, 0.1)
     pc = fet_cell(ly, "p", 4.0, 0.28, 48)
     pb = bbox(ly, pc)
     xpass = 0.8 - pb[0]
@@ -184,20 +249,29 @@ def build(ly):
         xc = (s[0] + s[2]) / 2
         cv.pad("v1", xc, yvin, 0.26)
     cv.rect("m1", tw[0] - 0.2, ypass - 2.6, tw[0] + 0.2, yvin)                 # tap rail -> VIN bus
-    # VOUT: D bar -> via stacks up to an M5 bus over the device, running west
+    # VOUT: D bar -> via stacks up to a bus over the device (Metal4 in 5LM, under the Metal5 VIN strap; Metal5 in
+    # 6LM), running west to the VOUT pin strip
+    VM = "m4" if lm.LM5 else "m5"
     blocks = []
     for dd in mp.d:
         xc = snap((dd[0] + dd[2]) / 2)
-        cv.via(xc, mp.yd, "m2", "m5")
+        cv.via(xc, mp.yd, "m2", VM)
         blocks.append(xc)
     yv5 = mp.yd
-    cv.rect("m5", mp.d[0][0] - 0.3, yv5 - 1.0, mp.d[-1][2] + 0.3, yv5 + 1.2)
-    cv.rect("m5", -0.5, yv5 - 1.0, mp.d[0][0] + 0.2, yv5 + 1.2)             # VOUT pin strip (west)
-    cv.label("m5t", "VOUT", 0.5, yv5)
+    cv.rect(VM, mp.d[0][0] - 0.3, yv5 - 1.0, mp.d[-1][2] + 0.3, yv5 + 1.2)
+    cv.rect(VM, -0.5, yv5 - 1.0, mp.d[0][0] + 0.2, yv5 + 1.2)               # VOUT pin strip (west)
+    cv.label(VM + "t", "VOUT", 0.5, yv5)
     # ------------------------------------------------------------------ MIM plates
-    # fingers <= 28.7 um wide (MSLOT.1), each with its own bottom plate (MIMTM.11)
-    ccomp = MimComb(cv, 3, 28.7, 87.0, 3.0, 3.2, top="GATE", bot="COMP", name="CCOMP")
-    cbuf = MimComb(cv, 1, 28.7, 38.5, ccomp.bb[2] + 2.8, 3.2, top="BUF", bot="BCOMP", name="CBUF")
+    if lm.LM5:
+        # own band above the routing band: Ccomp 4 x WC5, Cbuf 1 x WB5, all FH5 tall (5 columns, x X0_5 .. X1_5)
+        ccomp = MimComb5(cv, 4, WC5, FH5, X0_5, YP5, top="GATE", bot="COMP", name="CCOMP")
+        cbuf = MimComb5(cv, 1, WB5, FH5, snap(ccomp.x1 + MimComb5.GAP), YP5, top="BUF", bot="BCOMP", name="CBUF")
+        print(f"5LM plates: Ccomp 4 x {WC5} x {FH5} = {4 * mim_pf(WC5, FH5):.3f} pF, Cbuf {WB5} x {FH5} = "
+              f"{mim_pf(WB5, FH5):.3f} pF, fuse x {X0_5} .. {cbuf.x1:.2f}, y {YP5} .. {YP5 + FH5:.2f}; ypass {ypass}")
+    else:
+        # fingers <= 28.7 um wide (MSLOT.1), each with its own bottom plate (MIMTM.11)
+        ccomp = MimComb(cv, 3, 28.7, 87.0, 3.0, 3.2, top="GATE", bot="COMP", name="CCOMP")
+        cbuf = MimComb(cv, 1, 28.7, 38.5, ccomp.bb[2] + 2.8, 3.2, top="BUF", bot="BCOMP", name="CBUF")
     # ------------------------------------------------------------------ routing
     ymax = max(cbuf.bb[3], mp.bb[3])
     r = Router(cv, 0.6, ymax - 0.6, -0.5, 136.0, debug=DEBUG and (ly.layer(42, 10), ly.layer(46, 10), ly.layer(36, 10)))
@@ -229,13 +303,19 @@ def build(ly):
         r.blockage("m4", (xc - 0.2, mp.yd - 0.2, xc + 0.2, mp.yd + 0.2), "VOUT")
     ccomp.hook(r)
     cbuf.hook(r)
+    if lm.LM5:
+        # the decap VOUT link track sits above the plates (below the routing band would mean a 90 um M3 column)
+        r.track_window["VOUT"] = (YP5 + FH5 + 4.3, YP5 + FH5 + 5.3)
+        r.blockage("m4", (-0.5, yv5 - 1.0, mp.d[-1][2] + 0.3, yv5 + 1.2), "VOUT")
     # VCTRL / VIN / VSS pins: east edge on M4 tracks
     r.extra_track_x.setdefault("VCTRL", []).append(136.0)
     r.extra_track_x.setdefault("VIN", []).append(136.0)
     r.extra_track_x.setdefault("VSS", []).append(136.0)
     trk = r.solve(track_hint=hint)
     ccomp.finish(); cbuf.finish()
-    vin_power(cv, mp, trk["VIN"])
+    if lm.LM5:
+        antenna_diode(cv, devs)
+    vin_power(cv, mp, trk["VIN"], ypass)
     for net in ("VCTRL", "VIN", "VSS"):
         cv.label("m4t", net, 135.8, trk[net])
     print("tracks", {k: round(v, 2) for k, v in sorted(trk.items(), key=lambda kv: kv[1])})

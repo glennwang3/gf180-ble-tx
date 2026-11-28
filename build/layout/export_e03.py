@@ -35,6 +35,16 @@ BT = LT.BT
 # source top: PLL_COMPACT by default; PFD_VARIANT=ts (+ LF_VARIANT=c10) exports PLL_TSPFD(_C1) into tapeout_e03_ts(c1)
 SRC_TOP = BT.TOP
 OUT = os.path.join(HERE, "..", "tapeout_e03" + ("_ts" if BT.PFD_TS else "") + ("c1" if BT.LF10 else ""))
+if BT.C2:
+    OUT = os.path.join(HERE, "..", "tapeout_e03_c2")
+# PINS8 (8-pin final integration): E03 carries ONLY its pins (the 8 info.yaml pad nets + the pad-control ties);
+# internal nets are unlabelled.  Pin names follow info.yaml (<name>, <name>_PU / _PD, clk_fdbk_OUT / _OE / ...).
+if BT.PINS8:
+    OUT = os.path.join(HERE, "..", "tapeout_e03_c3")
+    PAD["V_CTRL_PAD"] = "v_ctrl"
+LM5 = LT.lm.LM5 and BT.PINS8           # 5LM (Chipathon 2026 stack): PLL_C5 from layout/lm5 -> tapeout_e03_c5
+if LM5:
+    OUT = os.path.join(HERE, "..", "tapeout_e03_c5")
 SRC_REF = os.path.join(LT.OUT, f"{SRC_TOP}_ref.spice")       # lvs_top.py output for this variant
 
 L = HERE
@@ -61,7 +71,8 @@ def ts_pfd_ref():
     """TS_PFD reference in one file: the user's TSPC / gate cells (tspc_check refs) with their subckts renamed to the
     E03_ GDS cell names (magic's x2_* -> the GDS 2_* names), plus the TS_PFD subckt (renamed later by export_spice)"""
     P = "/foss/designs/pll_compact"
-    parts = [f"{P}/tspc_check/ref_l028.spice", f"{P}/tspc_check/ref_R_lbl.spice", f"{P}/tspc_check/ref_and2_x.spice",
+    rref = "ref_R_l028.spice" if BT.C2 else "ref_R_lbl.spice"        # c2: R_FlipFlop as drawn (L 0.28)
+    parts = [f"{P}/tspc_check/ref_l028.spice", f"{P}/tspc_check/{rref}", f"{P}/tspc_check/ref_and2_x.spice",
              f"{P}/tspc_check/ref_and_x.spice", f"{P}/tspc_check/ref_or_x.spice", f"{P}/pfd/ref_pfd.spice"]
     txt = "\n".join(re.sub(r"^\.(include|lib)\b.*$", "", open(f).read(), flags=re.M | re.I) for f in parts)
     ren = [("x2_Input_And_Inv_Input", "2_Input_And_Inv_Input"), ("x2_Input_And", "2_Input_And"),
@@ -78,14 +89,63 @@ if BT.PFD_TS:
     REFS = [r for r in REFS if r[2] != "Phase_Detector_FE"] + [(ts_pfd_ref(), "TS_PFD", "TS_PFD")]
 if BT.LF10:
     REFS = [r for r in REFS if r[2] != "PLL_LF_L"] + [(f"{L}/PLL_LF_L10.spice", "PLL_LF_L10", "PLL_LF_L10")]
+if BT.C2:
+    REFS = [(f"{L}/VCO_REG_L_r270.spice", n, c) if c == "VCO_REG_L" else (f, n, c) for f, n, c in REFS]
+if os.environ.get("VCO_CC") != "0":
+    REFS = [(f"{L}/vco_cc/ref_cc.spice", n, c) if c == "Differential_VCO_LC" else (f, n, c) for f, n, c in REFS]
+if BT.PINS8:
+    REFS += [(f"{LT.OUT}/ref_glue_a/M_glue_a.spice", "M_glue_a", "e03_glue_a"),
+             (f"{LT.OUT}/ref_glue_b/M_glue_b.spice", "M_glue_b", "e03_glue_b")]
+    _dc = f"{L}/dac/dac_cells.spice"
+    for _n in ("DACR", "VTN", "VCR"):
+        _t = open(_dc).read()
+        _m = __import__("re").search(rf"^\.subckt {_n} .*?^\.ends {_n}\s*$", _t, flags=__import__("re").M | __import__("re").S)
+        os.makedirs(LT.OUT, exist_ok=True)
+        open(f"{LT.OUT}/ref_{_n}.spice", "w").write(_m.group(0) + "\n")
+        REFS.append((f"{LT.OUT}/ref_{_n}.spice", _n, _n))
+
+
+if LM5:
+    # 5LM references: the macros self-extracted by lvs_top.py into its 5LM output dir, the converted analog cells
+    L5 = LT.lm.OUT
+    _sub = {"32_33_Complete_Prescaler": (f"{LT.OUT}/ref_prescaler/M_prescaler.spice", "M_prescaler"),
+            "ble_feedback_divider": (f"{LT.OUT}/ref_divider/M_divider.spice", "M_divider"),
+            "Charge_Pump_FE": (f"{LT.OUT}/ref_pump/M_pump.spice", "M_pump"),
+            "ble_tx_uart": (f"{LT.OUT}/ref_tx/M_tx.spice", "M_tx"),
+            "Differential_VCO_LC": (f"{L5}/vco/ref_5lm.spice", "Differential_VCO_LC"),
+            "RF_CHAIN_PA": (f"{L5}/RF_CHAIN_PA.spice", "RF_CHAIN_PA"),
+            "VCO_REG_L": (f"{L5}/VCO_REG_L_r270.spice", "VCO_REG_L"),
+            "PLL_LF_L10": (f"{L5}/PLL_LF_L10.spice", "PLL_LF_L10")}
+    REFS = [(_sub[c][0], _sub[c][1], c) if c in _sub else (f, n, c) for f, n, c in REFS]
+    _dc = f"{L5}/dac/dac_cells.spice"
+    for _n in ("DACR", "VTN", "VCR"):
+        _t = open(_dc).read()
+        _m = re.search(rf"^\.subckt {_n} .*?^\.ends {_n}\s*$", _t, flags=re.M | re.S)
+        open(f"{LT.OUT}/ref_{_n}.spice", "w").write(_m.group(0) + "\n")
 
 
 def pnet(net):
     return PAD.get(net, net)
 
 
+def pin_labels():
+    """PINS8: E03 pins only: the boundary labels (route_top P8_LABELS, E03 names) + Tx on the tx uart_rx pin"""
+    pj = json.load(open(os.path.join(LT.DIRJ, BT.PINS_JSON)))
+    out, seen = [], set()
+    LD = {"m2": (36, 10), "mt": (53, 10), "m5": (81, 10)}
+    for n, l, x, y in pj["p8_labels"]:
+        if n not in seen:
+            out.append((n, LD[l], x, y)); seen.add(n)
+    for net, ld, x, y in LT.TOP_LABELS:
+        if net == "UART_RX" and "Tx" not in seen:
+            out.append(("Tx", ld, x, y))
+    return out
+
+
 def top_labels():
     """the lvs_top.py label set (named top-level nets), pad nets renamed"""
+    if BT.PINS8:
+        return pin_labels()
     land = json.load(open(os.path.join(L, BT.PINS_JSON)))["land"]
     labels, done = [], set()
     for net, ld, x, y in LT.TOP_LABELS:
@@ -97,7 +157,7 @@ def top_labels():
 
 
 def export_gds():
-    ly = db.Layout(); ly.read(os.path.join(L, f"{SRC_TOP}.gds"))
+    ly = db.Layout(); ly.read(os.path.join(LT.DIRJ, f"{SRC_TOP}.gds"))
     top = ly.cell(SRC_TOP)
     bb = top.bbox()
     for li in ly.layer_indexes():                       # top-cell labels -> the lvs_top set
@@ -106,10 +166,20 @@ def export_gds():
             sh.erase(s)
     for net, (l, d), x, y in top_labels():
         top.shapes(ly.layer(l, d)).insert(db.Text(net, db.Trans(round(x * 1000), round(y * 1000))))
-        if net in PAD.values():                         # attach: small pad of the label's metal in the top cell
+        if net in PAD.values() or BT.PINS8:             # attach: small pad of the label's metal in the top cell
             top.shapes(ly.layer(l, 0)).insert(db.Box(round(x * 1000) - 140, round(y * 1000) - 140,
                                                      round(x * 1000) + 140, round(y * 1000) + 140))
-    top.shapes(ly.layer(0, 0)).insert(bb)              # PR_bndry
+    frame = json.load(open(os.path.join(LT.DIRJ, BT.PINS_JSON))).get("frame") if LM5 else None
+    if frame:
+        # final chip: the block frame (705 x 1110 um, block type CV7) is the PR boundary; the origin moves to its
+        # lower-left corner (route5 already drew the frame on 0/0: replace it, then shift everything)
+        top.shapes(ly.layer(0, 0)).clear()
+        fb = db.Box(*[round(v * 1000) for v in frame])
+        top.shapes(ly.layer(0, 0)).insert(fb)
+        top.transform(db.Trans(-fb.left, -fb.bottom))
+        bb = top.bbox()
+    else:
+        top.shapes(ly.layer(0, 0)).insert(bb)          # PR_bndry
     for c in list(ly.each_cell()):
         c.name = TEAM if c.cell_index() == top.cell_index() else cname(c.name)
     os.makedirs(os.path.join(OUT, "gds"), exist_ok=True)
@@ -153,6 +223,11 @@ def export_spice():
         if l.startswith(".ends"):
             l = f".ends {TEAM}"
         out.append(l)
+    if BT.PINS8:
+        pins = [n for n, _, _, _ in pin_labels()]
+        for i, l in enumerate(out):
+            if l.startswith(f".subckt {TEAM} "):
+                out[i] = f".subckt {TEAM} " + " ".join(pins)
     out[0] = (f"* {TEAM} top-level LVS reference ({SRC_TOP} renamed for the tapeout; pads: "
               + ", ".join(f"{a}->{b}" for a, b in PAD.items()) + ").\n* Macro subckts: macros/*.spice, "
               "all listed in lvs_config.json LVS_SPICE_FILES.")
