@@ -73,7 +73,8 @@ block has a GDS and an extracted SPICE netlist. Details are in
 - **Checks:** DRC 0 and antenna 0 (variant D). LVS against `build/spice/` matches uniquely (23,375 devices,
   12,846 nets). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/E03.gds`.
 - **After PEX:** BLE channel 37 is reached at TT/27 (+4.3 dBm), FF/−40 (+3.7 dBm) and TT/125 (+3.5 dBm). A
-  pins-only DC run of the whole extracted chip gives VTUNE 1.20 V.
+  pins-only DC run of the whole extracted chip gives VTUNE 1.20 V. With the on-chip 1 MHz reference the TT loop
+  locks onto channel 37 without lost cycles, within 3.2 MHz at 160 µs (±50 kHz projected at ~365 µs).
 - **Open:** SS/85 °C tops out at 2.35 GHz, below the BLE band. The harmonics need an off-chip low-pass filter.
   Details are in [build/README.md](build/README.md).
 

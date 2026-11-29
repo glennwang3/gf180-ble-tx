@@ -94,11 +94,16 @@ off-chip tank 1.7 nH to VPA 1.5 V ∥ 0.1 pF → 100 Ω.
 | TT/125 | VCTRL 2.18 V | 2.71 V | +3.5 dBm | −26 / −36 dBc | correct from 1.63 GHz up |
 | SS/85 | **not reached**: 2.349 GHz at VCTRL 2.93 V | 3.10 V (ceiling) | +1.8 dBm at 2.35 GHz | −27 / −43 dBc | correct over 1.86–2.35 GHz |
 
-**Lock with the on-chip reference** (`sim/lock/`, `REFCHIP=1`: glue_a divides the 8 MHz `clk` pin by 8;
-post-PEX loop partition `pex/LOOP_PART_rcpex.spice` with a behavioral VCO): TT/27 lock (160 µs) and cold start
-(60 µs: VDD ramp, `reset_n` released at 12 µs) are running. The simulation copy of the loop netlist drops the
-LibreLane antenna diodes of glue_a (`LOOP_PART_rcpex_lin_nd.spice`); with them ngspice stops on
-"timestep too small".
+**Lock with the on-chip reference** (`sim/lock/`, `REFCHIP=1`: glue_a divides the 8 MHz `clk` pin by 8). The runs
+use the post-PEX loop partition `pex/LOOP_PART_rcpex.spice` (TS_PFD, charge pump, bias, regulator, loop filter,
+glue_a and routing) and a behavioral VCO from the extracted TT runs. The simulation copy of the loop netlist drops
+the LibreLane antenna diodes of glue_a (`LOOP_PART_rcpex_lin_nd.spice`); with them ngspice stops on "timestep too
+small".
+
+| Run (TT/27, channel 37) | Result |
+|---|---|
+| Lock, VCTRL precharged to 1.60 V, `reset_n` at 2 µs, 160 µs (`l5_lock_tt`) | Reference running from 2.4 µs. f_RF starts 106 MHz high, dips 192 MHz low at ~20 µs, crosses 2.402 GHz at ~55 µs and overshoots +13.5 MHz at 80 µs. Then it settles with a ~50 µs time constant (Rz·C2 = 63 µs): +3.2 MHz at 160 µs, VCTRL 1.644 V, VDD_VCO 2.463 V. No lost cycles after 60 µs (100 reference and 100 divider edges). Projected within ±50 kHz at ~365 µs. |
+| Cold start: VDD 0 → 3.3 V in 10 µs, no precharge, `reset_n` at 12 µs, 60 µs (`l5_cold_tt`) | Reference running from 12.4 µs. The PFD pumps VCTRL up at 3.3 mV/µs, the rate set by the charge-pump current into C2 (0.47 µA / 143.6 pF); VCTRL is 0.35 V at 56 µs. At that rate the loop reaches channel 37 after roughly 450–700 µs, not simulated. |
 
 ## Open issues
 
@@ -107,7 +112,9 @@ LibreLane antenna diodes of glue_a (`LOOP_PART_rcpex_lin_nd.spice`); with them n
 2. **Harmonics need an off-chip low-pass** (H2 about −26 dBc, H3 −30 to −36 dBc without one).
 3. **GFSK deviation depends on the corner.** The DAC full scale needs a per-chip calibration.
 4. **FF cycle slip** seen once in the earlier 6-metal FF closed loop. It has not been re-run on this layout.
-5. **Integration:** the pins are not in pad order (except `ANT`). The block has no metal fill.
+5. **Lock time.** With the on-chip reference the TT loop settles on a ~50 µs tail (±50 kHz projected at ~365 µs
+   from a 1.60 V precharge). A cold start is limited by the 0.47 µA pump current, so expect roughly 0.5–0.7 ms.
+6. **Integration:** the pins are not in pad order (except `ANT`). The block has no metal fill.
 
 ## Files
 
