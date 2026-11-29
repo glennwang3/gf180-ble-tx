@@ -1,0 +1,44 @@
+E03 clk_fdbk reset strap (glue_b r2, 2026-11-29): PFD feedback = on-chip divider (clk_fdbk pin low / open when reset_n
+rises; the pad then drives the 1 MHz divider clock out) or the clk_fdbk pin (pin held high when reset_n rises; the pad
+stays an input).  Loop partition pex_loop5s (TS_PFD + pump + loop filter + regulator + bias + glue_a + glue_b, post-
+layout RC, LibreLane antenna diodes removed for the simulation), TT / 27 C, on-chip reference (REFCHIP=1: clk / 8, reset_n
+released at 2 us), behavioral VCO / divider as l5_lock_tt, clk_fdbk pad modelled per the PDK bi_t verilog (lock.py FDBK=1).
+Commands: queue_strap.sh; summaries: strap_eval.py RUNDIR.
+
+s_ext_lead: reset_n rises at 2.001 us;  clk_fdbk_OE in reset -0.00..0.72 V, after -0.00..0.02 V;  board pin after reset 0.00..3.30 V
+  PFD_FB rising edges after 4.0 us: 26;  offset to divider FB -314.73 ns (max |.| 501.88), to pad Y +0.96 ns, to REF -97.0 ns  ->  PFD feedback = clk_fdbk pin (external)
+  mean pulse per reference cycle after 4.0 us: UP 0.7 ns, DN 97.7 ns
+  t_us  VCTRL  VDD_VCO  f_RF_GHz  err_MHz
+     0  1.591  2.6608  2.647946   +245.946
+     5  1.600  2.4364  2.373306    -28.694
+    10  1.590  2.4304  2.365900    -36.100
+    15  1.581  2.4242  2.358311    -43.689
+    20  1.577  2.4216  2.355142    -46.858
+    25  1.575  2.4201  2.353301    -48.699
+
+s_ext_lag: reset_n rises at 2.001 us;  clk_fdbk_OE in reset -0.00..0.72 V, after -0.00..0.02 V;  board pin after reset 0.00..3.30 V
+  PFD_FB rising edges after 4.0 us: 26;  offset to divider FB -232.84 ns (max |.| 291.22), to pad Y +0.97 ns, to REF +103.1 ns  ->  PFD feedback = clk_fdbk pin (external)
+  mean pulse per reference cycle after 4.0 us: UP 103.9 ns, DN 0.8 ns
+  t_us  VCTRL  VDD_VCO  f_RF_GHz  err_MHz
+     0  1.591  2.6608  2.647912   +245.912
+     5  1.600  2.4365  2.373397    -28.603
+    10  1.609  2.4421  2.380173    -21.827
+    15  1.618  2.4480  2.387481    -14.519
+    20  1.622  2.4506  2.390604    -11.396
+    25  1.624  2.4521  2.392468     -9.532
+
+s_int: reset_n rises at 2.001 us;  clk_fdbk_OE in reset -0.00..0.71 V, after 3.27..3.30 V;  board pin after reset 0.00..0.00 V
+  PFD_FB rising edges after 4.0 us: 94;  offset to divider FB +0.91 ns (max |.| 0.93), to pad Y +0.68 ns, to REF +290.8 ns  ->  PFD feedback = divider (on-chip)
+  mean pulse per reference cycle after 4.0 us: UP 203.7 ns, DN 257.1 ns
+  t_us  VCTRL  VDD_VCO  f_RF_GHz  err_MHz
+     0  1.596  2.5487  2.510762   +108.762
+    10  1.469  2.3520  2.270170   -131.830
+    20  1.396  2.3038  2.211239   -190.761
+    30  1.479  2.3578  2.277251   -124.749
+    40  1.571  2.4173  2.349977    -52.023
+    50  1.623  2.4513  2.391447    -10.553
+    60  1.645  2.4658  2.409182     +7.182
+    70  1.652  2.4704  2.414812    +12.812
+    80  1.653  2.4708  2.415246    +13.246
+    90  1.651  2.4696  2.413822    +11.822
+

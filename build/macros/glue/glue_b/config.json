@@ -38,7 +38,7 @@
   "PDN_HPITCH": 10,
   "PDN_VOFFSET": 3,
   "PDN_HOFFSET": 3,
-  "RSZ_DONT_TOUCH_RX": "(dac_|ref_buf|ps_inv|fb_buf|t_).*",
+  "RSZ_DONT_TOUCH_RX": "(dac_|ref_buf|ps_inv|fb_buf|st_|t_).*",
   "DESIGN_REPAIR_BUFFER_INPUT_PORTS": false,
   "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": false,
   "RUN_IRDROP_REPORT": false,

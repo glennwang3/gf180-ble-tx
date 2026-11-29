@@ -116,8 +116,8 @@ MACRO e03_glue_b
   PIN fb_1m
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 4.408000 ;
-    ANTENNADIFFAREA 0.410400 ;
+    ANTENNAGATEAREA 5.510000 ;
+    ANTENNADIFFAREA 0.820800 ;
     PORT
       LAYER Metal2 ;
         RECT 12.320 0.000 12.880 0.560 ;
@@ -126,7 +126,7 @@ MACRO e03_glue_b
   PIN fdbk_cs
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 0.360800 ;
+    ANTENNADIFFAREA 0.536800 ;
     PORT
       LAYER Metal2 ;
         RECT 25.760 27.440 26.320 28.000 ;
@@ -135,19 +135,29 @@ MACRO e03_glue_b
   PIN fdbk_ie
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 0.360800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 12.320 27.440 12.880 28.000 ;
-    END
-  END fdbk_ie
-  PIN fdbk_oe
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
     ANTENNADIFFAREA 0.536800 ;
     PORT
       LAYER Metal2 ;
-        RECT 7.840 27.440 8.400 28.000 ;
+        RECT 15.680 27.440 16.240 28.000 ;
+    END
+  END fdbk_ie
+  PIN fdbk_in
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 1.654000 ;
+    ANTENNADIFFAREA 0.820800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 5.600 27.440 6.160 28.000 ;
+    END
+  END fdbk_in
+  PIN fdbk_oe
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 1.986000 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 12.320 27.440 12.880 28.000 ;
     END
   END fdbk_oe
   PIN fdbk_out
@@ -156,16 +166,16 @@ MACRO e03_glue_b
     ANTENNADIFFAREA 4.731200 ;
     PORT
       LAYER Metal2 ;
-        RECT 3.360 27.440 3.920 28.000 ;
+        RECT 8.960 27.440 9.520 28.000 ;
     END
   END fdbk_out
   PIN fdbk_pd
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 0.360800 ;
+    ANTENNADIFFAREA 0.536800 ;
     PORT
       LAYER Metal2 ;
-        RECT 21.280 27.440 21.840 28.000 ;
+        RECT 22.400 27.440 22.960 28.000 ;
     END
   END fdbk_pd
   PIN fdbk_pdrv0
@@ -174,7 +184,7 @@ MACRO e03_glue_b
     ANTENNADIFFAREA 0.360800 ;
     PORT
       LAYER Metal2 ;
-        RECT 34.720 27.440 35.280 28.000 ;
+        RECT 32.480 27.440 33.040 28.000 ;
     END
   END fdbk_pdrv0
   PIN fdbk_pdrv1
@@ -183,7 +193,7 @@ MACRO e03_glue_b
     ANTENNADIFFAREA 0.360800 ;
     PORT
       LAYER Metal2 ;
-        RECT 39.200 27.440 39.760 28.000 ;
+        RECT 35.840 27.440 36.400 28.000 ;
     END
   END fdbk_pdrv1
   PIN fdbk_pu
@@ -192,7 +202,7 @@ MACRO e03_glue_b
     ANTENNADIFFAREA 0.360800 ;
     PORT
       LAYER Metal2 ;
-        RECT 16.800 27.440 17.360 28.000 ;
+        RECT 19.040 27.440 19.600 28.000 ;
     END
   END fdbk_pu
   PIN fdbk_sl
@@ -201,9 +211,18 @@ MACRO e03_glue_b
     ANTENNADIFFAREA 0.536800 ;
     PORT
       LAYER Metal2 ;
-        RECT 30.240 27.440 30.800 28.000 ;
+        RECT 29.120 27.440 29.680 28.000 ;
     END
   END fdbk_sl
+  PIN pfd_fb
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 1.121800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 0.000 20.160 0.560 20.720 ;
+    END
+  END pfd_fb
   PIN prescaled
     DIRECTION INPUT ;
     USE SIGNAL ;
@@ -223,31 +242,33 @@ MACRO e03_glue_b
         RECT 7.840 0.000 8.400 0.560 ;
     END
   END prescaled_n
+  PIN rst_n
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 1.102000 ;
+    ANTENNADIFFAREA 0.410400 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 0.000 6.720 0.560 7.280 ;
+    END
+  END rst_n
   OBS
       LAYER Nwell ;
-        RECT 0.690 21.360 42.990 23.950 ;
-      LAYER Pwell ;
-        RECT 0.690 17.840 42.990 21.360 ;
-      LAYER Nwell ;
-        RECT 0.690 13.520 42.990 17.840 ;
-      LAYER Pwell ;
-        RECT 0.690 10.000 42.990 13.520 ;
-      LAYER Nwell ;
-        RECT 0.690 5.680 42.990 10.000 ;
-      LAYER Pwell ;
-        RECT 0.690 3.490 42.990 5.680 ;
+        RECT 0.690 3.490 42.990 23.950 ;
       LAYER Metal1 ;
         RECT 1.120 3.620 42.560 23.820 ;
       LAYER Metal2 ;
-        RECT 4.220 27.140 7.540 27.440 ;
-        RECT 8.700 27.140 12.020 27.440 ;
-        RECT 13.180 27.140 16.500 27.440 ;
-        RECT 17.660 27.140 20.980 27.440 ;
-        RECT 22.140 27.140 25.460 27.440 ;
-        RECT 26.620 27.140 29.940 27.440 ;
-        RECT 31.100 27.140 34.420 27.440 ;
-        RECT 35.580 27.140 38.900 27.440 ;
-        RECT 40.060 27.140 40.780 27.440 ;
+        RECT 3.460 27.140 5.300 27.440 ;
+        RECT 6.460 27.140 8.660 27.440 ;
+        RECT 9.820 27.140 12.020 27.440 ;
+        RECT 13.180 27.140 15.380 27.440 ;
+        RECT 16.540 27.140 18.740 27.440 ;
+        RECT 19.900 27.140 22.100 27.440 ;
+        RECT 23.260 27.140 25.460 27.440 ;
+        RECT 26.620 27.140 28.820 27.440 ;
+        RECT 29.980 27.140 32.180 27.440 ;
+        RECT 33.340 27.140 35.540 27.440 ;
+        RECT 36.700 27.140 40.780 27.440 ;
         RECT 3.460 0.860 40.780 27.140 ;
         RECT 4.220 0.560 7.540 0.860 ;
         RECT 8.700 0.560 12.020 0.860 ;
@@ -259,7 +280,11 @@ MACRO e03_glue_b
         RECT 35.580 0.560 38.900 0.860 ;
         RECT 40.060 0.560 40.780 0.860 ;
       LAYER Metal3 ;
-        RECT 3.410 0.700 40.830 24.500 ;
+        RECT 0.560 21.020 40.830 23.660 ;
+        RECT 0.860 19.860 40.830 21.020 ;
+        RECT 0.560 7.580 40.830 19.860 ;
+        RECT 0.860 6.420 40.830 7.580 ;
+        RECT 0.560 3.780 40.830 6.420 ;
   END
 END e03_glue_b
 END LIBRARY

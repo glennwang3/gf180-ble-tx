@@ -34,14 +34,30 @@ generated on chip.
 | `vdd` | Metal5 | 528.50 | N13 | 3.3 V supply |
 | `ANT` | Metal5 | 555.75 | N12 | PA drain (external choke / matching) |
 | `vss` | Metal5 | 560.40 | N07 | ground (lands on the PA ground strap) |
-| `clk_fdbk_IN` | Metal5 | 568.50 | N10 | pad Y (not used inside E03) |
-| `clk_fdbk_OUT` | Metal2 | 582.14 | N10 | 1 MHz divider output to the pad (A) |
-| `clk_fdbk_OE/IE/PU/PD/CS/SL/PDRV0/PDRV1` | Metal2 | 586.62 .. 617.98 (4.48 pitch) | N10 | 1 / 0 / 0 / 0 / 0 / 1 / 0 / 0 |
+| `clk_fdbk_IN` | Metal2 | 584.38 | N10 | pad Y: PFD feedback input in external mode, strap level during reset |
+| `clk_fdbk_OUT` | Metal2 | 587.74 | N10 | 1 MHz divider output to the pad (A) |
+| `clk_fdbk_OE` | Metal2 | 591.10 | N10 | 0 during reset and in external mode, 1 in on-chip mode |
+| `clk_fdbk_IE/PU/PD/CS/SL/PDRV0/PDRV1` | Metal2 | 594.46 .. 614.62 (3.36 pitch) | N10 | 1 / 0 / 1 / 1 / 1 / 0 / 0 |
 
 `ANT` sits under pad N12. The other pins are not in pad order, so the pad-to-block routing has to cross them.
 `v_ctrl` is at the block's top-left corner, the closest point to the borrowed pad N06. Reading it with a ≥ 10 MΩ
 probe shifts VTUNE by < 0.3 mV. The 100 kΩ and the pad capacitance limit the pin's bandwidth (~150 kHz with 10 pF),
 and board noise on the pin reaches VTUNE about 32 dB down.
+
+### `clk_fdbk`: PFD feedback select (strapped at reset)
+
+The `clk_fdbk` pad can drive the phase detector's feedback input directly, in place of the on-chip divider. With
+no spare pin for a select line, the pin's own level picks the mode when `reset_n` rises (`glue_b`):
+
+| `clk_fdbk` when `reset_n` rises | PFD feedback (V input) | `clk_fdbk` pad |
+|---|---|---|
+| low or open (the pad's weak pull-down) | on-chip integer-N divider | output: the 1 MHz divider clock (OE 1, 4 mA, slow slew) |
+| held high | the `clk_fdbk` pin (pad Y, Schmitt input) | input (OE 0) |
+
+While `reset_n` is low the pad is an input with its weak pull-down, and a latch follows the pin. The latch holds the
+level from the rising edge of `reset_n` until the next reset, so noise on the pin afterwards cannot change the mode.
+To use the external mode, hold `clk_fdbk` high (e.g. with a pull-up or the generator's high level) while releasing
+`reset_n`, then apply the feedback clock. Pulse `reset_n` low after power-up: the latch has no power-on reset.
 
 ## Blocks
 
@@ -56,7 +72,7 @@ and board noise on the pin reaches VTUNE about 32 dB down.
 | `E03_PLL_LF_L10` | Stacked loop filter, Rz 440 kΩ, C2 143.6 pF, C1 10 pF |
 | `E03_ble_tx_uart` | BLE modulator with the one-pin UART (8 MHz clock) |
 | `E03_e03_glue_a` | 1 MHz reference (clk / 8), VTUNE DAC drivers, pad ties |
-| `E03_e03_glue_b` | Divider channel (cfg = 17: 2402 MHz, BLE channel 37), prescaler-output inverter, `clk_fdbk` buffer and ties |
+| `E03_e03_glue_b` | Divider channel (cfg = 17: 2402 MHz, BLE channel 37), prescaler-output inverter, `clk_fdbk` buffer and ties, PFD feedback mux with the reset strap latch |
 | `E03_DACR`, `E03_VTN` | VTUNE DAC resistor network and VTUNE node |
 | `E03_VCR` | 100 kΩ from VTUNE to the `v_ctrl` pin |
 
@@ -66,7 +82,7 @@ and board noise on the pin reaches VTUNE about 32 dB down.
 |---|---|
 | DRC, KLayout gf180mcuD deck, variant D, deep | 0 |
 | Antenna, variant D | 0 |
-| LVS: flat magic extraction (gf180mcuD 5LM tech) vs `spice/`, netgen | Circuits match uniquely, 23,375 devices, 12,846 nets |
+| LVS: flat magic extraction (gf180mcuD 5LM tech) vs `spice/`, netgen | Circuits match uniquely, 23,373 devices, 12,826 nets |
 | 6LM-only layers (MetalTop 53/0, Via5 82/0) | 0 shapes |
 | Blocks (VCO, regulator, loop filter, chain + PA, TS_PFD, DAC cells) | DRC 0 (variant D) and LVS unique each |
 | `ble_tx_uart` static timing at the chip's 3.3 V (`sim/sta_uart/sta33.sh`; signed off at 4.5–5.5 V) | setup ≥ +88.6 ns, hold ≥ +0.40 ns at SS/125 3.0 V, SS/−40 3.0 V, TT 3.3 V, FF/−40 3.6 V, FF/125 3.6 V; only 3 ns-limit slew flags at SS/125 3.0 V (worst 4.66 ns, library limit 15.6 ns) |
@@ -80,7 +96,18 @@ The VCO's LVS reference (`layout/lm5/vco/ref_5lm.spice`) is its gf180mcuD extrac
 **Pins-only DC point, full chip** (`sim/chip5/`; every device + parasitic C, extracted from the final layout; only
 the 8 pins are driven): VTUNE 1.1996 V, `v_ctrl` 1.1877 V into a 10 MΩ probe, all pad-control ties at their levels,
 DAC thermometer code D0..D6 high / D7 low. With `clk` static the loop has no reference edges, so VCTRL sits at
-2.62 V.
+2.62 V. The same point with `reset_n` low (`op_strap_lo` / `op_strap_hi`, the `clk_fdbk` pad modelled as the PDK's
+bi_t: Y = PAD while OE is 0) gives the same biases (TAIL_BIAS 2.3088 V, CP_IBIAS 0.7143 V, VTUNE 1.1996 V),
+`clk_fdbk_OE` 0 and the strap path: with the pin high, the PFD feedback input is 3.3 V while the divider output is 0 V.
+
+**`clk_fdbk` strap** (`sim/lock/strap_summary.txt`, `queue_strap.sh`): loop partition with `glue_b`, pad modelled
+per the PDK verilog (PAD = A when OE, Y = PAD), TT/27, on-chip reference, `reset_n` at 2 µs.
+
+| Run | Result |
+|---|---|
+| Pin open (`s_int`, 100 µs, VCTRL precharged to 1.60 V) | On-chip mode: OE 3.3 V after reset, the pad outputs the 1 MHz divider clock, the PFD feedback is the divider output (+0.9 ns through the mux). Lock as `l5_lock_tt` within 6 mV of VCTRL: crosses 2.402 GHz at ~55 µs, +13.2 MHz at 80 µs, no lost cycles after 60 µs (40 reference / 40 feedback edges). |
+| Pin held high until 2.5 µs, then 1 MHz 97 ns ahead of the reference (`s_ext_lead`, 30 µs) | External mode: OE stays 0, the PFD feedback follows the pin (+0.96 ns), DN pulses 97.7 ns per cycle, C2 falls at 0.3 mV/µs. |
+| As above, 103 ns behind the reference (`s_ext_lag`) | UP pulses 103.9 ns per cycle, C2 rises at 0.3 mV/µs. |
 
 **RF output after PEX** (`sim/tx_tt/rframp.py`): VCO + doubler, prescaler, buffer chain and the on-chip 50 µm PA,
 regulator, bias and all routing, RC-extracted from the 5LM layout (`pex/RF_PART_rcpex.spice`). VCTRL is ramped and
@@ -89,16 +116,28 @@ off-chip tank 1.7 nH to VPA 1.5 V ∥ 0.1 pF → 100 Ω.
 
 | Corner | BLE ch37 (2.402 GHz) at | VDD_VCO | P_out | H2 / H3 (no filter) | Prescaler ÷33 |
 |---|---|---|---|---|---|
-| TT/27 | VCTRL 1.79 V | 2.46 V | +4.3 dBm | −26 / −35 dBc | correct from 1.44 GHz up |
-| FF/−40 | VCTRL 0.94 V | 1.93 V | +3.7 dBm | −26 / −30 dBc | correct from 1.71 GHz up |
-| TT/125 | VCTRL 2.18 V | 2.71 V | +3.5 dBm | −26 / −36 dBc | correct from 1.63 GHz up |
-| SS/85 | **not reached**: 2.349 GHz at VCTRL 2.93 V | 3.10 V (ceiling) | +1.8 dBm at 2.35 GHz | −27 / −43 dBc | correct over 1.86–2.35 GHz |
+| TT/27 | VCTRL 1.64 V | 2.35 V | +3.7 dBm | −28 / −35 dBc | correct from 1.80 GHz up |
+| FF/−40 | VCTRL 0.80 V | 1.82 V | +0.2 dBm | −24 / −28 dBc | correct from 2.00 GHz up |
+| TT/125 | VCTRL 1.99 V | 2.60 V | +3.8 dBm | −27 / −34 dBc | correct from 1.76 GHz up |
+| SS/85 | VCTRL 2.83 V (top of the sweep: 2.425 GHz at 2.93 V) | 3.075 V (ceiling 3.10 V) | +3.3 dBm | −28 / −39 dBc | correct over 1.92–2.42 GHz |
+
+These are the runs on the current layout (`sim/tx_tt/l5s_rf_*.out`, `queue_l5s.sh`). The earlier runs
+(`l5_rf_*.out`) put channel 37 at VCTRL 1.79 V (TT), 0.94 V (FF/−40) and 2.18 V (TT/125) and missed it at SS/85
+(2.349 GHz at the top). Those numbers came from a partition with a poor ground: with the digital macros cut out, the
+VCO and VTN reached the partition's ground port only through a long resistive detour, and a DC operating point shows
+up to 179 mV of ground rise there (VTUNE 1.285 V against 1.1996 V in the full chip). The current routing gives the
+VCO a direct top-level ground path: 42 mV of ground rise, VTUNE 1.202 V, and the carrier 130–155 MHz higher at the
+same VCTRL.
 
 **Lock with the on-chip reference** (`sim/lock/`, `REFCHIP=1`: glue_a divides the 8 MHz `clk` pin by 8). The runs
-use the post-PEX loop partition `pex/LOOP_PART_rcpex.spice` (TS_PFD, charge pump, bias, regulator, loop filter,
-glue_a and routing) and a behavioral VCO from the extracted TT runs. The simulation copy of the loop netlist drops
-the LibreLane antenna diodes of glue_a (`LOOP_PART_rcpex_lin_nd.spice`); with them ngspice stops on "timestep too
-small".
+use the post-PEX loop partition (TS_PFD, charge pump, bias, regulator, loop filter, glue_a and routing) and a
+behavioral VCO from the extracted TT runs. The simulation copy of the loop netlist drops the LibreLane antenna diodes
+(`LOOP_PART_rcpex_lin_nd.spice`); with them ngspice stops on "timestep too small". The runs below predate the
+`clk_fdbk` strap; `pex/LOOP_PART_rcpex.spice` is now the partition with `glue_b` and the pad ports
+(`FDBK_IN FDBK_OE FDBK_OUT PFD_FB` after `CLK_8M RST_N`), and its pin-open lock (`s_int` above) matches `l5_lock_tt`.
+The behavioral VCO (ring 1.19005 GHz at VDD_VCO 2.442 V, 0.611 GHz/V) was fitted to the earlier RF partition. On the
+current layout the carrier is ~6 % higher at the same VDD_VCO and the slope ~7 % steeper (0.653 GHz/V), so the loop
+settles at a lower VCTRL with nearly the same dynamics.
 
 | Run (TT/27, channel 37) | Result |
 |---|---|
@@ -107,8 +146,10 @@ small".
 
 ## Open issues
 
-1. **SS/85 does not reach the BLE band.** The carrier tops out at 2.35 GHz with the regulator at its 3.10 V ceiling
-   (SS/125 is worse).
+1. **Tuning margin at the corners.** Channel 37 is reached at all four simulated corners, but with little margin at
+   both ends: SS/85 needs VDD_VCO 3.075 V, 25 mV under the regulator's 3.10 V ceiling (SS/125 not simulated on this
+   layout), and FF/−40 needs VCTRL 0.80 V, 0.1 V above the ~0.7 V where the regulator's NMOS-input VCTRL buffer turns
+   off. FF/−40 also has the lowest output power, +0.2 dBm.
 2. **Harmonics need an off-chip low-pass** (H2 about −26 dBc, H3 −30 to −36 dBc without one).
 3. **GFSK deviation depends on the corner.** The DAC full scale needs a per-chip calibration.
 4. **FF cycle slip** seen once in the earlier 6-metal FF closed loop. It has not been re-run on this layout.
@@ -123,7 +164,7 @@ small".
 | `gds/E03.gds` | Tapeout GDS (self-contained, 0/0 frame) |
 | `spice/` | LVS reference used by the root `lvs_config.json` |
 | `layout/` | Build, route, check and export scripts. `lm.py` holds the stack settings (gf180mcuD, 5LM, variant D, magic tech); `route5.py` is the 5LM top-level router; `export_e03.py` writes the tapeout folder; `lm5/` holds the 5LM tech, check scripts, block netlists and pin table |
-| `pex/` | gf180mcuD RC extractions of the 5LM layout: `RF_PART` (VCO, chain + PA, prescaler, regulator, bias + routing) and `LOOP_PART` (TS_PFD, charge pump, bias, regulator, loop filter, glue_a + routing) |
+| `pex/` | gf180mcuD RC extractions of the 5LM layout: `RF_PART` (VCO, chain + PA, prescaler, regulator, bias + routing) and `LOOP_PART` (TS_PFD, charge pump, bias, regulator, loop filter, glue_a, glue_b + routing) |
 | `macros/glue/` | glue_a / glue_b RTL, LibreLane configs and hardened GDS / LEF / netlists |
 | `sim/` | `chip5/` pins-only full chip, `tx_tt/` RF corners, `lock/` lock and cold start, `sta_uart/` UART timing at 3.3 V |
 | `doc/` | Layout renders (`E03_5LM.png`, `E03_5LM_m4m5.png`) |
@@ -141,6 +182,7 @@ python3 lm5/make_tech.py                                   # gf180mcuD 5LM magic
 python3 build_lf10.py; python3 build_reg.py; python3 build_chain_c.py; python3 dac/build_dac.py
 python3 vco_cc/build_vco_5lm.py; python3 vco_cc/ref_mcud.py   # 5LM VCO + its gf180mcuD LVS reference
 python3 ../pfd/build_pfd.py
+(cd ../glue/glue_b && librelane --manual-pdk --pdk gf180mcuD --run-tag r2 config.json)   # glue_b with the strap
 lm5/iter5.sh       # FLOOR=c2 PFD_VARIANT=ts LF_VARIANT=c10: route5.py + DRC (+ LVS with ITER_LVS=1)
 lm5/export5.sh     # tapeout folder (gds/, spice/, lvs_config.json) + LVS, DRC and antenna (variant D)
 ```

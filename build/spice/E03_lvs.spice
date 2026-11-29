@@ -1,14 +1,14 @@
 * E03 top-level LVS reference (PLL_C5 renamed for the tapeout; pads: VDD->vdd, VSS->vss, RST_N->reset_n, CLK_8M->clk, UART_RX->Tx, PA_DRAIN->ANT, V_CTRL_PAD->v_ctrl).
 * Macro subckts: macros/*.spice, all listed in lvs_config.json LVS_SPICE_FILES.
-.subckt E03 clk_PU clk_PD Tx_PU Tx_PD reset_n_PU reset_n_PD clk_fdbk_OUT clk_fdbk_OE clk_fdbk_IE clk_fdbk_PU clk_fdbk_PD clk_fdbk_CS clk_fdbk_SL clk_fdbk_PDRV0 clk_fdbk_PDRV1 Tx ANT vss v_ctrl vdd clk reset_n clk_fdbk_IN
+.subckt E03 clk_PU clk_PD Tx_PU Tx_PD reset_n_PU reset_n_PD clk_fdbk_IN clk_fdbk_OUT clk_fdbk_OE clk_fdbk_IE clk_fdbk_PU clk_fdbk_PD clk_fdbk_CS clk_fdbk_SL clk_fdbk_PDRV0 clk_fdbk_PDRV1 Tx ANT vss v_ctrl vdd clk reset_n
 Xprescaler CORE_CLK prescaler_Q2 prescaler_X1_N1 prescaler_X2_N1 prescaler_Q3 prescaler_X3_N1 prescaler_X5_N1 prescaler_X4_N1 MC prescaler_NOR_OUT prescaler_Q4b prescaler_Q3n prescaler_Q5b PRESCALED prescaler_X1_N2 prescaler_X2_N2 prescaler_X3_N2 prescaler_Q1 prescaler_X6_DYN prescaler_NOR_PSTACK prescaler_X5_N2 prescaler_X4_N2 vdd vss E03_32_33_Complete_Prescaler
 Xdivider vdd vss CFG[0] CFG[3] CFG[4] CFG[5] FB_1M PRESCALED_N MC CFG[1] CFG[2] reset_n E03_ble_feedback_divider
 Xpump vdd vss UPB DN CP_IBIAS VCTRL pump_P_BIAS E03_Charge_Pump_FE
 Xtx vdd vss AIR_BIT clk CODE_VALID reset_n SYM_STROBE FINE_CODE[0] FINE_CODE[1] FINE_CODE[2] FINE_CODE[3] FINE_CODE[4] FINE_CODE[5] FINE_CODE[6] FINE_CODE[7] Tx E03_ble_tx_uart
 Xglue_a vdd vss clk FINE_CODE[0] FINE_CODE[1] FINE_CODE[2] FINE_CODE[3] FINE_CODE[4] FINE_CODE[5] FINE_CODE[6] FINE_CODE[7] REF_1M reset_n clk_PD clk_PU DAC_D0 DAC_D1 DAC_D2 DAC_D3 DAC_D4 DAC_D5 DAC_D6 DAC_D7 DAC_DT reset_n_PD reset_n_PU Tx_PD Tx_PU E03_e03_glue_a
-Xglue_b vdd vss CFG[0] CFG[1] CFG[2] CFG[3] CFG[4] CFG[5] FB_1M clk_fdbk_CS clk_fdbk_IE clk_fdbk_OE clk_fdbk_OUT clk_fdbk_PD clk_fdbk_PDRV0 clk_fdbk_PDRV1 clk_fdbk_PU clk_fdbk_SL PRESCALED PRESCALED_N E03_e03_glue_b
+Xglue_b vdd vss CFG[0] CFG[1] CFG[2] CFG[3] CFG[4] CFG[5] FB_1M clk_fdbk_CS clk_fdbk_IE clk_fdbk_IN clk_fdbk_OE clk_fdbk_OUT clk_fdbk_PD clk_fdbk_PDRV0 clk_fdbk_PDRV1 clk_fdbk_PU clk_fdbk_SL PRESCALED PRESCALED_N PFD_FB reset_n E03_e03_glue_b
 Xvco VTUNE VDD_VCO vss vco_O1P vco_O1N vco_O2N vco_O3N vco_O4P vco_O4N vco_DOUBLER_K vco_MIM_TOP vdd vdd RF_DRV1 TAIL_BIAS CORE_CLK vco_O2P vco_O3P E03_Differential_VCO_LC
-Xtspfd REF_1M FB_1M tspfd_UP UPB DN vdd vss E03_TS_PFD
+Xtspfd REF_1M PFD_FB tspfd_UP UPB DN vdd vss E03_TS_PFD
 Xreg vdd VCTRL VDD_VCO vss E03_VCO_REG_L
 Xlf VCTRL vss lf_LF_RZ E03_PLL_LF_L10
 Xchain RF_DRV1 vdd vss ANT chain_D1 E03_RF_CHAIN_PA

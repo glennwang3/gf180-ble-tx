@@ -296,6 +296,9 @@ if BT.PINS8:
              ("CLK_8M", "tx", 2, TX0[0] + 0.28, TX0[1] + 283.64)]
     PINS += [("PRESCALED", "glue_b", *gb["prescaled"]), ("PRESCALED_N", "glue_b", *gb["prescaled_n"]),
              ("FB_1M", "glue_b", *gb["fb_1m"])]
+    if "pfd_fb" in gb:          # glue_b r2: PFD feedback mux output -> TS_PFD V (TS_LAND), reset for the strap latch
+        PINS += [("PFD_FB", "glue_b", *gb["pfd_fb"]), ("RST_N", "glue_b", *gb["rst_n"])]
+        TS_LAND[:] = [(("PFD_FB",) + t[1:]) if (t[0] == "FB_1M" and t[1] == "tspfd") else t for t in TS_LAND]
     PINS += ([(f"CFG[{i}]", "divider", *_CFG[i]) for i in range(6)] +
              [(f"CFG[{i}]", "glue_b", *gb[f"cfg[{i}]"]) for i in range(6)])
     for _g in ("glue_a", "glue_b"):                        # power: the macros' Metal5 straps (first VDD / VSS)
@@ -307,6 +310,8 @@ if BT.PINS8:
     TIE_B = {"fdbk_out": "clk_fdbk_OUT", "fdbk_oe": "clk_fdbk_OE", "fdbk_ie": "clk_fdbk_IE", "fdbk_pu": "clk_fdbk_PU",
              "fdbk_pd": "clk_fdbk_PD", "fdbk_cs": "clk_fdbk_CS", "fdbk_sl": "clk_fdbk_SL",
              "fdbk_pdrv0": "clk_fdbk_PDRV0", "fdbk_pdrv1": "clk_fdbk_PDRV1"}
+    if "fdbk_in" in gb:         # glue_b r2: the pad's Y (clk_fdbk_IN) lands on glue_b's top edge (Metal2)
+        TIE_B = {"fdbk_in": "clk_fdbk_IN", **TIE_B}
     for k, n in TIE_A.items():
         P8_LABELS.append((n, "m2", ga[k][1], ga[k][2]))
     for k, n in TIE_B.items():

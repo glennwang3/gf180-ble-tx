@@ -133,30 +133,26 @@ Flattening unmatched subcell E03_DACR in circuit E03 (1)(1 instance)
 Flattening unmatched subcell E03_VTN in circuit E03 (1)(1 instance)
 Flattening unmatched subcell E03_VCR in circuit E03 (1)(1 instance)
 
-Cell E03 (0) disconnected node: clk_fdbk_IN
-Cell E03 (1) disconnected node: clk_fdbk_IN
-Class E03 (0):  Merged 1708 parallel devices.
+Class E03 (0):  Merged 1723 parallel devices.
 Class E03 (0):  Merged 109 series devices.
-Class E03 (1):  Merged 1708 parallel devices.
+Class E03 (1):  Merged 1723 parallel devices.
 Class E03 (1):  Merged 109 series devices.
-Cell E03 (0) disconnected node: clk_fdbk_IN
-Cell E03 (1) disconnected node: clk_fdbk_IN
 Subcircuit summary:
 Circuit 1: E03                             |Circuit 2: E03                             
 -------------------------------------------|-------------------------------------------
-pfet_05v0 (12273->11520)                   |pfet_05v0 (12273->11520)                   
-nfet_05v0 (12146->11516)                   |nfet_05v0 (12146->11516)                   
+pfet_05v0 (12276->11518)                   |pfet_05v0 (12276->11518)                   
+nfet_05v0 (12148->11514)                   |nfet_05v0 (12148->11514)                   
 nfet_03v3 (166->135)                       |nfet_03v3 (166->135)                       
 cap_nmos_03v3 (214->13)                    |cap_nmos_03v3 (214->13)                    
 pfet_03v3 (177->112)                       |pfet_03v3 (177->112)                       
 sc_diode (2)                               |sc_diode (2)                               
-diode_pd2nw_06v0 (17->13)                  |diode_pd2nw_06v0 (17->13)                  
+diode_pd2nw_06v0 (21->14)                  |diode_pd2nw_06v0 (21->14)                  
 cap_mim_2f0_m4m5_noshield (27->8)          |cap_mim_2f0_m4m5_noshield (27->8)          
-diode_nd2ps_06v0 (17->13)                  |diode_nd2ps_06v0 (17->13)                  
+diode_nd2ps_06v0 (21->14)                  |diode_nd2ps_06v0 (21->14)                  
 ppolyf_u_1k (145->41)                      |ppolyf_u_1k (145->41)                      
 ppolyf_u (8->2)                            |ppolyf_u (8->2)                            
-Number of devices: 23375                   |Number of devices: 23375                   
-Number of nets: 12846                      |Number of nets: 12846                      
+Number of devices: 23373                   |Number of devices: 23373                   
+Number of nets: 12826                      |Number of nets: 12826                      
 ---------------------------------------------------------------------------------------
 Resolving symmetries by property value.
 Resolving symmetries by pin name.
@@ -168,24 +164,24 @@ Circuit 1: E03                             |Circuit 2: E03
 -------------------------------------------|-------------------------------------------
 reset_n                                    |reset_n                                    
 reset_n_PD                                 |reset_n_PD                                 
-clk_fdbk_IE                                |clk_fdbk_IE                                
-clk_fdbk_PD                                |clk_fdbk_PD                                
-clk_PU                                     |clk_PU                                     
 clk_fdbk_PU                                |clk_fdbk_PU                                
-Tx_PD                                      |Tx_PD                                      
+clk_PU                                     |clk_PU                                     
 clk_fdbk_PDRV1                             |clk_fdbk_PDRV1                             
+Tx_PD                                      |Tx_PD                                      
 clk_fdbk_PDRV0                             |clk_fdbk_PDRV0                             
-clk_fdbk_CS                                |clk_fdbk_CS                                
 clk_PD                                     |clk_PD                                     
-clk_fdbk_OE                                |clk_fdbk_OE                                
+clk_fdbk_PD                                |clk_fdbk_PD                                
 reset_n_PU                                 |reset_n_PU                                 
 clk_fdbk_SL                                |clk_fdbk_SL                                
 Tx_PU                                      |Tx_PU                                      
+clk_fdbk_CS                                |clk_fdbk_CS                                
+clk_fdbk_IE                                |clk_fdbk_IE                                
 ANT                                        |ANT                                        
 v_ctrl                                     |v_ctrl                                     
 clk                                        |clk                                        
 vss                                        |vss                                        
 Tx                                         |Tx                                         
+clk_fdbk_OE                                |clk_fdbk_OE                                
 clk_fdbk_OUT                               |clk_fdbk_OUT                               
 vdd                                        |vdd                                        
 clk_fdbk_IN                                |clk_fdbk_IN                                

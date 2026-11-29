@@ -69,13 +69,17 @@ block has a GDS and an extracted SPICE netlist. Details are in
   variant D. There is no MetalTop or Via5.
 - **Frame:** a 0/0 layer rectangle covers (0, 0)..(705, 1110) µm. All other cells carry the `E03_` prefix.
 - **Pins:** the `info.yaml` pins (`vdd`, `vss`, `reset_n`, `clk`, `clk_fdbk`, `v_ctrl`, `Tx`, `ANT`) and the pad
-  control ties, all on the top edge. `v_ctrl` carries VTUNE through 100 kΩ.
-- **Checks:** DRC 0 and antenna 0 (variant D). LVS against `build/spice/` matches uniquely (23,375 devices,
-  12,846 nets). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/E03.gds`.
-- **After PEX:** BLE channel 37 is reached at TT/27 (+4.3 dBm), FF/−40 (+3.7 dBm) and TT/125 (+3.5 dBm). A
-  pins-only DC run of the whole extracted chip gives VTUNE 1.20 V. With the on-chip 1 MHz reference the TT loop
-  locks onto channel 37 without lost cycles, within 3.2 MHz at 160 µs (±50 kHz projected at ~365 µs).
-- **Open:** SS/85 °C tops out at 2.35 GHz, below the BLE band. The harmonics need an off-chip low-pass filter.
+  control ties, all on the top edge. `v_ctrl` carries VTUNE through 100 kΩ. `clk_fdbk` selects the phase
+  detector's feedback when `reset_n` rises: low or open = the on-chip divider (the pin then outputs the 1 MHz
+  divider clock), held high = the pin itself drives the feedback input.
+- **Checks:** DRC 0 and antenna 0 (variant D). LVS against `build/spice/` matches uniquely (23,373 devices,
+  12,826 nets). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/E03.gds`.
+- **After PEX:** BLE channel 37 is reached at TT/27 (+3.7 dBm), FF/−40 (+0.2 dBm), TT/125 (+3.8 dBm) and SS/85
+  (+3.3 dBm). A pins-only DC run of the whole extracted chip gives VTUNE 1.20 V. With the on-chip 1 MHz reference
+  the TT loop locks onto channel 37 without lost cycles, within 3.2 MHz at 160 µs (±50 kHz projected at ~365 µs),
+  in both the original layout and the `clk_fdbk`-strap layout.
+- **Open:** the tuning margin is small at both ends (SS/85 needs VDD_VCO 25 mV under the regulator ceiling, FF/−40
+  needs VCTRL 0.1 V above the regulator buffer's turn-off). The harmonics need an off-chip low-pass filter.
   Details are in [build/README.md](build/README.md).
 
 Earlier integrations on a six-metal stack (superseded): commits a347b34, ac855a7, f8b50d8 and b418248.

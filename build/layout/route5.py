@@ -73,7 +73,8 @@ def label_pt(block, name):
 # ------------------------------------------------------------------------------------------------- hand routes
 def ts_ports5(d):
     """TS_PFD boundary ports (M4 in the 5LM cell) up to M5; their metal is own-net for the grid router"""
-    for pin, net in (("R", "REF_1M"), ("V", "FB_1M"), ("UPB", "UPB"), ("DN", "DN"), ("3v3", "VDD"), ("vss", "VSS")):
+    vnet = "PFD_FB" if FDBK_MUX else "FB_1M"
+    for pin, net in (("R", "REF_1M"), ("V", vnet), ("UPB", "UPB"), ("DN", "DN"), ("3v3", "VDD"), ("vss", "VSS")):
         x, y = BT.ts_pt(pin)
         near = db.Box(round((x - 1.2) * U), round((y - 1.2) * U), round((x + 1.2) * U), round((y + 1.2) * U))
         if db.Region(d.top.begin_shapes_rec_touching(d.ly.layer(*LAY[VIA_LH]), near)).is_empty():
@@ -180,6 +181,10 @@ BPAD = {"VDD": (-60.0, 3.0), "CLK_8M": (round(GA_E + 5.0, 3), 1.0), "RST_N": (ro
 # clk_fdbk is a bidirectional pad (info.yaml): the pad frame connects its Y output to <name>_IN.  E03 only drives the pad
 # (clk_fdbk_OUT + controls); clk_fdbk_IN is an unconnected Metal5 pin pad so the pad's Y has a user-side landing.
 FDBK_IN_X = -20.0
+# glue_b r2 (user 2026-11-29: "connect it to the input of the phase detector", strapped at reset): the pad's Y lands on
+# glue_b's fdbk_in (Metal2, top edge, extended to the frame like the ties); glue_b's pfd_fb drives TS_PFD V (net
+# PFD_FB), FB_1M = divider -> glue_b only.  No Metal5 clk_fdbk_IN stub then.
+FDBK_MUX = "pfd_fb" in RT.GL["glue_b"]
 # Final chip (padring v9): E03 = block type CV7 (NW), 705 x 1110 um, its pads on the chip's north side above it.  The
 # PR boundary (0/0) is that frame; the design sits at its top: frame top FRAME_TOP = the old top edge + an 8 um band
 # that carries the v_ctrl strap, every pin is extended straight up to the frame's top edge.  X0 puts ANT (x -32.75)
@@ -218,7 +223,8 @@ def pins8_routes5(d):
     d.rect("m5", VCTL_X - 0.5, YBAND - 0.4, VCTL_X + 0.5, YT, "V_CTRL_PAD")
     for n, (x, w) in BPAD.items():
         d.rect("m5", x - w / 2, T - 3.0, x + w / 2, YT, n)
-    d.rect("m5", FDBK_IN_X - 0.5, T - 3.0, FDBK_IN_X + 0.5, YT, "clk_fdbk_IN")
+    if not FDBK_MUX:
+        d.rect("m5", FDBK_IN_X - 0.5, T - 3.0, FDBK_IN_X + 0.5, YT, "clk_fdbk_IN")
     for n, x in M2_PINS:
         d.rect("m2", x - 0.28, T - 0.56, x + 0.28, YT, n)
     for n, blk, x, y in P8_LAND:
@@ -229,7 +235,8 @@ def pins8_routes5(d):
     P8_LABELS[:] = ([(n, "m2", x, yl) for n, x in M2_PINS] +
                     [("ANT", "m5", -32.75, yl), ("vss", "m5", -28.10, yl), ("v_ctrl", "m5", VCTL_X, yl),
                      ("vdd", "m5", -60.0, yl), ("clk", "m5", BPAD["CLK_8M"][0], yl),
-                     ("reset_n", "m5", BPAD["RST_N"][0], yl), ("clk_fdbk_IN", "m5", FDBK_IN_X, yl)])
+                     ("reset_n", "m5", BPAD["RST_N"][0], yl)] +
+                    ([] if FDBK_MUX else [("clk_fdbk_IN", "m5", FDBK_IN_X, yl)]))
 
 
 def pa_vss_stacks5(d):
@@ -525,7 +532,7 @@ def ports5():
 
 
 def main():
-    order = (["FB_1M", "UPB", "DN", "CP_IBIAS", "VCTRL", "VTUNE", "PRESCALED", "PRESCALED_N", "TAIL_BIAS", "RST_N",
+    order = (["FB_1M", "PFD_FB", "UPB", "DN", "CP_IBIAS", "VCTRL", "VTUNE", "PRESCALED", "PRESCALED_N", "TAIL_BIAS", "RST_N",
               "REF_1M", "CLK_8M", "DAC_M"] +
              [f"DAC_D{i}" for i in range(8)] + ["DAC_DT"] + [f"CFG[{i}]" for i in range(6)] + ["VSS", "VDD"])
     order = [o for o in os.environ.get("ORDER", "").split(",") if o] + [o for o in order if o not in os.environ.get("ORDER", "").split(",")]

@@ -42,6 +42,21 @@ if REFCHIP:
 else:
     REF_SRC = f"Vref REF 0 PULSE(0 3.3 0 {os.environ.get('REFTR', '1n')} {os.environ.get('REFTR', '1n')} 499n 1u)"
     LOOP_EXTRA = ""
+# FDBK=1 (loop partition with glue_b r2, PEX_FDBK ports): model of the clk_fdbk pad (gf180mcu_fd_io__bi_t, PDK verilog:
+# PAD = A when OE, else the board's pin; Y = PAD & IE, IE tied 1).  The board's pin: FDHOLD (us, 0 = never) = held at
+# 3.3 V until then; FDCLK (us) = 1 MHz clock from then on (rising edges at FDCLK + k us); neither = 0 V (open: pull-down)
+FDBK = os.environ.get("FDBK") == "1"
+if FDBK:
+    LOOP_EXTRA += " FDIN FDOE FDOUT PFDFB"
+    _h, _c = float(os.environ.get("FDHOLD", "0")), os.environ.get("FDCLK")
+    REF_SRC = REF_SRC + chr(10) + chr(10).join([
+        "* clk_fdbk pad model: PAD = OE ? A : pin (smooth select), Y = PAD (IE = 1), 500 ohm / 20 fF out",
+        f"VPH FDH 0 {'PWL(0 3.3 ' + str(_h) + 'u 3.3 ' + str(_h + 0.001) + 'u 0)' if _h > 0 else '0'}",
+        f"VPC FDC 0 {'PULSE(0 3.3 ' + _c + 'u 1n 1n 499n 1u)' if _c else '0'}",
+        "BPIN FDPIN 0 V = max(v(fdh), v(fdc))",
+        "BPADY FDY 0 V = 0.5*(1+tanh(20*(v(fdoe)-1.65)))*v(fdout) + 0.5*(1-tanh(20*(v(fdoe)-1.65)))*v(fdpin)",
+        "RPADY FDY FDIN 500", "CPADY FDIN 0 20f", "CPADA FDOUT 0 10f", "CPADE FDOE 0 10f"])
+FDSAVE = " v(fdin) v(fdoe) v(fdout) v(pfdfb) v(fdpin) v(upb) v(dn) v(rstp)" if FDBK else ""
 libs = "\n".join(f'.lib "/foss/pdks/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" {x}'
                  for x in (LIB, "res_" + LIB, "mimcap_" + LIB, "moscap_" + LIB, "cap_mim", "diode_" + LIB))
 deck = f"""PLL lock {case}
@@ -71,12 +86,12 @@ BFB FB 0 V = 1.65 + 1.65*tanh({os.environ.get("FBSHARP", "30")}*sin(6.283185307*
 .control
 set noaskquit
 set num_threads=1
-save v(vctrl) v(vdd_vco) v(ff) v(nn) v(ib) v(xl.{C2NODE}) v(ref) v(fb)
+save v(vctrl) v(vdd_vco) v(ff) v(nn) v(ib) v(xl.{C2NODE}) v(ref) v(fb){FDSAVE}
 tran {os.environ.get("TSTEP", "2n")} {T}u 0 {os.environ.get("TMAX", "4n")}{" uic" if UIC else ""}
 let frf = 2*v(nn)*v(ff)
 let ftgt = 2e6*v(nn)
 wrdata out.txt v(vctrl) v(vdd_vco) frf ftgt v(ib) v(xl.{C2NODE})
-wrdata ref.txt v(ref) v(fb)
+wrdata ref.txt v(ref) v(fb){(chr(10) + "wrdata pad.txt" + FDSAVE) if FDBK else ""}
 quit
 .endc
 .end

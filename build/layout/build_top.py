@@ -80,7 +80,8 @@ if C2:
 # PINS8 (default on with FLOOR=c2; 2026-11-28 "fully functional with the 8 info.yaml pins"): blocks that make every
 # bias / control on-chip, placed directly in the c2 frame (DIRECT: their pin coordinates are c2 coordinates).
 #   glue_a  e03_glue_a (LibreLane): 1 MHz reference (clk / 8), VTUNE DAC drivers, clk / Tx / reset_n pad ties
-#   glue_b  e03_glue_b (LibreLane): divider clock inverter (MC race fix), cfg = 17 (ch 37), clk_fdbk buffer + ties
+#   glue_b  e03_glue_b (LibreLane): divider clock inverter (MC race fix), cfg = 17 (ch 37), clk_fdbk buffer + ties,
+#           PFD feedback mux (divider / clk_fdbk pin, strapped at reset_n release)
 #   dacr    R-2R ladder + attenuator stage 1 (dac/build_dac.py)
 #   vtn     attenuator stage 2 + VTUNE bias + decap, east of the VCO (drawn in c2 coordinates, at the origin)
 #   vcr     100 kOhm isolation resistor VCTRL -> v_ctrl pad
@@ -90,7 +91,9 @@ TOP_Y = 150.82                       # top edge of the c2 bounding box (the tx m
 if PINS8:
     G = "/foss/designs/pll_compact/glue"
     PLACE["glue_a"] = (f"{G}/glue_a/runs/r1/final/gds/e03_glue_a.gds", "e03_glue_a", 0, False, -279.0, TOP_Y - 34.0)
-    PLACE["glue_b"] = (f"{G}/glue_b/runs/r1/final/gds/e03_glue_b.gds", "e03_glue_b", 0, False, -10.0, TOP_Y - 28.0)
+    # glue_b r2 (2026-11-29): + PFD feedback select strapped at reset (clk_fdbk pin -> PFD V); GLUE_B_RUN=r1: old macro
+    PLACE["glue_b"] = (f"{G}/glue_b/runs/{os.environ.get('GLUE_B_RUN', 'r2')}/final/gds/e03_glue_b.gds", "e03_glue_b", 0,
+                       False, -10.0, TOP_Y - 28.0)
     PLACE["dacr"] = (f"{HERE}/dac/dacr.gds", "DACR", 0, False, -270.2, 62.4)
     PLACE["vtn"] = (f"{HERE}/dac/vtn.gds", "VTN", 0, False, 0.0, 0.0)
     PLACE["vcr"] = (f"{HERE}/dac/vcr.gds", "VCR", 0, False, -124.8, TOP_Y - 15.2)

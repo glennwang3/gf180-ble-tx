@@ -68,6 +68,14 @@ if L5:
     PORTS = [(n, (81, 10) if ld == (53, 10) else ld, *(_p5.get(n, (x, y)))) for n, ld, x, y in PORTS]
     LOOP_PORTS = [(n, (81, 10) if ld == (53, 10) else ld, *(_p5.get(n, (x, y)))) for n, ld, x, y in LOOP_PORTS]
     PORTS.append(("DAC_M", (81, 10), *next((x, y) for n, b, x, y in _land if n == "DAC_M" and b == "vtn")))
+# PEX_FDBK=1 (glue_b r2 in PEX_KEEP): the clk_fdbk pad's core-side pins (Metal2 at the frame edge) + the PFD feedback
+# net as ports, so a testbench can model the bidirectional pad (Y = PAD & IE, PAD = A when OE) and probe PFD_FB
+FDBK = L5 and os.environ.get("PEX_FDBK") == "1"
+if FDBK:
+    _p8 = {n: (x, y) for n, l, x, y in json.load(open(os.path.join(DIRJ, BT.PINS_JSON)))["p8_labels"]}
+    LOOP_PORTS = LOOP_PORTS + [(n, (36, 10), *_p8[p]) for n, p in (("FDBK_IN", "clk_fdbk_IN"), ("FDBK_OE", "clk_fdbk_OE"),
+                                                                    ("FDBK_OUT", "clk_fdbk_OUT"))]
+    LOOP_PORTS.append(("PFD_FB", (81, 10), *next((x, y) for n, b, x, y in _land if n == "PFD_FB" and b == "tspfd")))
 if os.environ.get("PEX_LOOP"):
     PORTS = LOOP_PORTS
 
@@ -114,7 +122,7 @@ quit -noprompt
     if os.environ.get("PEX_LOOP"):
         # sim/lock/*.py and sim/tx/tx_loop.py instantiate LOOP_PART by position: keep the port order fixed
         import re
-        hdr = ".subckt LOOP_PART VDD_VCO VDD VSS UPB DN CP_IBIAS TAIL_BIAS REF_1M FB_1M VCTRL" +             (" CLK_8M RST_N" if L5 else "")
+        hdr = ".subckt LOOP_PART VDD_VCO VDD VSS UPB DN CP_IBIAS TAIL_BIAS REF_1M FB_1M VCTRL" +             (" CLK_8M RST_N" if L5 else "") +             (" FDBK_IN FDBK_OE FDBK_OUT PFD_FB" if FDBK else "")
         m = re.search(r"^\.subckt LOOP_PART [^\n]*(\n\+[^\n]*)*", sp, re.M)        # incl. continuation lines
         assert set(m.group(0).replace("\n+", " ").split()[2:]) == set(hdr.split()[2:]), m.group(0)
         sp = sp.replace(m.group(0), hdr, 1)
