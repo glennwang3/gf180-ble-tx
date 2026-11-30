@@ -12,7 +12,7 @@ selects the BLE channel. The digital block receives packets over a 1 Mbaud
 UART and produces a signed GFSK modulation word for the DAC.
 
 The tapeout top cell, `E03` (Chipathon 2026 team E03), is in [build/](build/README.md)
-as `build/gds/E03.gds`, on **gf180mcuD** with the shuttle's 5-metal stack (MIM-B on Metal4/Metal5). It is
+as `build/gds/A01_topcell.gds`, on **gf180mcuD** with the shuttle's 5-metal stack (MIM-B on Metal4/Metal5). It is
 the 705 × 1110 µm block CV7 of the pad ring, with eight pins. It holds the PLL with the low-cap Schottky-doubler VCO,
 the VCO supply regulator, on-chip bias, the loop filter, the on-chip 1 MHz reference and channel select, the VTUNE
 DAC, an RF buffer chain with the PA device, and the UART/modulator. The PLL block layouts are in
@@ -52,7 +52,7 @@ block has a GDS and an extracted SPICE netlist. Details are in
 
 ## Top-level integration (`build/`)
 
-`build/gds/E03.gds` (top cell `E03`) integrates:
+`build/gds/A01_topcell.gds` (top cell `E03`) integrates:
 
 - the low-cap Schottky-doubler VCO;
 - a graded self-biased buffer chain and the 50 µm class-C PA device;
@@ -73,7 +73,7 @@ block has a GDS and an extracted SPICE netlist. Details are in
   detector's feedback when `reset_n` rises: low or open = the on-chip divider (the pin then outputs the 1 MHz
   divider clock), held high = the pin itself drives the feedback input.
 - **Checks:** DRC 0 and antenna 0 (variant D). LVS against `build/spice/` matches uniquely (23,373 devices,
-  12,826 nets). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/E03.gds`.
+  12,826 nets). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/A01_topcell.gds`.
 - **After PEX:** BLE channel 37 is reached at TT/27 (+3.7 dBm), FF/−40 (+0.2 dBm), TT/125 (+3.8 dBm) and SS/85
   (+3.3 dBm). A pins-only DC run of the whole extracted chip gives VTUNE 1.20 V. With the on-chip 1 MHz reference
   the TT loop locks onto channel 37 without lost cycles, within 3.2 MHz at 160 µs (±50 kHz projected at ~365 µs),

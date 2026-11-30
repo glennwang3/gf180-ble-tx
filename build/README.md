@@ -10,9 +10,9 @@ Final chip block for the Chipathon 2026 GF180MCU shuttle, team E03, block type C
 | Extraction / LVS | magic with the stock gf180mcuD 5LM tech plus the Schottky import fixes of the VCO flow (`layout/lm5/tech/gf180mcuD_sk.tech`, made by `layout/lm5/make_tech.py` from `gf180mcuD.tech`), netgen with `gf180mcuD_setup.tcl` |
 | Device models | gf180mcuD ngspice models (`sm141064.ngspice`, `design.ngspice`) |
 | Standard cells | `gf180mcu_fd_sc_mcu7t5v0` (LibreLane, PDK gf180mcuD) |
-| GDS / top cell | `gds/E03.gds` / `E03`; every other non-standard cell carries the `E03_` prefix |
+| GDS / top cell | `gds/A01_topcell.gds` / top cell `E03`; every other non-standard cell carries the `E03_` prefix |
 | Block frame | layer **0/0**: (0, 0) .. (705, 1110) µm, origin at its lower-left corner; the design sits in the top 307 µm |
-| LVS reference | `spice/E03_lvs.spice` + `spice/macros/E03_<cell>.spice`; root `lvs_config.json` (`TOP_SOURCE` = `TOP_LAYOUT` = `E03`, `LAYOUT_FILE` `$UPRJ_ROOT/build/gds/$TOP_LAYOUT.gds`) |
+| LVS reference | `spice/E03_lvs.spice` + `spice/macros/E03_<cell>.spice`; root `lvs_config.json` (`TOP_SOURCE` = `TOP_LAYOUT` = `E03`, `LAYOUT_FILE` `$UPRJ_ROOT/build/gds/A01_topcell.gds`) |
 
 ![E03 block](doc/E03_5LM.png)
 
@@ -76,7 +76,7 @@ To use the external mode, hold `clk_fdbk` high (e.g. with a pull-up or the gener
 | `E03_DACR`, `E03_VTN` | VTUNE DAC resistor network and VTUNE node |
 | `E03_VCR` | 100 kΩ from VTUNE to the `v_ctrl` pin |
 
-## Verification (`gds/E03.gds`)
+## Verification (`gds/A01_topcell.gds`)
 
 | Check | Result |
 |---|---|
@@ -161,7 +161,7 @@ settles at a lower VCTRL with nearly the same dynamics.
 
 | Path | Contents |
 |---|---|
-| `gds/E03.gds` | Tapeout GDS (self-contained, 0/0 frame) |
+| `gds/A01_topcell.gds` | Tapeout GDS (self-contained, 0/0 frame) |
 | `spice/` | LVS reference used by the root `lvs_config.json` |
 | `layout/` | Build, route, check and export scripts. `lm.py` holds the stack settings (gf180mcuD, 5LM, variant D, magic tech); `route5.py` is the 5LM top-level router; `export_e03.py` writes the tapeout folder; `lm5/` holds the 5LM tech, check scripts, block netlists and pin table |
 | `pex/` | gf180mcuD RC extractions of the 5LM layout: `RF_PART` (VCO, chain + PA, prescaler, regulator, bias + routing) and `LOOP_PART` (TS_PFD, charge pump, bias, regulator, loop filter, glue_a, glue_b + routing) |

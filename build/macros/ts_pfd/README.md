@@ -17,7 +17,7 @@ DRC-clean, net-labelled copies:
 places and routes `TS_PFD`.
 
 Ports, on M5 at the cell's south edge: `R` (reference, REF_1M), `V` (feedback, FB_1M), `UPB` (active-low UP to the
-charge pump), `DN`, `3v3`, `vss`; the reference subckt also has an `UP` pin, which the top level leaves unconnected. In `E03.gds` the cells carry the `E03_`
+charge pump), `DN`, `3v3`, `vss`; the reference subckt also has an `UP` pin, which the top level leaves unconnected. In `A01_topcell.gds` the cells carry the `E03_`
 prefix.
 
 Checks: DRC 0 and LVS match uniquely for every cell and for `TS_PFD`; the results are in `../../pfd/verification/`.
