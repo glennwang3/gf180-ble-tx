@@ -249,9 +249,25 @@ def pad_groups5(d, YT):
             stack4(d, xj, y, "m4", "m5", tag)
             xs = xj
         d.wire("m4", (xs, y), (xt, y), 0.60, tag)
-        stack4(d, xt, y, "m4", "m5", tag)
-        d.rect("m5", xt - 0.3, y - 0.4, xt + 0.3, YT, tag)
+        # the pad cells' core-side signal pins (A, Y, OE, IE, PU, PD, CS, SL, PDRV*, ASIG5V) and the chipathon pad routes
+        # are Metal2: the pin ends on a 1 um Metal2 stub at the frame edge
+        stack4(d, xt, y, "m2", "m4", tag)
+        d.rect("m2", xt - 0.5, y - 0.2, xt + 0.5, YT, tag)
     return tgt
+
+
+def m5_to_m2_end(d, x0, x1, YT, net):
+    """end a Metal5 strap (x0 .. x1, up to 0.9 um below the frame edge) on Metal2 at the frame edge: M5 / M4 / M3 / M2
+    plates over the top 2.2 um of the band (above every pad-group track) joined by via arrays, Metal2 up to the edge"""
+    y0, y1 = round(YT - 3.1, 3), round(YT - 0.9, 3)
+    for l in ("m5", "m4", "m3"):
+        d.rect(l, x0, y0, x1, y1, net)
+    d.rect("m2", x0, y0, x1, YT, net)
+    xs = [round(x0 + 0.5 + 0.6 * i, 3) for i in range(max(1, int((x1 - x0 - 0.7) / 0.6) + 1))]
+    for vx in xs:
+        for vy in (y0 + 0.5, y0 + 1.1, y0 + 1.7):
+            for v in ("v2", "v3", "v4"):
+                d.rect(v, vx - 0.13, vy - 0.13, vx + 0.13, vy + 0.13, net)
 
 
 def pins8_routes5(d):
@@ -259,7 +275,11 @@ def pins8_routes5(d):
     the vdd / clk / reset_n / clk_fdbk_IN pin pads (M5) and the macros' M2 pins, all extended to FRAME_TOP"""
     YT = FRAME_TOP
     d.stack(-31.15, 74.0, "m4", "m5", "PA_DRAIN")
-    d.rect("m5", -34.5, 73.6, -31.0, YT, "PA_DRAIN")
+    if PADGROUPS:      # ANT = asig_5p0 pad, its ASIG5V pin is Metal2: the strap ends on Metal2 (via arrays)
+        d.rect("m5", -34.5, 73.6, -31.0, round(YT - 0.9, 3), "PA_DRAIN")
+        m5_to_m2_end(d, -34.5, -31.0, YT, "PA_DRAIN")
+    else:
+        d.rect("m5", -34.5, 73.6, -31.0, YT, "PA_DRAIN")
     # vss over the whole PA ground strap (chain-local x 54.5 .. 64.5 -> top y 59.07 .. 69.07) up to the frame edge
     d.rect("m5", -30.0, 58.6, -26.2, YT, "VSS")
     # v_ctrl: VCR pad-side landing -> M5 north (east of the divider / glue_b) -> M4 west along the band -> M5 up at the
@@ -269,7 +289,11 @@ def pins8_routes5(d):
     stack4(d, x, YBAND, "m4", "m5", "V_CTRL_PAD")
     d.wire("m4", (VCTL_X, YBAND), (x, YBAND), 0.60, "V_CTRL_PAD")
     stack4(d, VCTL_X, YBAND, "m4", "m5", "V_CTRL_PAD")
-    d.rect("m5", VCTL_X - 0.5, YBAND - 0.4, VCTL_X + 0.5, YT, "V_CTRL_PAD")
+    if PADGROUPS:      # v_ctrl = asig_5p0 pad (ASIG5V Metal2)
+        d.rect("m5", VCTL_X - 0.5, YBAND - 0.4, VCTL_X + 0.5, round(YT - 0.9, 3), "V_CTRL_PAD")
+        m5_to_m2_end(d, VCTL_X - 0.6, VCTL_X + 0.6, YT, "V_CTRL_PAD")
+    else:
+        d.rect("m5", VCTL_X - 0.5, YBAND - 0.4, VCTL_X + 0.5, YT, "V_CTRL_PAD")
     grouped = {}
     if PADGROUPS:
         grouped = pad_groups5(d, YT)
@@ -288,9 +312,9 @@ def pins8_routes5(d):
             d.shapes.append((RL, (x - 0.2, y - 0.2, x + 0.2, y + 0.2), n))
     yl = round(YT - 0.3, 3)
     if PADGROUPS:
-        P8_LABELS[:] = ([(n, "m5", x, yl) for n, x in grouped.items()] +
+        P8_LABELS[:] = ([(n, "m2", x, yl) for n, x in grouped.items()] +
                         [(n, "m2", x, yl) for n, x in M2_PINS if n not in grouped] +
-                        [("ANT", "m5", -32.75, yl), ("vss", "m5", -28.10, yl), ("v_ctrl", "m5", VCTL_X, yl),
+                        [("ANT", "m2", -32.75, yl), ("vss", "m5", -28.10, yl), ("v_ctrl", "m2", VCTL_X, yl),
                          ("vdd", "m5", -60.0, yl)])
         return
     P8_LABELS[:] = ([(n, "m2", x, yl) for n, x in M2_PINS] +

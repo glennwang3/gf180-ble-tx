@@ -22,7 +22,7 @@ The eight `info.yaml` pins (`vss`, `reset_n`, `clk`, `clk_fdbk`, `v_ctrl`, `Tx`,
 ties. Nothing but these pins is driven from outside: every bias, the reference, the channel and the tuning DAC are
 generated on chip.
 
-All pins are Metal5. Every pin of a signal pad sits in one group under that pad (3 µm pitch, v9 floorplan, 99.5 µm
+Signal and digital pins end on Metal2 (the pad cells' core-side pins and the pad routes are Metal2); `vss` / `vdd` are Metal5 for the DVSS / DVDD rails. Every pin of a signal pad sits in one group under that pad (3 µm pitch, v9 floorplan, 99.5 µm
 pad pitch); the control levels come from tie cells in the glue blocks, so each pin is its own net.
 
 | Pad (v9) | Pins (x in µm) | Net / level |
@@ -36,7 +36,7 @@ pad pitch); the control levels come from tie cells in the glue blocks, so each p
 | N13 | `vdd` 528.50 | 3.3 V supply (the pad ring ties it to its DVDD rail) |
 | N07 | `vss` 560.40 | ground, on the PA ground strap (the pad ring ties it to its DVSS rail) |
 
-The pins reach their pads through a 40 µm band above the design: one Metal4 track per net, Metal5 up to the edge,
+The pins reach their pads through a 40 µm band above the design: one Metal4 track per net, a Metal2 stub up to the edge (`ANT` and `v_ctrl` end on Metal2 through via arrays),
 and a short Metal5 jumper at each Metal2 source so the long Metal4 tracks see no gate before Metal5 (antenna).
 `vss` and `vdd` stay where they were: `vss` lands on the PA ground strap so the PA's return current leaves the block
 there, and the pad ring's DVSS / DVDD rails run along the whole ring.
