@@ -18,20 +18,20 @@ MACROS = {
            {"VDD": "VDD", "VSS": "VSS", "clk": "CLK_8M", "rst_n": "RST_N",
             "uart_rx": "UART_RX", "code_valid": "CODE_VALID", "air_bit": "AIR_BIT",
             "sym_strobe": "SYM_STROBE", **{f"fine_code[{i}]": CODES[i] for i in range(8)}}),
-    "divider": ("PLL/analog/integer_n_divider/ble_feedback_divider.gds", "ble_feedback_divider",
+    "divider": ("analog/pll_blocks/integer_n_divider/ble_feedback_divider.gds", "ble_feedback_divider",
                 {"VDD": "VDD", "VSS": "VSS", "rst_n": "RST_N", "clk_prescaled": "PRESCALED",
                  "clk_feedback": "FB_1M", "modulus_33": "MC",
                  **{f"cfg_divider[{i}]": CFG[i] for i in range(6)}}),
-    "prescaler": ("PLL/analog/prescaler/32_33_Prescaler_fixed.gds", "32_33_Complete_Prescaler",
+    "prescaler": ("analog/pll_blocks/prescaler/32_33_Prescaler_fixed.gds", "32_33_Complete_Prescaler",
                   {"VDD": "VDD", "VSS": "VSS", "CLK_IN": "CORE_CLK", "MC": "MC",
                    "CLK_OUT": "PRESCALED"}),
-    "vco": ("PLL/analog/vco/Differential_VCO_routed.gds", "Differential_VCO_ROUTED",
+    "vco": ("analog/pll_blocks/vco/Differential_VCO_routed.gds", "Differential_VCO_ROUTED",
             {"VDD": "VDD_VCO", "VBUF": "VDD", "VSS": "VSS", "DOUBLE_OUT": "RF_OUT",
              "VTUNE": "VTUNE", "TAIL_BIAS": "TAIL_BIAS", "PRESCALER_CLK": "CORE_CLK"}),
-    "pfd": ("PLL/analog/phase_detector/Phase_Detector_FE_fixed.gds", "Phase_Detector_FE",
+    "pfd": ("analog/pll_blocks/phase_detector/Phase_Detector_FE_fixed.gds", "Phase_Detector_FE",
             {"VDD": "VDD", "VSS": "VSS", "F_REF": "REF_1M", "F_VCO": "FB_1M",
              "UPb": "UPB", "DN": "DN"}),
-    "pump": ("PLL/analog/charge_pump/Charge_Pump_FE_fixed.gds", "Charge_Pump_FE",
+    "pump": ("analog/pll_blocks/charge_pump/Charge_Pump_FE_fixed.gds", "Charge_Pump_FE",
              {"VDD": "VDD", "VSS": "VSS", "UPb": "UPB", "DN": "DN",
               "IBIAS": "CP_IBIAS", "OUT": "VCTRL"}),
 }
@@ -76,7 +76,7 @@ def spice_instance(name, model, pins, mapping):
 
 
 def spice_top(vco_source):
-    analog = REPO / "PLL/analog"
+    analog = REPO / "analog/pll_blocks"
     sources = {
         "tx": (REPO / "tapeout/ble_tx_uart/spice/ble_tx_uart.spice", "ble_tx_uart"),
         "divider": (analog / "integer_n_divider/ble_feedback_divider_extracted.spice",

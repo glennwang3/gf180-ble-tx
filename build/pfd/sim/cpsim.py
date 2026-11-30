@@ -28,7 +28,7 @@ deck = f"""TS_PFD + charge pump {corner} delay {delay:.3g}
 .include "/foss/pdks/gf180mcuD/libs.tech/ngspice/design.ngspice"
 .lib "/foss/pdks/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" {lib}
 .include "{net}"
-.include "/foss/designs/pll_integration_repo/PLL/analog/charge_pump/Charge_Pump_FE_CPEX.spice"
+.include "/foss/designs/pll_integration_repo/analog/pll_blocks/charge_pump/Charge_Pump_FE_CPEX.spice"
 .temp {temp}
 .options method=gear reltol=1e-3 abstol=1e-14 vntol=1e-6 itl4=100
 Vdd v33 0 3.3

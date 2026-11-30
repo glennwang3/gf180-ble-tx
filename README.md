@@ -16,7 +16,7 @@ as `build/gds/A01_topcell.gds`, on **gf180mcuD** with the shuttle's 5-metal stac
 the 705 × 1110 µm block CV7 of the pad ring, with eight pins. It holds the PLL with the low-cap Schottky-doubler VCO,
 the VCO supply regulator, on-chip bias, the loop filter, the on-chip 1 MHz reference and channel select, the VTUNE
 DAC, an RF buffer chain with the PA device, and the UART/modulator. The PLL block layouts are in
-[PLL/analog/](PLL/analog/README.md). See [docs/plan.md](docs/plan.md) for the original project plan.
+[analog/pll_blocks/](analog/pll_blocks/README.md). See [docs/plan.md](docs/plan.md) for the original project plan.
 
 ## Layout
 
@@ -26,25 +26,25 @@ DAC, an RF buffer chain with the PA device, and the UART/modulator. The PLL bloc
 | `em/`      | Inductor and passive EM models (OpenEMS, FastHenry2, gdsfactory) |
 | `analog/`  | xschem schematics, ngspice/Xyce testbenches, layouts for DCO, PA, dividers |
 | `digital/` | Verilog modulator, FLL calibration, SPI; cocotb tests; LibreLane config |
-| `PLL/analog/` | Current PLL block layouts, extracted netlists and Xschem sheets |
+| `analog/pll_blocks/` | Current PLL block layouts, extracted netlists and Xschem sheets |
 | `build/`   | `E03` tapeout integration: GDS, LVS reference, build and export scripts, verification, post-PEX sims |
 | `tapeout/` | Chip top-level in the shuttle template, DRC/LVS runs |
 | `board/`   | KiCad bring-up board: crystal, RF match, antenna |
 
-## PLL analog blocks (`PLL/analog/`)
+## PLL analog blocks (`analog/pll_blocks/`)
 
 This folder holds the current layouts and schematics for the PLL blocks. Each
 block has a GDS and an extracted SPICE netlist. Details are in
-[PLL/analog/README.md](PLL/analog/README.md).
+[analog/pll_blocks/README.md](analog/pll_blocks/README.md).
 
 | Folder | Block | Contents | Footprint |
 |---|---|---|---:|
-| [`vco/`](PLL/analog/vco) | Differential VCO, RF doubler and feedback buffer | Routed GDS, full-RC PEX | 41 × 30.175 µm |
-| [`prescaler/`](PLL/analog/prescaler) | 32/33 dual-modulus prescaler | GDS, capacitance extraction | 33.195 × 21.74 µm |
-| [`integer_n_divider/`](PLL/analog/integer_n_divider) | Integer-N feedback divider (digital, place-and-route) | GDS, LEF, DEF, RTL, routed Verilog, extracted SPICE, BLE channel table | 51.84 × 63.04 µm |
-| [`phase_detector/`](PLL/analog/phase_detector) | Phase-frequency detector | GDS, capacitance extraction | 12.59 × 7.81 µm |
-| [`charge_pump/`](PLL/analog/charge_pump) | Charge pump | GDS, capacitance extraction | 9.42 × 10.76 µm |
-| [`schematics/`](PLL/analog/schematics) | Xschem sheets and symbols | Block sheets, standard-cell models, legacy `PLL.sch` | — |
+| [`vco/`](analog/pll_blocks/vco) | Differential VCO, RF doubler and feedback buffer | Routed GDS, full-RC PEX | 41 × 30.175 µm |
+| [`prescaler/`](analog/pll_blocks/prescaler) | 32/33 dual-modulus prescaler | GDS, capacitance extraction | 33.195 × 21.74 µm |
+| [`integer_n_divider/`](analog/pll_blocks/integer_n_divider) | Integer-N feedback divider (digital, place-and-route) | GDS, LEF, DEF, RTL, routed Verilog, extracted SPICE, BLE channel table | 51.84 × 63.04 µm |
+| [`phase_detector/`](analog/pll_blocks/phase_detector) | Phase-frequency detector | GDS, capacitance extraction | 12.59 × 7.81 µm |
+| [`charge_pump/`](analog/pll_blocks/charge_pump) | Charge pump | GDS, capacitance extraction | 9.42 × 10.76 µm |
+| [`schematics/`](analog/pll_blocks/schematics) | Xschem sheets and symbols | Block sheets, standard-cell models, legacy `PLL.sch` | — |
 
 - **VCO:** main DRC and LVS passed. The extracted VCO runs at 1.3072 GHz, and the doubler output is 2.6148 GHz.
 - **Schematics:** open the sheets with Xschem, using the GF180MCU D symbol libraries and `schematics/` as the working directory. Device sizes in the schematics can differ from the extracted layouts.

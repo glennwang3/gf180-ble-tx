@@ -5,7 +5,7 @@
 theta (static).  Prints the average CP output current per theta.   python3 char.py IBIAS_uA DUTY_FB"""
 import subprocess, sys
 ib, duty = float(sys.argv[1]), float(sys.argv[2])
-A = "/foss/designs/pll_integration_repo/PLL/analog"
+A = "/foss/designs/pll_integration_repo/analog/pll_blocks"
 libs = "\n".join(f'.lib "/foss/pdks/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" {x}' for x in ("ss",))
 rows = []
 for k in range(-6, 7):

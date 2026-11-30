@@ -30,10 +30,10 @@ PLACE = {
     # inverter, 6x6 MIM + ~38 kOhm); VCO_CC=0 = the previous cell
     "vco": ((f"{HERE}/vco_lc/Differential_VCO_LC.gds" if os.environ.get("VCO_CC") == "0" else
              f"{HERE}/vco_cc/Differential_VCO_LC.gds"), "Differential_VCO_LC", 0, False, 0.0, 0.0),
-    "prescaler": (f"{REPO}/PLL/analog/prescaler/32_33_Prescaler_fixed.gds", "32_33_Complete_Prescaler", 0, True, -27.28, 41.76),
-    "divider": (f"{REPO}/PLL/analog/integer_n_divider/ble_feedback_divider.gds", "ble_feedback_divider", 2, True, 73.84, 6.06),
-    "pfd": (f"{REPO}/PLL/analog/phase_detector/Phase_Detector_FE_fixed.gds", "Phase_Detector_FE", 2, True, 85.0, 30.27),
-    "pump": (f"{REPO}/PLL/analog/charge_pump/Charge_Pump_FE_fixed.gds", "Charge_Pump_FE", 0, False, 99.3, 30.27),
+    "prescaler": (f"{REPO}/analog/pll_blocks/prescaler/32_33_Prescaler_fixed.gds", "32_33_Complete_Prescaler", 0, True, -27.28, 41.76),
+    "divider": (f"{REPO}/analog/pll_blocks/integer_n_divider/ble_feedback_divider.gds", "ble_feedback_divider", 2, True, 73.84, 6.06),
+    "pfd": (f"{REPO}/analog/pll_blocks/phase_detector/Phase_Detector_FE_fixed.gds", "Phase_Detector_FE", 2, True, 85.0, 30.27),
+    "pump": (f"{REPO}/analog/pll_blocks/charge_pump/Charge_Pump_FE_fixed.gds", "Charge_Pump_FE", 0, False, 99.3, 30.27),
     "reg": (f"{HERE}/VCO_REG_L.gds", "VCO_REG_L", 0, False, 13.32, -101.27),
     "lf": (f"{HERE}/PLL_LF_L.gds", "PLL_LF_L", 0, False, 176.7, -100.67),
     "chain": (f"{HERE}/RF_CHAIN_PA.gds", "RF_CHAIN_PA", 3, True, -28.6, 6.43),     # (x, y) -> (-y - 28.6, -x + 6.43)

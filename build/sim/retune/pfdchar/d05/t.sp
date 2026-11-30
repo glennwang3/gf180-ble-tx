@@ -1,8 +1,8 @@
 pfd char
 .include "/foss/pdks/gf180mcuD/libs.tech/ngspice/design.ngspice"
 .lib "/foss/pdks/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" ss
-.include "/foss/designs/pll_integration_repo/PLL/analog/phase_detector/Phase_Detector_FE_CPEX.spice"
-.include "/foss/designs/pll_integration_repo/PLL/analog/charge_pump/Charge_Pump_FE_CPEX.spice"
+.include "/foss/designs/pll_integration_repo/analog/pll_blocks/phase_detector/Phase_Detector_FE_CPEX.spice"
+.include "/foss/designs/pll_integration_repo/analog/pll_blocks/charge_pump/Charge_Pump_FE_CPEX.spice"
 .temp 125
 VDD VDD 0 3.3
 IREF 0 CP_IBIAS 2.5u

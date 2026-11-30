@@ -1,0 +1,27 @@
+.subckt PLL_BIAS VDD VSS IBIAS TAIL_BIAS
+XMPD_0 PG PG VDD VDD pfet_03v3 w=4u l=2u
+XMCP0_0 CPM PG VDD VDD pfet_03v3 w=1.04u l=5u
+XMCP1_0 IBIAS PG CPM VDD pfet_03v3 w=1.04u l=5u
+XRREF_0 PG RREF_n1 VSS ppolyf_u_1k r_width=1u r_length=18.6u
+XRREF_1 RREF_n1 RREF_n2 VSS ppolyf_u_1k r_width=1u r_length=18.6u
+XRREF_2 RREF_n2 RREF_n3 VSS ppolyf_u_1k r_width=1u r_length=18.6u
+XRREF_3 RREF_n3 RREF_n4 VSS ppolyf_u_1k r_width=1u r_length=18.6u
+XRREF_4 RREF_n4 RREF_n5 VSS ppolyf_u_1k r_width=1u r_length=18.6u
+XRREF_5 RREF_n5 RREF_n6 VSS ppolyf_u_1k r_width=1u r_length=18.6u
+XRREF_6 RREF_n6 RREF_n7 VSS ppolyf_u_1k r_width=1u r_length=18.6u
+XRREF_7 RREF_n7 RREF_n8 VSS ppolyf_u_1k r_width=1u r_length=18.6u
+XRREF_8 RREF_n8 RREF_n9 VSS ppolyf_u_1k r_width=1u r_length=18.6u
+XRREF_9 RREF_n9 VSS VSS ppolyf_u_1k r_width=1u r_length=18.6u
+XRTB_0 VSS RTB_n1 VSS ppolyf_u_1k r_width=1u r_length=11.5u
+XRTB_1 RTB_n1 RTB_n2 VSS ppolyf_u_1k r_width=1u r_length=11.5u
+XRTB_2 RTB_n2 RTB_n3 VSS ppolyf_u_1k r_width=1u r_length=11.5u
+XRTB_3 RTB_n3 RTB_n4 VSS ppolyf_u_1k r_width=1u r_length=11.5u
+XRTB_4 RTB_n4 RTB_n5 VSS ppolyf_u_1k r_width=1u r_length=11.5u
+XRTB_5 RTB_n5 TAIL_BIAS VSS ppolyf_u_1k r_width=1u r_length=11.5u
+XRTT_0 TAIL_BIAS RTT_n1 VSS ppolyf_u_1k r_width=1u r_length=9.85u
+XRTT_1 RTT_n1 RTT_n2 VSS ppolyf_u_1k r_width=1u r_length=9.85u
+XRTT_2 RTT_n2 VDD VSS ppolyf_u_1k r_width=1u r_length=9.85u
+XCT0 TAIL_BIAS VSS cap_nmos_03v3 c_width=20u c_length=6u
+XCT1 TAIL_BIAS VSS cap_nmos_03v3 c_width=20u c_length=6u
+XCT2 TAIL_BIAS VSS cap_nmos_03v3 c_width=20u c_length=6u
+.ends PLL_BIAS

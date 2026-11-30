@@ -1,0 +1,12 @@
+# Analog designs
+
+All analog layouts and schematics of the BLE transmitter, gf180mcuD.
+
+| Folder | Contents |
+|---|---|
+| `e03_5lm/` | The analog blocks **as placed in the final chip block** (`build/gds/A01_topcell.gds`, top cell `E03`), 5-metal stack (MIM-B on Metal4 / Metal5), each with its LVS netlist: `vco/` low-cap Schottky-doubler VCO (`Differential_VCO_LC`), `regulator/` VCO supply regulator (`VCO_REG_L`), `loop_filter/` (`PLL_LF_L10`), `rf_chain_pa/` buffer chain + PA (`RF_CHAIN_PA`), `ts_pfd/` three-state phase detector (`TS_PFD`), `dac/` VTUNE DAC ladder (`DACR`), VTUNE node (`VTN`) and v_ctrl isolation resistor (`VCR`), `bias/` (`PLL_BIAS`) |
+| `pll_blocks/` | The PLL blocks and xschem schematics formerly in `PLL/analog/` (moved here with their history): 32/33 prescaler, integer-N divider, charge pump and phase detector layouts (the prescaler, divider and charge pump GDS are the ones placed in E03), the early VCO, and the `schematics/` library |
+| `team_designs/` | The team's design folders: the schematics (`.sch` / `.sym`) and layouts (`.gds` / `.mag`) at the top of each folder (prescalers, charge pump, VCO generations, dividers, doubler, loop filter, phase detectors, ring oscillator, varactor, VCO supply regulator, logic cells, test benches); work, search and backup subfolders are not included |
+
+The digital blocks (BLE modulator / UART, glue logic) are in `tapeout/ble_tx_uart/` and `build/macros/glue/`; the
+assembled chip block, its LVS reference and the verification results are in `build/`.

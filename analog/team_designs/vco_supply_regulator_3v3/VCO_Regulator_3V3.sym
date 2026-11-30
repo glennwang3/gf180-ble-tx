@@ -1,0 +1,27 @@
+v {xschem version=3.4.8 file_version=1.2}
+G {}
+K {type=subcircuit
+format="@name @pinlist @symname"
+template="name=XREG"
+}
+V {}
+S {}
+E {}
+L 4 -75 -35 75 -35 {}
+L 4 75 -35 75 35 {}
+L 4 -75 35 75 35 {}
+L 4 -75 -35 -75 35 {}
+L 4 -95 -20 -75 -20 {}
+L 4 -95 0 -75 0 {}
+L 4 75 0 95 0 {}
+L 4 -95 20 -75 20 {}
+B 5 -97.5 -22.5 -92.5 -17.5 {name=VIN dir=in}
+B 5 -97.5 -2.5 -92.5 2.5 {name=VCTRL dir=in}
+B 5 92.5 -2.5 97.5 2.5 {name=VOUT dir=out}
+B 5 -97.5 17.5 -92.5 22.5 {name=VSS dir=inout}
+T {VIN} -70 -25 0 0 .18 .18 {}
+T {VCTRL} -70 -6 0 0 .18 .18 {}
+T {VSS} -70 15 0 0 .18 .18 {}
+T {VOUT} 46 -6 0 0 .18 .18 {}
+T {3.3 V VCO regulator} -40 -46 0 0 .23 .23 {}
+T {@name} 30 38 0 0 .2 .2 {}
