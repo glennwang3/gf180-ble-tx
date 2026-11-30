@@ -190,6 +190,13 @@ FDBK_MUX = "pfd_fb" in RT.GL["glue_b"]
 # that carries the v_ctrl strap, every pin is extended straight up to the frame's top edge.  X0 puts ANT (x -32.75)
 # under pad N12 (~553.5 um from the block's west edge in the v9 floorplan, 99.5 um pad pitch).
 BAND = 8.0
+# PADGROUPS (user 2026-11-30): every pin of a pad ends under that pad on Metal5, grouped at 3 um pitch around the pad
+# centre (v9 floorplan, 99.5 um pitch, ANT under N12 at block x 555.75): N08 reset_n, N09 clk, N10 clk_fdbk, N11 Tx with
+# their controls.  vss / vdd / ANT / v_ctrl stay (vss on the PA ground strap; the pad ring ties vss / vdd to its
+# DVSS / DVDD rails).  The pins run in a 40 um band above the design: source -> Metal4 track (one per net) -> Metal5 up.
+PADGROUPS = os.environ.get("PADGROUPS", "1") == "1"
+if PADGROUPS:
+    BAND = 40.0
 FRAME_TOP = round(T + BAND, 3)
 FRAME_X0 = -588.5
 FRAME = (FRAME_X0, round(FRAME_TOP - 1110.0, 3), FRAME_X0 + 705.0, FRAME_TOP)
@@ -203,6 +210,48 @@ P8_LAND = ([(("VTUNE",) + t[1:]) if (t[1] == "vcr" and t[0] == "VCTRL") else t f
 P8_LABELS = []
 # M2 pins on the macros' top edges (glue ties, clk_fdbk_OUT, the tx uart_rx = Tx): extended to the frame edge
 M2_PINS = [(n, x) for n, l, x, y in RT.P8_LABELS] + [("Tx", round(BT.mv("tx", RT.TX0[0] + 20.44, 0.0)[0], 3))]
+
+
+PAD_PITCH = 99.5
+PAD_X = {f"N{k:02d}": round(FRAME_X0 + 555.75 + (k - 12) * PAD_PITCH, 3) for k in range(6, 14)}
+PAD_GROUPS = [("N09", ["clk", "clk_PU", "clk_PD"]), ("N08", ["reset_n", "reset_n_PU", "reset_n_PD"]),
+              ("N11", ["Tx", "Tx_PU", "Tx_PD"]),
+              ("N10", ["clk_fdbk", "clk_fdbk_OUT", "clk_fdbk_OE", "clk_fdbk_IE", "clk_fdbk_PU", "clk_fdbk_PD",
+                       "clk_fdbk_CS", "clk_fdbk_SL", "clk_fdbk_PDRV0", "clk_fdbk_PDRV1"])]
+
+
+def pad_groups5(d, YT):
+    """route every pin of pads N08..N11 into a group under its pad: source (Metal5 pin pad for clk / reset_n, the macros'
+    Metal2 top-edge pins otherwise) -> its own Metal4 track in the band -> Metal5 up to the frame edge at the pad.
+    clk / reset_n (Metal5 risers) take the lowest tracks, so every Metal5 drop starts above every riser.
+    Returns {pin name: x of its Metal5 drop}."""
+    src = {n: ("m2", x, n) for n, x in M2_PINS}
+    src["clk"] = ("m5", BPAD["CLK_8M"][0], "CLK_8M")
+    src["reset_n"] = ("m5", BPAD["RST_N"][0], "RST_N")
+    tgt = {}
+    for pad, names in PAD_GROUPS:
+        for k, n in enumerate(names):
+            tgt[n] = round(PAD_X[pad] + (k - (len(names) - 1) / 2) * 3.0, 3)
+    order = ["clk", "reset_n"] + [n for _, ns in PAD_GROUPS for n in ns if n not in ("clk", "reset_n")]
+    for k, n in enumerate(order):
+        lay, xs, tag = src[n]
+        xt, y = tgt[n], round(T + 7.0 + 1.6 * k, 3)
+        if lay == "m5":
+            d.rect("m5", xs - 0.5, T - 3.0, xs + 0.5, y + 0.4, tag)
+            stack4(d, xs, y, "m4", "m5", tag)
+        else:
+            # antenna: the long Metal4 track reaches the gate (e.g. Tx -> the UART's uart_rx) only through a Metal5
+            # jumper: M2 -> M5 at the source, 1.6 um on M5 toward the pad, then down to the track
+            d.rect("m2", xs - 0.28, T - 0.56, xs + 0.28, y + 0.2, tag)
+            stack4(d, xs, y, "m2", "m5", tag)
+            xj = round(xs + (1.6 if xt > xs else -1.6), 3)
+            d.wire("m5", (xs, y), (xj, y), 0.80, tag)
+            stack4(d, xj, y, "m4", "m5", tag)
+            xs = xj
+        d.wire("m4", (xs, y), (xt, y), 0.60, tag)
+        stack4(d, xt, y, "m4", "m5", tag)
+        d.rect("m5", xt - 0.3, y - 0.4, xt + 0.3, YT, tag)
+    return tgt
 
 
 def pins8_routes5(d):
@@ -221,17 +270,29 @@ def pins8_routes5(d):
     d.wire("m4", (VCTL_X, YBAND), (x, YBAND), 0.60, "V_CTRL_PAD")
     stack4(d, VCTL_X, YBAND, "m4", "m5", "V_CTRL_PAD")
     d.rect("m5", VCTL_X - 0.5, YBAND - 0.4, VCTL_X + 0.5, YT, "V_CTRL_PAD")
+    grouped = {}
+    if PADGROUPS:
+        grouped = pad_groups5(d, YT)
     for n, (x, w) in BPAD.items():
+        if (n == "CLK_8M" and "clk" in grouped) or (n == "RST_N" and "reset_n" in grouped):
+            continue
         d.rect("m5", x - w / 2, T - 3.0, x + w / 2, YT, n)
     if not FDBK_MUX:
         d.rect("m5", FDBK_IN_X - 0.5, T - 3.0, FDBK_IN_X + 0.5, YT, "clk_fdbk_IN")
     for n, x in M2_PINS:
-        d.rect("m2", x - 0.28, T - 0.56, x + 0.28, YT, n)
+        if n not in grouped:
+            d.rect("m2", x - 0.28, T - 0.56, x + 0.28, YT, n)
     for n, blk, x, y in P8_LAND:
         if blk != "pin":
             d.shapes.append((RH, (x - 0.4, y - 0.4, x + 0.4, y + 0.4), n))
             d.shapes.append((RL, (x - 0.2, y - 0.2, x + 0.2, y + 0.2), n))
     yl = round(YT - 0.3, 3)
+    if PADGROUPS:
+        P8_LABELS[:] = ([(n, "m5", x, yl) for n, x in grouped.items()] +
+                        [(n, "m2", x, yl) for n, x in M2_PINS if n not in grouped] +
+                        [("ANT", "m5", -32.75, yl), ("vss", "m5", -28.10, yl), ("v_ctrl", "m5", VCTL_X, yl),
+                         ("vdd", "m5", -60.0, yl)])
+        return
     P8_LABELS[:] = ([(n, "m2", x, yl) for n, x in M2_PINS] +
                     [("ANT", "m5", -32.75, yl), ("vss", "m5", -28.10, yl), ("v_ctrl", "m5", VCTL_X, yl),
                      ("vdd", "m5", -60.0, yl), ("clk", "m5", BPAD["CLK_8M"][0], yl),

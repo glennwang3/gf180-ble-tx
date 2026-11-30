@@ -22,24 +22,24 @@ The eight `info.yaml` pins (`vss`, `reset_n`, `clk`, `clk_fdbk`, `v_ctrl`, `Tx`,
 ties. Nothing but these pins is driven from outside: every bias, the reference, the channel and the tuning DAC are
 generated on chip.
 
-| Pin | Layer | x (µm) | Pad (v9) | Net / level |
-|---|---|---|---|---|
-| `v_ctrl` | Metal5 | 6.00 | N06 (borrowed, hand strap) | **VTUNE** (VCO tuning node, DAC output) through 100 kΩ |
-| `Tx` | Metal2 | 21.56 | N11 | UART RX in (pad Y) |
-| `clk_PU` / `clk_PD` | Metal2 | 293.00 / 299.72 | N09 | 0 / 0 |
-| `Tx_PU` / `Tx_PD` | Metal2 | 306.44 / 313.16 | N11 | 1 / 0 |
-| `reset_n_PU` / `reset_n_PD` | Metal2 | 319.88 / 326.60 | N08 | 1 / 0 |
-| `clk` | Metal5 | 338.12 | N09 | 8 MHz clock in (pad Y) |
-| `reset_n` | Metal5 | 344.12 | N08 | reset in (pad Y) |
-| `vdd` | Metal5 | 528.50 | N13 | 3.3 V supply |
-| `ANT` | Metal5 | 555.75 | N12 | PA drain (external choke / matching) |
-| `vss` | Metal5 | 560.40 | N07 | ground (lands on the PA ground strap) |
-| `clk_fdbk_IN` | Metal2 | 584.38 | N10 | pad Y: PFD feedback input in external mode, strap level during reset |
-| `clk_fdbk_OUT` | Metal2 | 587.74 | N10 | 1 MHz divider output to the pad (A) |
-| `clk_fdbk_OE` | Metal2 | 591.10 | N10 | 0 during reset and in external mode, 1 in on-chip mode |
-| `clk_fdbk_IE/PU/PD/CS/SL/PDRV0/PDRV1` | Metal2 | 594.46 .. 614.62 (3.36 pitch) | N10 | 1 / 0 / 1 / 1 / 1 / 0 / 0 |
+All pins are Metal5. Every pin of a signal pad sits in one group under that pad (3 µm pitch, v9 floorplan, 99.5 µm
+pad pitch); the control levels come from tie cells in the glue blocks, so each pin is its own net.
 
-`ANT` sits under pad N12. The other pins are not in pad order, so the pad-to-block routing has to cross them.
+| Pad (v9) | Pins (x in µm) | Net / level |
+|---|---|---|
+| N06 (borrowed, hand strap) | `v_ctrl` 6.00 | **VTUNE** (VCO tuning node, DAC output) through 100 kΩ |
+| N08 | `reset_n` 154.75, `reset_n_PU` 157.75, `reset_n_PD` 160.75 | reset in (pad Y); PU 1, PD 0 |
+| N09 | `clk` 254.25, `clk_PU` 257.25, `clk_PD` 260.25 | 8 MHz clock in (pad Y); PU 0, PD 0 |
+| N10 | `clk_fdbk` 343.25, `clk_fdbk_OUT` 346.25, `clk_fdbk_OE` 349.25, `clk_fdbk_IE` 352.25, `clk_fdbk_PU` 355.25, `clk_fdbk_PD` 358.25, `clk_fdbk_CS` 361.25, `clk_fdbk_SL` 364.25, `clk_fdbk_PDRV0` 367.25, `clk_fdbk_PDRV1` 370.25 | `clk_fdbk` = pad Y (`info.yaml`'s `clk_fdbk_IN`, renamed): PFD feedback input in external mode, strap level during reset; `OUT` = pad A, the 1 MHz divider clock; `OE` 0 during reset and in external mode, 1 in on-chip mode; IE 1, PU 0, PD 1, CS 1, SL 1, PDRV 00 |
+| N11 | `Tx` 453.25, `Tx_PU` 456.25, `Tx_PD` 459.25 | UART RX in (pad Y); PU 1, PD 0 |
+| N12 | `ANT` 555.75 | PA drain (external choke / matching) |
+| N13 | `vdd` 528.50 | 3.3 V supply (the pad ring ties it to its DVDD rail) |
+| N07 | `vss` 560.40 | ground, on the PA ground strap (the pad ring ties it to its DVSS rail) |
+
+The pins reach their pads through a 40 µm band above the design: one Metal4 track per net, Metal5 up to the edge,
+and a short Metal5 jumper at each Metal2 source so the long Metal4 tracks see no gate before Metal5 (antenna).
+`vss` and `vdd` stay where they were: `vss` lands on the PA ground strap so the PA's return current leaves the block
+there, and the pad ring's DVSS / DVDD rails run along the whole ring.
 `v_ctrl` is at the block's top-left corner, the closest point to the borrowed pad N06. Reading it with a ≥ 10 MΩ
 probe shifts VTUNE by < 0.3 mV. The 100 kΩ and the pad capacitance limit the pin's bandwidth (~150 kHz with 10 pF),
 and board noise on the pin reaches VTUNE about 32 dB down.

@@ -73,11 +73,31 @@ if L5:
 FDBK = L5 and os.environ.get("PEX_FDBK") == "1"
 if FDBK:
     _p8 = {n: (x, y) for n, l, x, y in json.load(open(os.path.join(DIRJ, BT.PINS_JSON)))["p8_labels"]}
-    LOOP_PORTS = LOOP_PORTS + [(n, (36, 10), *_p8[p]) for n, p in (("FDBK_IN", "clk_fdbk_IN"), ("FDBK_OE", "clk_fdbk_OE"),
+    LOOP_PORTS = LOOP_PORTS + [(n, (36, 10), *_p8[p]) for n, p in (("FDBK_IN", "clk_fdbk" if "clk_fdbk" in _p8 else "clk_fdbk_IN"), ("FDBK_OE", "clk_fdbk_OE"),
                                                                     ("FDBK_OUT", "clk_fdbk_OUT"))]
     LOOP_PORTS.append(("PFD_FB", (81, 10), *next((x, y) for n, b, x, y in _land if n == "PFD_FB" and b == "tspfd")))
 if os.environ.get("PEX_LOOP"):
     PORTS = LOOP_PORTS
+# PEX_TX=1 (data-transmission partition, PEX_KEEP=vco,chain,prescaler,reg,bias,vtn,dacr,glue_a): the RF partition plus
+# the VTUNE DAC (glue_a's drivers + DACR); ports FINE_CODE[0..7] on glue_a's fine_code pins (Metal3) and CLK_8M / RST_N
+# on glue_a's landings, so the modulator's register outputs can drive the DAC
+if L5 and os.environ.get("PEX_TX") == "1":
+    import route_top as _RT
+    _ga = _RT.GL["glue_a"]
+    PORTS = PORTS + [(f"FINE_CODE[{i}]", (42, 10), _ga[f"fine_code[{i}]"][1], _ga[f"fine_code[{i}]"][2]) for i in range(8)]
+    PORTS = PORTS + [(n, (81, 10), *next((x, y) for nn, b, x, y in _land if nn == n and b == "glue_a"))
+                     for n in ("CLK_8M", "RST_N")]
+# PEX_DAC=1 (PEX_KEEP=glue_a,dacr,vtn): the VTUNE DAC alone - glue_a's drivers, the R-2R ladder DACR, VTN and the
+# routing between them.  Supplies: one port per cell landing (VDD_* / VSS_*, the testbench ties them to ideal rails),
+# FINE_CODE[0..7] / CLK_8M / RST_N on glue_a, DAC_M and VTUNE on VTN's landings
+if L5 and os.environ.get("PEX_DAC") == "1":
+    import route_top as _RT
+    _ga = _RT.GL["glue_a"]
+    _lm = [(n, b, x, y) for n, b, x, y in _land if b in ("glue_a", "dacr", "vtn")]
+    PORTS = ([(f"FINE_CODE[{i}]", (42, 10), _ga[f"fine_code[{i}]"][1], _ga[f"fine_code[{i}]"][2]) for i in range(8)] +
+             [(n, (81, 10), x, y) for n, b, x, y in _lm if b == "glue_a" and n in ("CLK_8M", "RST_N")] +
+             [(n, (81, 10), x, y) for n, b, x, y in _lm if b == "glue_a" and n in ("VDD", "VSS")] +
+             [(n, (81, 10), x, y) for n, b, x, y in _lm if b == "vtn" and n in ("DAC_M", "VTUNE")])
 
 
 def main():
