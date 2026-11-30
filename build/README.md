@@ -11,7 +11,7 @@ Final chip block for the Chipathon 2026 GF180MCU shuttle, team E03, block type C
 | Device models | gf180mcuD ngspice models (`sm141064.ngspice`, `design.ngspice`) |
 | Standard cells | `gf180mcu_fd_sc_mcu7t5v0` (LibreLane, PDK gf180mcuD) |
 | GDS / top cell | `gds/A01_topcell.gds` / top cell `E03`; every other non-standard cell carries the `E03_` prefix |
-| Block frame | layer **0/0**: (0, 0) .. (705, 1110) µm, origin at its lower-left corner; the design sits in the top 307 µm |
+| Block frame | layer **0/0**: (0, 0) .. (705, 1110) µm, origin at its lower-left corner; the design (307 µm tall) sits below an 80 µm pin band at the top |
 | LVS reference | `spice/E03_lvs.spice` + `spice/macros/E03_<cell>.spice`; root `lvs_config.json` (`TOP_SOURCE` = `TOP_LAYOUT` = `E03`, `LAYOUT_FILE` `$UPRJ_ROOT/build/gds/A01_topcell.gds`) |
 
 ![E03 block](doc/E03_5LM.png)
@@ -33,16 +33,14 @@ pad pitch); the control levels come from tie cells in the glue blocks, so each p
 | N10 | `clk_fdbk` 343.25, `clk_fdbk_OUT` 346.25, `clk_fdbk_OE` 349.25, `clk_fdbk_IE` 352.25, `clk_fdbk_PU` 355.25, `clk_fdbk_PD` 358.25, `clk_fdbk_CS` 361.25, `clk_fdbk_SL` 364.25, `clk_fdbk_PDRV0` 367.25, `clk_fdbk_PDRV1` 370.25 | `clk_fdbk` = pad Y (`info.yaml`'s `clk_fdbk_IN`, renamed): PFD feedback input in external mode, strap level during reset; `OUT` = pad A, the 1 MHz divider clock; `OE` 0 during reset and in external mode, 1 in on-chip mode; IE 1, PU 0, PD 1, CS 1, SL 1, PDRV 00 |
 | N11 | `Tx` 453.25, `Tx_PU` 456.25, `Tx_PD` 459.25 | UART RX in (pad Y); PU 1, PD 0 |
 | N12 | `ANT` 555.75 | PA drain (external choke / matching) |
-| N13 | `vdd` 528.50 | 3.3 V supply (the pad ring ties it to its DVDD rail) |
-| N07 | `vss` 560.40 | ground, on the PA ground strap (the pad ring ties it to its DVSS rail) |
+| N13 | `vdd` 655.25 | 3.3 V supply: 12 µm wide Metal3+4+5 bar, Metal2..5 at the edge |
+| N07 | `vss` 58.25 | ground: 20 µm wide Metal3+4+5 bar (~500 µm long) from the PA ground strap, Metal2..5 at the edge |
 
-The pins reach their pads through a 40 µm band above the design: one Metal4 track per net, a Metal2 stub up to the edge (`ANT` and `v_ctrl` end on Metal2 through via arrays),
+The pins reach their pads through an 80 µm band above the design: one Metal4 track per net, a Metal2 stub up to the edge (`ANT` and `v_ctrl` end on Metal2 through via arrays),
 and a short Metal5 jumper at each Metal2 source so the long Metal4 tracks see no gate before Metal5 (antenna).
-`vss` and `vdd` stay where they were: `vss` lands on the PA ground strap so the PA's return current leaves the block
-there, and the pad ring's DVSS / DVDD rails run along the whole ring.
-`v_ctrl` is at the block's top-left corner, the closest point to the borrowed pad N06. Reading it with a ≥ 10 MΩ
-probe shifts VTUNE by < 0.3 mV. The 100 kΩ and the pad capacitance limit the pin's bandwidth (~150 kHz with 10 pF),
-and board noise on the pin reaches VTUNE about 32 dB down.
+`vss` and `vdd` run above the signal tracks to their v9 pads. The `ANT` strap and the `vss` riser stay on Metal5;
+the bars pass under them on Metal3+4. The PA's return current now crosses the ~500 µm `vss` bar; the RF and lock
+simulations in this README do not include that bar or the pin band.
 
 ### `clk_fdbk`: PFD feedback select (strapped at reset)
 

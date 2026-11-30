@@ -196,7 +196,7 @@ BAND = 8.0
 # DVSS / DVDD rails).  The pins run in a 40 um band above the design: source -> Metal4 track (one per net) -> Metal5 up.
 PADGROUPS = os.environ.get("PADGROUPS", "1") == "1"
 if PADGROUPS:
-    BAND = 40.0
+    BAND = 80.0                 # signal tracks T+7..T+36, supply bars T+40..T+76 (supply_bars5)
 FRAME_TOP = round(T + BAND, 3)
 FRAME_X0 = -588.5
 FRAME = (FRAME_X0, round(FRAME_TOP - 1110.0, 3), FRAME_X0 + 705.0, FRAME_TOP)
@@ -281,7 +281,7 @@ def pins8_routes5(d):
     else:
         d.rect("m5", -34.5, 73.6, -31.0, YT, "PA_DRAIN")
     # vss over the whole PA ground strap (chain-local x 54.5 .. 64.5 -> top y 59.07 .. 69.07) up to the frame edge
-    d.rect("m5", -30.0, 58.6, -26.2, YT, "VSS")
+    d.rect("m5", -30.0, 58.6, -26.2, round(T + 58.0, 3) if PADGROUPS else YT, "VSS")
     # v_ctrl: VCR pad-side landing -> M5 north (east of the divider / glue_b) -> M4 west along the band -> M5 up at the
     # block's top-left corner
     x, y = RT.VCR_PAD
@@ -300,7 +300,7 @@ def pins8_routes5(d):
     for n, (x, w) in BPAD.items():
         if (n == "CLK_8M" and "clk" in grouped) or (n == "RST_N" and "reset_n" in grouped):
             continue
-        d.rect("m5", x - w / 2, T - 3.0, x + w / 2, YT, n)
+        d.rect("m5", x - w / 2, T - 3.0, x + w / 2, round(T + 42.0, 3) if (PADGROUPS and n == "VDD") else YT, n)
     if not FDBK_MUX:
         d.rect("m5", FDBK_IN_X - 0.5, T - 3.0, FDBK_IN_X + 0.5, YT, "clk_fdbk_IN")
     for n, x in M2_PINS:
@@ -314,14 +314,55 @@ def pins8_routes5(d):
     if PADGROUPS:
         P8_LABELS[:] = ([(n, "m2", x, yl) for n, x in grouped.items()] +
                         [(n, "m2", x, yl) for n, x in M2_PINS if n not in grouped] +
-                        [("ANT", "m2", -32.75, yl), ("vss", "m5", -28.10, yl), ("v_ctrl", "m2", VCTL_X, yl),
-                         ("vdd", "m5", -60.0, yl)])
+                        [("ANT", "m2", -32.75, yl), ("vss", "m5", PAD_X["N07"], yl), ("v_ctrl", "m2", VCTL_X, yl),
+                         ("vdd", "m5", PAD_X["N13"], yl)])
         return
     P8_LABELS[:] = ([(n, "m2", x, yl) for n, x in M2_PINS] +
                     [("ANT", "m5", -32.75, yl), ("vss", "m5", -28.10, yl), ("v_ctrl", "m5", VCTL_X, yl),
                      ("vdd", "m5", -60.0, yl), ("clk", "m5", BPAD["CLK_8M"][0], yl),
                      ("reset_n", "m5", BPAD["RST_N"][0], yl)] +
                     ([] if FDBK_MUX else [("clk_fdbk_IN", "m5", FDBK_IN_X, yl)]))
+
+
+def supply_bars5(d):
+    """vss -> pad N07, vdd -> pad N13 (v9 floorplan), drawn after routing, above every signal track.  Bars on
+    Metal3 + 4 + 5 in parallel; under the ANT strap (and, for vdd, the vss riser), which stay on Metal5, only
+    Metal3 + 4 pass.  The pins end on Metal2..5 at the frame edge (dvss / dvdd pads: Metal5, chip routes: Metal2)."""
+    YT, P = FRAME_TOP, 0.70
+
+    def vias(x0, y0, x1, y1, net, levels=("v3", "v4")):
+        nx, ny = int((x1 - x0 - 1.0) / P) + 1, int((y1 - y0 - 1.0) / P) + 1
+        for i in range(nx):
+            for j in range(ny):
+                vx, vy = x0 + 0.5 + P * i, y0 + 0.5 + P * j
+                for v in levels:
+                    d.rect(v, vx - 0.13, vy - 0.13, vx + 0.13, vy + 0.13, net)
+
+    def drop(xc, w, y0, net):
+        for l in ("m3", "m4", "m5"):
+            d.rect(l, xc - w / 2, y0, xc + w / 2, YT, net)
+        d.rect("m2", xc - w / 2, YT - 3.0, xc + w / 2, YT, net)
+        vias(xc - w / 2, YT - 3.0, xc + w / 2, YT, net, ("v2", "v3", "v4"))
+
+    # vdd: riser widened to 10 um, bar y T+40 .. T+52
+    a, b, xd = T + 40.0, T + 52.0, PAD_X["N13"]
+    d.rect("m5", -65.0, T + 8.0, -55.0, b, "VDD")
+    for l in ("m3", "m4"):
+        d.rect(l, -65.0, a, xd + 6.0, b, "VDD")
+    for x0, x1 in ((-65.0, -36.0), (-11.0, xd + 6.0)):
+        d.rect("m5", x0, a, x1, b, "VDD")
+        vias(x0, a, x1, b, "VDD")
+    drop(xd, 12.0, b - 1.0, "VDD")
+    # vss: riser widened to 18 um above the signal jumpers' x range start, bar y T+56 .. T+76
+    a, b, xd = T + 56.0, T + 76.0, PAD_X["N07"]
+    d.rect("m5", -30.0, T + 8.0, -12.0, b, "VSS")
+    for l in ("m3", "m4"):
+        d.rect(l, xd - 10.0, a, -12.0, b, "VSS")
+    d.rect("m5", xd - 10.0, a, -36.0, b, "VSS")
+    vias(-66.0, a, -36.0, b, "VSS")
+    vias(-30.0, a, -12.0, b, "VSS")
+    vias(xd - 10.0, a, xd + 10.0, b, "VSS")
+    drop(xd, 20.0, b - 1.0, "VSS")
 
 
 def ant_vias5(d):
@@ -653,6 +694,8 @@ def main():
         raise SystemExit("routing failed")
     pa_vss_stacks5(d)
     ant_vias5(d)
+    if PADGROUPS:
+        supply_bars5(d)
     width_fix(ly, top)
     for name, l, x, y in ports5():
         d.label(l, name, x, y)
