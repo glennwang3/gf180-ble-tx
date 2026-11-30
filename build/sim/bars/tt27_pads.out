@@ -1,0 +1,27 @@
+local nodes: greg VSS.n150 (9.6 um), gvtn VSS.n520 (0.0 um), gbias VSS.n677 (2.8 um), gpre VSS.n275 (3.0 um), gpa VSS.n123 (0.0 um), vreg VDD.n559 (2.8 um), vchain VDD.n704 (0.0 um), vpre VDD.n257 (0.5 um)
+tt27_pads: case pads (L vss 0 / vdd 0 / ANT 0 nH, bonds 0 nH), tt27, pex_rf6_pads
+  VCTRL                        1.4740
+  f_RF_GHz                     2.3451
+  P_out_dBm                    5.0631
+  H2_dBc                     -23.4200
+  H3_dBc                     -26.1070
+  presc                       33.0000
+  f_wanted_GHz                 2.3450
+  P_wanted_dBm                 5.0480
+  VDD_VCO                      2.3010
+  VTUNE                        1.1543
+  I_3V3_mA                     5.9083
+  I_PA_mA                      5.3298
+  reg_supply_V                 3.1763
+  reg_supply_pp_mV            81.2620
+  chain_supply_V               3.1739
+  chain_supply_pp_mV          94.5351
+  presc_supply_V               3.1673
+  presc_supply_pp_mV          90.1851
+  gnd_PA_mean_mV              18.7303
+  gnd_PA_pp_mV                28.6544
+  gnd_reg_mean_mV             21.2247
+  gnd_reg_pp_mV               28.8213
+  gnd_PA_minus_reg_pp_mV       4.0379
+  Vd_max_V                     2.8715
+

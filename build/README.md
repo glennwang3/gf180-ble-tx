@@ -32,15 +32,16 @@ pad pitch); the control levels come from tie cells in the glue blocks, so each p
 | N09 | `clk` 254.25, `clk_PU` 257.25, `clk_PD` 260.25 | 8 MHz clock in (pad Y); PU 0, PD 0 |
 | N10 | `clk_fdbk` 343.25, `clk_fdbk_OUT` 346.25, `clk_fdbk_OE` 349.25, `clk_fdbk_IE` 352.25, `clk_fdbk_PU` 355.25, `clk_fdbk_PD` 358.25, `clk_fdbk_CS` 361.25, `clk_fdbk_SL` 364.25, `clk_fdbk_PDRV0` 367.25, `clk_fdbk_PDRV1` 370.25 | `clk_fdbk` = pad Y (`info.yaml`'s `clk_fdbk_IN`, renamed): PFD feedback input in external mode, strap level during reset; `OUT` = pad A, the 1 MHz divider clock; `OE` 0 during reset and in external mode, 1 in on-chip mode; IE 1, PU 0, PD 1, CS 1, SL 1, PDRV 00 |
 | N11 | `Tx` 453.25, `Tx_PU` 456.25, `Tx_PD` 459.25 | UART RX in (pad Y); PU 1, PD 0 |
-| N12 | `ANT` 555.75 | PA drain (external choke / matching) |
+| N12 | `ANT` 555.75 | PA drain (external choke / matching): 45 µm wide Metal2 bar (x 533.3–578.2) that meets all eight Metal2 fingers of the `asig_5p0` pad; connect every finger |
 | N13 | `vdd` 655.25 | 3.3 V supply: 12 µm wide Metal3+4+5 bar, Metal2..5 at the edge |
 | N07 | `vss` 58.25 | ground: 20 µm wide Metal3+4+5 bar (~500 µm long) from the PA ground strap, Metal2..5 at the edge |
 
 The pins reach their pads through an 80 µm band above the design: one Metal4 track per net, a Metal2 stub up to the edge (`ANT` and `v_ctrl` end on Metal2 through via arrays),
 and a short Metal5 jumper at each Metal2 source so the long Metal4 tracks see no gate before Metal5 (antenna).
-`vss` and `vdd` run above the signal tracks to their v9 pads. The `ANT` strap and the `vss` riser stay on Metal5;
-the bars pass under them on Metal3+4. The PA's return current now crosses the ~500 µm `vss` bar; the RF and lock
-simulations in this README do not include that bar or the pin band.
+`vss` and `vdd` run above the signal tracks to their v9 pads. The `ANT` strap (Metal5 + Metal2) and the `vss` riser
+(Metal5 + Metal3 + Metal1, Metal2 where free) run side by side from the PA; the bars pass under their Metal5 on
+Metal3+4. The PA's return current now crosses the ~500 µm `vss` bar; the RF and lock simulations in this README do
+not include that bar or the pin band.
 
 ### `clk_fdbk`: PFD feedback select (strapped at reset)
 
@@ -57,21 +58,60 @@ level from the rising edge of `reset_n` until the next reset, so noise on the pi
 To use the external mode, hold `clk_fdbk` high (e.g. with a pull-up or the generator's high level) while releasing
 `reset_n`, then apply the feedback clock. Pulse `reset_n` low after power-up: the latch has no power-on reset.
 
-### VDD distribution
+### Power, ground and PA wiring
 
-`layout/supply_fix5.py` reinforces `vdd` after routing (no routed wire moves; only `vdd` metal is added). Before it,
-about 90 % of the `vdd` current went through two single Via4 in series and 0.8 µm Metal5: 20.7 Ω from the pin to the
-regulator. Now a 26 → 10 µm Metal5 trunk with Metal4 (+ Metal3) underpasses and via arrays carries it.
+Two scripts reinforce the routed layout; they only add metal and vias on `ANT`, `vss` and `vdd`, so no routed wire moves
+(`onlynets.py` checks that). `layout/power_fix5.py` does `ANT`, `vss`, the PA and the driver chain's rails;
+`layout/supply_fix5.py` does the rest of `vdd`.
 
-| At an assumed 14 mA (simulated TT split scaled to FF/−40) | Before | Now |
+* **PA** (top-level metal over the cell; the cell and its transistors are unchanged): 6 Via1–3 stacks per drain strip
+  instead of 1, Metal2 + Metal3 fingers over the source strips, and a Metal1–5 ground landing.
+* **`ANT`**: 4.3 µm Metal5 + 8.4–11 µm Metal2 (was 3.5 µm Metal5) up to the 45 µm wide pin bar. `vss` Metal3 shields its
+  Metal2 from `TAIL_BIAS`, `reset_n`, `DAC_M`, `PFD_FB` and `v_ctrl`, which cross it on Metal4.
+* **`vss`**: the riser is Metal5 + Metal3 + Metal1 (was 3.8 µm Metal5). The chain's ground return, which was one Via4,
+  now has arrays along the whole rail, and the VCO has a second ground connection.
+
+Currents solved on the layout's shapes, Metal1–5 and all vias (`verification/supply/solve5.py`), for an assumed worst
+case: 12 mA in the PA, 14 mA from `vdd`, all of it returning on `vss`. Simulated PA current on channel 37 is
+5.2–6.9 mA; at FF/−40 it is 12–13 mA while the VCO is not running. Limits: PDK tech LEF, DC average (0.18 mA per via,
+0.67 mA/µm Metal1–4, 1.5 mA/µm Metal5).
+
+| | Main 35b0bab | Now |
 |---|---|---|
-| `vdd` pin → regulator / PA driver chain | 20.7 / 17–19 Ω | 1.5 / 1.1–1.2 Ω |
-| Voltage drop at the regulator | 229 mV | 14 mV |
-| Highest Via3 / Via4 current (PDK tech LEF, DC average: 0.18 mA) | 12.8 mA (43 over) | 0.16 mA (0 over) |
+| `ANT` pin → PA drain contacts | 4.6 Ω | 1.0 Ω |
+| Ground rise at the PA sources / highest anywhere on `vss` | 60 / 165 mV | 20 / 36 mV |
+| Highest drop on `vdd` | 25 mV | 25 mV |
+| `ANT` vias over the limit (highest current) | all 115 (1.50 mA) | 144, the PA drain stacks (0.26 mA); none up to 8.3 mA |
+| `vss` vias over the limit (highest) | 132 (7.2 mA, the chain's one Via4) | 22: 20 inside the VCO cell (0.90 mA), 2 Via4 at its landing (0.20 mA) |
+| `vdd` vias over the limit (highest) | 74 (0.53 mA) | 6: two stacks inside the VCO cell (0.53 mA) |
+| `ANT` Metal2 that meets the pad's fingers (20.3 µm) | 0 µm: the 3.5 µm end fell between two fingers | 20.1 µm |
 
-`verification/supply/` has the checks: `grid.py` (resistance solved on the Metal3–5 shapes), `viascan.py` (current in
-every Via3 / Via4), `jmap.py` (current density). They are average-current checks against the tech LEF, not a foundry
-electromigration sign-off.
+An earlier version of this README said no `vdd` Via3 / Via4 was over the limit. That check put each block's current in
+at Metal4 / Metal5, so it missed the single Via1–4 stacks of the driver chain's rail below (up to 0.33 mA); they are
+fixed now.
+
+**Still over the limit** (average-current checks against the tech LEF, not a foundry electromigration sign-off):
+
+* **PA:** the drain stacks reach 0.18 mA per via at 8.3 mA of PA current, so the 12–13 mA drawn at FF/−40 without the VCO
+  is 1.4–1.6 × over (6 per strip is what fits without moving the cell's own stack). The 0.70 µm Metal1 source strips
+  carry up to 1.5 × their limit at TT and 2.3 × at 12 mA.
+* **Driver chain (inside the cell):** the Metal1 source strips of S3–S7 carry 1.2–2.4 × their limit at TT, 1.7–3.5 ×
+  in the worst case. Its signal wiring is not in these checks. By hand, the 0.28 µm Metal2 output columns (limit
+  0.19 mA) and single Via1 per drain carry the stage current, about 2 mA in S7: up to ~10 × over. Fixing this means
+  redrawing the cell and re-simulating it.
+* **VCO (the team's cell, not changed):** its ground ring, 0.4 µm Metal3 / Metal4 (up to 2.8 × its limit at TT, ~4 × in
+  the worst case) with single vias (up to 0.63 / 0.90 mA), and the 0.22 µm Metal1 `vdd` neck (one stack: 0.37 / 0.53 mA).
+* **`vss` Metal4 link** between the VCO / prescaler ground and the chain, squeezed beside the `CORE_CLK` via: about
+  1.6 × its limit over ~11 µm² at TT, ~2.3 × in the worst case.
+* Spots at inside corners, via rows and width changes on all three nets, mostly a few µm² and at most 36 µm²: up to 2 ×
+  in the worst case. At TT they reach 1.4 × on `vss` and `vdd`, and there are none on `ANT`.
+
+`verification/supply/` has the checks: `solve5.py` (above; `terms.json` = simulated VCO ground currents, from
+`terms.py`), `onlynets.py` (which nets changed between two layouts), `cdiff.py` / `cdiff2.py` (extracted capacitance
+changes), and the earlier Metal3–5 checks `grid.py`, `viascan.py` and `jmap.py`. Against 35b0bab, the
+capacitance changes are small: VCO oscillator nodes ≤ 0.2 fF, `RF_DRV1` +0.07 fF, `VTUNE` +0.4 fF, `CORE_CLK`
++0.5 fF, the chain's internal nodes +0.2 to +0.7 fF, the PA gate +2.0 fF, `TAIL_BIAS` +7.3 fF (nearly all to `vss`) and `ANT` +23 fF (1.5 % of a 1.5 pF pad). `ANT`
+couples 0.56 fF to `TAIL_BIAS` (was 0.34) and 0.83 fF to `DAC_M` (was 0.42). RF runs on this layout are queued.
 
 **The simulation results in this README were run without this supply resistance:** the RF and loop partitions fed
 `vdd` at the regulator, `vss` at the PA and `ANT` below its vias. Use `extract_rf.py` with `PEX_PADS=1` (board
@@ -175,11 +215,16 @@ settles at a lower VCTRL with nearly the same dynamics.
    from a 1.60 V precharge). A cold start is limited by the 0.47 µA pump current, so expect roughly 0.5–0.7 ms.
 6. **Integration:** pad routing drawn for an earlier pin layout (e.g. `E03_PAD_ROUTES` in `CHIP13_E03`) must be redone
    for these pins; chip-level DRC, antenna and LVS then need a re-run. The block has no metal fill.
-7. **Current limits outside `vdd`** (tech LEF, DC average; currents at TT, higher at FF): the PA drain's Via1–3 stacks
-   (8 vias per level, ~1.4 mA) and the 3.5 µm `ANT` Metal2 end (~2.3 mA) and Metal5 strap (~5.3 mA) carry ~6 mA; the
-   3.8 µm `vss` riser (~5.7 mA) carries ~14 mA; the VCO cell's 0.22 µm Metal1 `vdd` neck (~0.15 mA) carries 0.28 mA.
+7. **Current limits:** what is still over the tech-LEF limits is listed under "Power, ground and PA wiring".
 8. **The RF table's channel-37 VCTRL values are too high** (the sweeps ran faster than the regulator settles), and its
    SS/85 and FF/−40 margins are not valid. Corrected values will follow from static runs on this layout.
+9. **Supply inductance: with bond wires, the PA driver chain oscillates (simulated).** With 1.2 nH bond wires on `vdd`
+   and `vss`, as already assumed on `ANT`, plus the estimated on-chip inductance, the supply at the chain swings about
+   1.3 V peak to peak at TT/27. The output is then +1.3 dBm at 1.94 GHz, with the wanted 2.33 GHz carrier at −20 dBm
+   (layout 4ca4131, `sim/bars/tt27_bond.out`). Without the bond wires the same layout gives +5.1 dBm at the wanted
+   frequency. The prescaler still divides by 33. The block has no on-chip decoupling between `vdd` and `vss`; runs with
+   30, 100 and 300 pF at the chain on the current layout are queued (`sim/bars/queue6.sh`). **Do not tape out before this
+   is resolved**, e.g. with on-chip decoupling and/or several parallel bond wires per supply.
 
 
 ## Files
@@ -191,7 +236,7 @@ settles at a lower VCTRL with nearly the same dynamics.
 | `layout/` | Build, route, check and export scripts. `lm.py` holds the stack settings (gf180mcuD, 5LM, variant D, magic tech); `route5.py` is the 5LM top-level router; `export_e03.py` writes the tapeout folder; `lm5/` holds the 5LM tech, check scripts, block netlists and pin table |
 | `pex/` | gf180mcuD RC extractions of the 5LM layout: `RF_PART` (VCO, chain + PA, prescaler, regulator, bias + routing) and `LOOP_PART` (TS_PFD, charge pump, bias, regulator, loop filter, glue_a, glue_b + routing) |
 | `macros/glue/` | glue_a / glue_b RTL, LibreLane configs and hardened GDS / LEF / netlists |
-| `sim/` | `chip5/` pins-only full chip, `tx_tt/` RF corners, `lock/` lock and cold start, `sta_uart/` UART timing at 3.3 V |
+| `sim/` | `chip5/` pins-only full chip, `tx_tt/` RF corners, `lock/` lock and cold start, `sta_uart/` UART timing at 3.3 V, `bars/` RF runs with the board at the pins (inductance, bond wires; layout 4ca4131) |
 | `doc/` | Layout renders (`E03_5LM.png`, `E03_5LM_m4m5.png`) |
 
 The scripts ran in the IIC-OSIC-TOOLS container with absolute paths: the design folder at
@@ -208,7 +253,7 @@ python3 build_lf10.py; python3 build_reg.py; python3 build_chain_c.py; python3 d
 python3 vco_cc/build_vco_5lm.py; python3 vco_cc/ref_mcud.py   # 5LM VCO + its gf180mcuD LVS reference
 python3 ../pfd/build_pfd.py
 (cd ../glue/glue_b && librelane --manual-pdk --pdk gf180mcuD --run-tag r2 config.json)   # glue_b with the strap
-lm5/iter5.sh       # FLOOR=c2 PFD_VARIANT=ts LF_VARIANT=c10: route5.py + DRC (+ LVS with ITER_LVS=1)
+lm5/iter5.sh       # FLOOR=c2 PFD_VARIANT=ts LF_VARIANT=c10: route5.py, power_fix5.py, supply_fix5.py + DRC (+ LVS with ITER_LVS=1)
 lm5/export5.sh     # tapeout folder (gds/, spice/, lvs_config.json) + LVS, DRC and antenna (variant D)
 ```
 

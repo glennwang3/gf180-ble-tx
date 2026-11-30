@@ -14,6 +14,7 @@ import lm  # noqa: E402
 # MT-labelled ports below move to their route5 positions (CORE_CLK / VDD_VCO hand routes on M5).
 L5 = lm.LM5 and BT.PINS8
 DIRJ = lm.OUT if L5 else HERE
+GDS_IN = os.environ.get("PEX_GDS") or os.path.join(DIRJ, BT.TOP + ".gds")      # PEX_GDS: another build of the same layout
 OUT = os.path.join(DIRJ, os.environ.get("PEX_OUT", "pex_rf"))
 KEEP = tuple(os.environ.get("PEX_KEEP", "vco,chain,prescaler,reg,bias" + (",vtn" if L5 else "")).split(","))
 _land = json.load(open(os.path.join(DIRJ, BT.PINS_JSON)))["land"]
@@ -113,7 +114,7 @@ if L5 and os.environ.get("PEX_PADS") == "1":
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    ly = db.Layout(); ly.read(os.path.join(DIRJ, BT.TOP + ".gds"))
+    ly = db.Layout(); ly.read(GDS_IN)
     top = ly.cell(BT.TOP)
     keep_cells = {BT.PLACE[k][1] for k in KEEP}
     for inst in list(top.each_inst()):
@@ -123,7 +124,7 @@ def main():
     if os.environ.get("PEX_PWR") == "1":         # + the VDD / VSS metal of the removed macros (pwrmetal.py)
         import pwrmetal
         _e = {n: (l, x, y) for n, l, x, y in json.load(open(os.path.join(DIRJ, BT.PINS_JSON)))["p8_labels"]}
-        _keep = pwrmetal.power_metal(os.path.join(DIRJ, BT.TOP + ".gds"), BT.TOP, {"VDD": _e["vdd"], "VSS": _e["vss"]})
+        _keep = pwrmetal.power_metal(GDS_IN, BT.TOP, {"VDD": _e["vdd"], "VSS": _e["vss"]})
         for _net, _lay in _keep[2].items():
             for _ld, _reg in _lay.items():
                 top.shapes(ly.layer(*_ld)).insert(_reg)
