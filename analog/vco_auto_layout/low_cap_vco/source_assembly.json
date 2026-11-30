@@ -1,0 +1,4953 @@
+{
+  "top": "A01_topcell_short_clk",
+  "dbu_um": 0.001,
+  "gds_sha256": "d330589176f9c0b53e7f42889c7a877f9a5dd4f0e74855362ac09d8edbbddd28",
+  "placement": {
+    "tx": {
+      "cell": "ble_tx_uart",
+      "delta_dbu": [
+        5000,
+        152000
+      ],
+      "bbox_um": [
+        5.0,
+        152.0,
+        275.0,
+        452.0
+      ]
+    },
+    "divider": {
+      "cell": "ble_feedback_divider",
+      "delta_dbu": [
+        284000,
+        152000
+      ],
+      "bbox_um": [
+        284.0,
+        152.0,
+        335.84000000000003,
+        215.04
+      ]
+    },
+    "prescaler": {
+      "cell": "32_33_Complete_Prescaler",
+      "delta_dbu": [
+        331095,
+        153600
+      ],
+      "bbox_um": [
+        345.0,
+        152.0,
+        378.195,
+        173.74
+      ]
+    },
+    "vco": {
+      "cell": "Differential_VCO",
+      "delta_dbu": [
+        407480,
+        161660
+      ],
+      "bbox_um": [
+        380.7,
+        152.0,
+        416.06,
+        181.21
+      ]
+    },
+    "pfd": {
+      "cell": "Phase_Detector_FE",
+      "delta_dbu": [
+        442750,
+        155610
+      ],
+      "bbox_um": [
+        438.0,
+        152.0,
+        450.59000000000003,
+        159.81
+      ]
+    },
+    "pump": {
+      "cell": "Charge_Pump_FE",
+      "delta_dbu": [
+        462560,
+        157660
+      ],
+      "bbox_um": [
+        458.0,
+        152.0,
+        467.42,
+        162.76
+      ]
+    },
+    "res": {
+      "cell": "PLL_RZ",
+      "delta_dbu": [
+        494080,
+        148780
+      ],
+      "bbox_um": [
+        478.0,
+        148.0,
+        569.0550000000001,
+        149.4
+      ]
+    },
+    "c1": {
+      "cell": "PLL_C1",
+      "delta_dbu": [
+        521800,
+        155750
+      ],
+      "bbox_um": [
+        518.0,
+        152.0,
+        550.825,
+        186.375
+      ]
+    },
+    "c2_0": {
+      "cell": "PLL_C2_UNIT",
+      "delta_dbu": [
+        565800,
+        155750
+      ],
+      "bbox_um": [
+        562.0,
+        152.0,
+        679.0,
+        255.645
+      ]
+    },
+    "c2_1": {
+      "cell": "PLL_C2_UNIT",
+      "delta_dbu": [
+        687800,
+        155750
+      ],
+      "bbox_um": [
+        684.0,
+        152.0,
+        801.0,
+        255.645
+      ]
+    },
+    "c2_2": {
+      "cell": "PLL_C2_UNIT",
+      "delta_dbu": [
+        809800,
+        155750
+      ],
+      "bbox_um": [
+        806.0,
+        152.0,
+        923.0,
+        255.645
+      ]
+    },
+    "c2_3": {
+      "cell": "PLL_C2_UNIT",
+      "delta_dbu": [
+        931800,
+        155750
+      ],
+      "bbox_um": [
+        928.0,
+        152.0,
+        1045.0,
+        255.645
+      ]
+    },
+    "c2_4": {
+      "cell": "PLL_C2_UNIT",
+      "delta_dbu": [
+        565800,
+        265750
+      ],
+      "bbox_um": [
+        562.0,
+        262.0,
+        679.0,
+        365.645
+      ]
+    },
+    "c2_5": {
+      "cell": "PLL_C2_UNIT",
+      "delta_dbu": [
+        687800,
+        265750
+      ],
+      "bbox_um": [
+        684.0,
+        262.0,
+        801.0,
+        365.645
+      ]
+    },
+    "c2_6": {
+      "cell": "PLL_C2_UNIT",
+      "delta_dbu": [
+        809800,
+        265750
+      ],
+      "bbox_um": [
+        806.0,
+        262.0,
+        923.0,
+        365.645
+      ]
+    },
+    "c2_7": {
+      "cell": "PLL_C2_UNIT",
+      "delta_dbu": [
+        931800,
+        265750
+      ],
+      "bbox_um": [
+        928.0,
+        262.0,
+        1045.0,
+        365.645
+      ]
+    }
+  },
+  "terminals": [
+    {
+      "block": "tx",
+      "pin": "VDD",
+      "net": "VDD",
+      "pins": [
+        {
+          "pin": "VDD",
+          "level": 3,
+          "xy": [
+            181640,
+            300960
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 3,
+          "xy": [
+            28040,
+            300960
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 4,
+          "xy": [
+            139960,
+            329670
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 4,
+          "xy": [
+            139960,
+            176490
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "VDD",
+        "level": 4,
+        "xy": [
+          139960,
+          176490
+        ]
+      }
+    },
+    {
+      "block": "tx",
+      "pin": "VSS",
+      "net": "VSS",
+      "pins": [
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            184940,
+            300960
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            31340,
+            300960
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 4,
+          "xy": [
+            139960,
+            332970
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 4,
+          "xy": [
+            139960,
+            179790
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "VSS",
+        "level": 4,
+        "xy": [
+          139960,
+          179790
+        ]
+      }
+    },
+    {
+      "block": "tx",
+      "pin": "clk",
+      "net": "CLK_8M",
+      "pins": [
+        {
+          "pin": "clk",
+          "level": 2,
+          "xy": [
+            5280,
+            435640
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "clk",
+        "level": 2,
+        "xy": [
+          5280,
+          435640
+        ]
+      }
+    },
+    {
+      "block": "tx",
+      "pin": "rst_n",
+      "net": "RST_N",
+      "pins": [
+        {
+          "pin": "rst_n",
+          "level": 2,
+          "xy": [
+            274720,
+            165720
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "rst_n",
+        "level": 2,
+        "xy": [
+          274720,
+          165720
+        ]
+      }
+    },
+    {
+      "block": "tx",
+      "pin": "uart_rx",
+      "net": "UART_RX",
+      "pins": [
+        {
+          "pin": "uart_rx",
+          "level": 1,
+          "xy": [
+            25440,
+            451720
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "uart_rx",
+        "level": 1,
+        "xy": [
+          25440,
+          451720
+        ]
+      }
+    },
+    {
+      "block": "tx",
+      "pin": "code_valid",
+      "net": "CODE_VALID",
+      "pins": [
+        {
+          "pin": "code_valid",
+          "level": 2,
+          "xy": [
+            274720,
+            378520
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "code_valid",
+        "level": 2,
+        "xy": [
+          274720,
+          378520
+        ]
+      }
+    },
+    {
+      "block": "tx",
+      "pin": "air_bit",
+      "net": "AIR_BIT",
+      "pins": [
+        {
+          "pin": "air_bit",
+          "level": 2,
+          "xy": [
+            274720,
+            319160
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "air_bit",
+        "level": 2,
+        "xy": [
+          274720,
+          319160
+        ]
+      }
+    },
+    {
+      "block": "tx",
+      "pin": "sym_strobe",
+      "net": "SYM_STROBE",
+      "pins": [
+        {
+          "pin": "sym_strobe",
+          "level": 2,
+          "xy": [
+            274720,
+            377400
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "sym_strobe",
+        "level": 2,
+        "xy": [
+          274720,
+          377400
+        ]
+      }
+    },
+    {
+      "block": "tx",
+      "pin": "fine_code[0]",
+      "net": "FINE_CODE[0]",
+      "pins": [
+        {
+          "pin": "fine_code[0]",
+          "level": 1,
+          "xy": [
+            256160,
+            152280
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "fine_code[0]",
+        "level": 1,
+        "xy": [
+          256160,
+          152280
+        ]
+      }
+    },
+    {
+      "block": "tx",
+      "pin": "fine_code[1]",
+      "net": "FINE_CODE[1]",
+      "pins": [
+        {
+          "pin": "fine_code[1]",
+          "level": 1,
+          "xy": [
+            267360,
+            152280
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "fine_code[1]",
+        "level": 1,
+        "xy": [
+          267360,
+          152280
+        ]
+      }
+    },
+    {
+      "block": "tx",
+      "pin": "fine_code[2]",
+      "net": "FINE_CODE[2]",
+      "pins": [
+        {
+          "pin": "fine_code[2]",
+          "level": 1,
+          "xy": [
+            231520,
+            152280
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "fine_code[2]",
+        "level": 1,
+        "xy": [
+          231520,
+          152280
+        ]
+      }
+    },
+    {
+      "block": "tx",
+      "pin": "fine_code[3]",
+      "net": "FINE_CODE[3]",
+      "pins": [
+        {
+          "pin": "fine_code[3]",
+          "level": 1,
+          "xy": [
+            230400,
+            152280
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "fine_code[3]",
+        "level": 1,
+        "xy": [
+          230400,
+          152280
+        ]
+      }
+    },
+    {
+      "block": "tx",
+      "pin": "fine_code[4]",
+      "net": "FINE_CODE[4]",
+      "pins": [
+        {
+          "pin": "fine_code[4]",
+          "level": 1,
+          "xy": [
+            232640,
+            152280
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "fine_code[4]",
+        "level": 1,
+        "xy": [
+          232640,
+          152280
+        ]
+      }
+    },
+    {
+      "block": "tx",
+      "pin": "fine_code[5]",
+      "net": "FINE_CODE[5]",
+      "pins": [
+        {
+          "pin": "fine_code[5]",
+          "level": 1,
+          "xy": [
+            269600,
+            152280
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "fine_code[5]",
+        "level": 1,
+        "xy": [
+          269600,
+          152280
+        ]
+      }
+    },
+    {
+      "block": "tx",
+      "pin": "fine_code[6]",
+      "net": "FINE_CODE[6]",
+      "pins": [
+        {
+          "pin": "fine_code[6]",
+          "level": 1,
+          "xy": [
+            268480,
+            152280
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "fine_code[6]",
+        "level": 1,
+        "xy": [
+          268480,
+          152280
+        ]
+      }
+    },
+    {
+      "block": "tx",
+      "pin": "fine_code[7]",
+      "net": "FINE_CODE[7]",
+      "pins": [
+        {
+          "pin": "fine_code[7]",
+          "level": 1,
+          "xy": [
+            244960,
+            152280
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "fine_code[7]",
+        "level": 1,
+        "xy": [
+          244960,
+          152280
+        ]
+      }
+    },
+    {
+      "block": "divider",
+      "pin": "VDD",
+      "net": "VDD",
+      "pins": [
+        {
+          "pin": "VDD",
+          "level": 3,
+          "xy": [
+            316240,
+            183360
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 3,
+          "xy": [
+            291240,
+            183360
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 4,
+          "xy": [
+            309760,
+            189840
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 4,
+          "xy": [
+            309760,
+            164840
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "VDD",
+        "level": 4,
+        "xy": [
+          309760,
+          164840
+        ]
+      }
+    },
+    {
+      "block": "divider",
+      "pin": "VSS",
+      "net": "VSS",
+      "pins": [
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            319540,
+            183360
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            294540,
+            183360
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 4,
+          "xy": [
+            309760,
+            193140
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 4,
+          "xy": [
+            309760,
+            168140
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "VSS",
+        "level": 4,
+        "xy": [
+          309760,
+          168140
+        ]
+      }
+    },
+    {
+      "block": "divider",
+      "pin": "rst_n",
+      "net": "RST_N",
+      "pins": [
+        {
+          "pin": "rst_n",
+          "level": 1,
+          "xy": [
+            302200,
+            152280
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "rst_n",
+        "level": 1,
+        "xy": [
+          302200,
+          152280
+        ]
+      }
+    },
+    {
+      "block": "divider",
+      "pin": "clk_prescaled",
+      "net": "PRESCALED",
+      "pins": [
+        {
+          "pin": "clk_prescaled",
+          "level": 2,
+          "xy": [
+            284280,
+            197080
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "clk_prescaled",
+        "level": 2,
+        "xy": [
+          284280,
+          197080
+        ]
+      }
+    },
+    {
+      "block": "divider",
+      "pin": "clk_feedback",
+      "net": "FB_1M",
+      "pins": [
+        {
+          "pin": "clk_feedback",
+          "level": 2,
+          "xy": [
+            284280,
+            178040
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "clk_feedback",
+        "level": 2,
+        "xy": [
+          284280,
+          178040
+        ]
+      }
+    },
+    {
+      "block": "divider",
+      "pin": "modulus_33",
+      "net": "MC",
+      "pins": [
+        {
+          "pin": "modulus_33",
+          "level": 2,
+          "xy": [
+            335560,
+            170200
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "modulus_33",
+        "level": 2,
+        "xy": [
+          335560,
+          170200
+        ]
+      }
+    },
+    {
+      "block": "divider",
+      "pin": "cfg_divider[0]",
+      "net": "CFG[0]",
+      "pins": [
+        {
+          "pin": "cfg_divider[0]",
+          "level": 2,
+          "xy": [
+            335560,
+            185880
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "cfg_divider[0]",
+        "level": 2,
+        "xy": [
+          335560,
+          185880
+        ]
+      }
+    },
+    {
+      "block": "divider",
+      "pin": "cfg_divider[1]",
+      "net": "CFG[1]",
+      "pins": [
+        {
+          "pin": "cfg_divider[1]",
+          "level": 1,
+          "xy": [
+            319000,
+            214760
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "cfg_divider[1]",
+        "level": 1,
+        "xy": [
+          319000,
+          214760
+        ]
+      }
+    },
+    {
+      "block": "divider",
+      "pin": "cfg_divider[2]",
+      "net": "CFG[2]",
+      "pins": [
+        {
+          "pin": "cfg_divider[2]",
+          "level": 1,
+          "xy": [
+            320120,
+            214760
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "cfg_divider[2]",
+        "level": 1,
+        "xy": [
+          320120,
+          214760
+        ]
+      }
+    },
+    {
+      "block": "divider",
+      "pin": "cfg_divider[3]",
+      "net": "CFG[3]",
+      "pins": [
+        {
+          "pin": "cfg_divider[3]",
+          "level": 2,
+          "xy": [
+            335560,
+            192600
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "cfg_divider[3]",
+        "level": 2,
+        "xy": [
+          335560,
+          192600
+        ]
+      }
+    },
+    {
+      "block": "divider",
+      "pin": "cfg_divider[4]",
+      "net": "CFG[4]",
+      "pins": [
+        {
+          "pin": "cfg_divider[4]",
+          "level": 2,
+          "xy": [
+            335560,
+            184760
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "cfg_divider[4]",
+        "level": 2,
+        "xy": [
+          335560,
+          184760
+        ]
+      }
+    },
+    {
+      "block": "divider",
+      "pin": "cfg_divider[5]",
+      "net": "CFG[5]",
+      "pins": [
+        {
+          "pin": "cfg_divider[5]",
+          "level": 2,
+          "xy": [
+            284280,
+            187000
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "cfg_divider[5]",
+        "level": 2,
+        "xy": [
+          284280,
+          187000
+        ]
+      }
+    },
+    {
+      "block": "prescaler",
+      "pin": "VDD",
+      "net": "VDD",
+      "pins": [
+        {
+          "pin": "VDD",
+          "level": 3,
+          "xy": [
+            345845,
+            162350
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "VDD",
+        "level": 3,
+        "xy": [
+          345845,
+          162350
+        ]
+      }
+    },
+    {
+      "block": "prescaler",
+      "pin": "VSS",
+      "net": "VSS",
+      "pins": [
+        {
+          "pin": "VSS",
+          "level": 4,
+          "xy": [
+            377345,
+            162350
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "VSS",
+        "level": 4,
+        "xy": [
+          377345,
+          162350
+        ]
+      }
+    },
+    {
+      "block": "prescaler",
+      "pin": "CLK_IN",
+      "net": "CORE_CLK",
+      "pins": [
+        {
+          "pin": "CLK_IN",
+          "level": 1,
+          "xy": [
+            351065,
+            168450
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "CLK_IN",
+        "level": 1,
+        "xy": [
+          351065,
+          168450
+        ]
+      }
+    },
+    {
+      "block": "prescaler",
+      "pin": "MC",
+      "net": "MC",
+      "pins": [
+        {
+          "pin": "MC",
+          "level": 1,
+          "xy": [
+            353665,
+            171100
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "MC",
+        "level": 1,
+        "xy": [
+          353665,
+          171100
+        ]
+      }
+    },
+    {
+      "block": "prescaler",
+      "pin": "CLK_OUT",
+      "net": "PRESCALED",
+      "pins": [
+        {
+          "pin": "CLK_OUT",
+          "level": 2,
+          "xy": [
+            362700,
+            164780
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "CLK_OUT",
+        "level": 2,
+        "xy": [
+          362700,
+          164780
+        ]
+      }
+    },
+    {
+      "block": "pfd",
+      "pin": "VDD",
+      "net": "VDD",
+      "pins": [
+        {
+          "pin": "VDD",
+          "level": 3,
+          "xy": [
+            438750,
+            158910
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "VDD",
+        "level": 3,
+        "xy": [
+          438750,
+          158910
+        ]
+      }
+    },
+    {
+      "block": "pfd",
+      "pin": "VSS",
+      "net": "VSS",
+      "pins": [
+        {
+          "pin": "VSS",
+          "level": 4,
+          "xy": [
+            449750,
+            152460
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "VSS",
+        "level": 4,
+        "xy": [
+          449750,
+          152460
+        ]
+      }
+    },
+    {
+      "block": "pfd",
+      "pin": "F_REF",
+      "net": "REF_1M",
+      "pins": [
+        {
+          "pin": "F_REF",
+          "level": 1,
+          "xy": [
+            438640,
+            157440
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "F_REF",
+        "level": 1,
+        "xy": [
+          438640,
+          157440
+        ]
+      }
+    },
+    {
+      "block": "pfd",
+      "pin": "F_VCO",
+      "net": "FB_1M",
+      "pins": [
+        {
+          "pin": "F_VCO",
+          "level": 2,
+          "xy": [
+            449960,
+            157440
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "F_VCO",
+        "level": 2,
+        "xy": [
+          449960,
+          157440
+        ]
+      }
+    },
+    {
+      "block": "pfd",
+      "pin": "UPb",
+      "net": "UPB",
+      "pins": [
+        {
+          "pin": "UPb",
+          "level": 0,
+          "xy": [
+            447450,
+            155810
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "UPb",
+        "level": 0,
+        "xy": [
+          447450,
+          155810
+        ]
+      }
+    },
+    {
+      "block": "pfd",
+      "pin": "DN",
+      "net": "DN",
+      "pins": [
+        {
+          "pin": "DN",
+          "level": 1,
+          "xy": [
+            444300,
+            154860
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "DN",
+        "level": 1,
+        "xy": [
+          444300,
+          154860
+        ]
+      }
+    },
+    {
+      "block": "pump",
+      "pin": "VDD",
+      "net": "VDD",
+      "pins": [
+        {
+          "pin": "VDD",
+          "level": 3,
+          "xy": [
+            466560,
+            161960
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "VDD",
+        "level": 3,
+        "xy": [
+          466560,
+          161960
+        ]
+      }
+    },
+    {
+      "block": "pump",
+      "pin": "VSS",
+      "net": "VSS",
+      "pins": [
+        {
+          "pin": "VSS",
+          "level": 4,
+          "xy": [
+            458560,
+            152460
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "VSS",
+        "level": 4,
+        "xy": [
+          458560,
+          152460
+        ]
+      }
+    },
+    {
+      "block": "pump",
+      "pin": "UPb",
+      "net": "UPB",
+      "pins": [
+        {
+          "pin": "UPb",
+          "level": 1,
+          "xy": [
+            464810,
+            159960
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "UPb",
+        "level": 1,
+        "xy": [
+          464810,
+          159960
+        ]
+      }
+    },
+    {
+      "block": "pump",
+      "pin": "DN",
+      "net": "DN",
+      "pins": [
+        {
+          "pin": "DN",
+          "level": 1,
+          "xy": [
+            465090,
+            154110
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "DN",
+        "level": 1,
+        "xy": [
+          465090,
+          154110
+        ]
+      }
+    },
+    {
+      "block": "pump",
+      "pin": "IBIAS",
+      "net": "CP_IBIAS",
+      "pins": [
+        {
+          "pin": "IBIAS",
+          "level": 0,
+          "xy": [
+            462810,
+            156250
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "IBIAS",
+        "level": 0,
+        "xy": [
+          462810,
+          156250
+        ]
+      }
+    },
+    {
+      "block": "pump",
+      "pin": "OUT",
+      "net": "VCTRL",
+      "pins": [
+        {
+          "pin": "OUT",
+          "level": 0,
+          "xy": [
+            465860,
+            157660
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "OUT",
+        "level": 0,
+        "xy": [
+          465860,
+          157660
+        ]
+      }
+    },
+    {
+      "block": "res",
+      "pin": "P",
+      "net": "VCTRL",
+      "pins": [
+        {
+          "pin": "P",
+          "level": 0,
+          "xy": [
+            479710,
+            148700
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "P",
+        "level": 0,
+        "xy": [
+          479710,
+          148700
+        ]
+      }
+    },
+    {
+      "block": "res",
+      "pin": "N",
+      "net": "LF_RZ",
+      "pins": [
+        {
+          "pin": "N",
+          "level": 0,
+          "xy": [
+            568425,
+            148700
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "N",
+        "level": 0,
+        "xy": [
+          568425,
+          148700
+        ]
+      }
+    },
+    {
+      "block": "res",
+      "pin": "B",
+      "net": "VSS",
+      "pins": [
+        {
+          "pin": "B",
+          "level": 0,
+          "xy": [
+            478340,
+            148700
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "B",
+        "level": 0,
+        "xy": [
+          478340,
+          148700
+        ]
+      }
+    },
+    {
+      "block": "c1",
+      "pin": "TOP",
+      "net": "VSS",
+      "pins": [
+        {
+          "pin": "TOP",
+          "level": 5,
+          "xy": [
+            518700,
+            152650
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "TOP",
+        "level": 5,
+        "xy": [
+          518700,
+          152650
+        ]
+      }
+    },
+    {
+      "block": "c1",
+      "pin": "BOTTOM",
+      "net": "VCTRL",
+      "pins": [
+        {
+          "pin": "BOTTOM",
+          "level": 5,
+          "xy": [
+            550125,
+            185725
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "BOTTOM",
+        "level": 5,
+        "xy": [
+          550125,
+          185725
+        ]
+      }
+    },
+    {
+      "block": "c2_0",
+      "pin": "TOP",
+      "net": "VSS",
+      "pins": [
+        {
+          "pin": "TOP",
+          "level": 5,
+          "xy": [
+            562700,
+            152650
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "TOP",
+        "level": 5,
+        "xy": [
+          562700,
+          152650
+        ]
+      }
+    },
+    {
+      "block": "c2_0",
+      "pin": "BOTTOM",
+      "net": "LF_RZ",
+      "pins": [
+        {
+          "pin": "BOTTOM",
+          "level": 5,
+          "xy": [
+            678300,
+            254995
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "BOTTOM",
+        "level": 5,
+        "xy": [
+          678300,
+          254995
+        ]
+      }
+    },
+    {
+      "block": "c2_1",
+      "pin": "TOP",
+      "net": "VSS",
+      "pins": [
+        {
+          "pin": "TOP",
+          "level": 5,
+          "xy": [
+            684700,
+            152650
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "TOP",
+        "level": 5,
+        "xy": [
+          684700,
+          152650
+        ]
+      }
+    },
+    {
+      "block": "c2_1",
+      "pin": "BOTTOM",
+      "net": "LF_RZ",
+      "pins": [
+        {
+          "pin": "BOTTOM",
+          "level": 5,
+          "xy": [
+            800300,
+            254995
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "BOTTOM",
+        "level": 5,
+        "xy": [
+          800300,
+          254995
+        ]
+      }
+    },
+    {
+      "block": "c2_2",
+      "pin": "TOP",
+      "net": "VSS",
+      "pins": [
+        {
+          "pin": "TOP",
+          "level": 5,
+          "xy": [
+            806700,
+            152650
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "TOP",
+        "level": 5,
+        "xy": [
+          806700,
+          152650
+        ]
+      }
+    },
+    {
+      "block": "c2_2",
+      "pin": "BOTTOM",
+      "net": "LF_RZ",
+      "pins": [
+        {
+          "pin": "BOTTOM",
+          "level": 5,
+          "xy": [
+            922300,
+            254995
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "BOTTOM",
+        "level": 5,
+        "xy": [
+          922300,
+          254995
+        ]
+      }
+    },
+    {
+      "block": "c2_3",
+      "pin": "TOP",
+      "net": "VSS",
+      "pins": [
+        {
+          "pin": "TOP",
+          "level": 5,
+          "xy": [
+            928700,
+            152650
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "TOP",
+        "level": 5,
+        "xy": [
+          928700,
+          152650
+        ]
+      }
+    },
+    {
+      "block": "c2_3",
+      "pin": "BOTTOM",
+      "net": "LF_RZ",
+      "pins": [
+        {
+          "pin": "BOTTOM",
+          "level": 5,
+          "xy": [
+            1044300,
+            254995
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "BOTTOM",
+        "level": 5,
+        "xy": [
+          1044300,
+          254995
+        ]
+      }
+    },
+    {
+      "block": "c2_4",
+      "pin": "TOP",
+      "net": "VSS",
+      "pins": [
+        {
+          "pin": "TOP",
+          "level": 5,
+          "xy": [
+            562700,
+            262650
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "TOP",
+        "level": 5,
+        "xy": [
+          562700,
+          262650
+        ]
+      }
+    },
+    {
+      "block": "c2_4",
+      "pin": "BOTTOM",
+      "net": "LF_RZ",
+      "pins": [
+        {
+          "pin": "BOTTOM",
+          "level": 5,
+          "xy": [
+            678300,
+            364995
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "BOTTOM",
+        "level": 5,
+        "xy": [
+          678300,
+          364995
+        ]
+      }
+    },
+    {
+      "block": "c2_5",
+      "pin": "TOP",
+      "net": "VSS",
+      "pins": [
+        {
+          "pin": "TOP",
+          "level": 5,
+          "xy": [
+            684700,
+            262650
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "TOP",
+        "level": 5,
+        "xy": [
+          684700,
+          262650
+        ]
+      }
+    },
+    {
+      "block": "c2_5",
+      "pin": "BOTTOM",
+      "net": "LF_RZ",
+      "pins": [
+        {
+          "pin": "BOTTOM",
+          "level": 5,
+          "xy": [
+            800300,
+            364995
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "BOTTOM",
+        "level": 5,
+        "xy": [
+          800300,
+          364995
+        ]
+      }
+    },
+    {
+      "block": "c2_6",
+      "pin": "TOP",
+      "net": "VSS",
+      "pins": [
+        {
+          "pin": "TOP",
+          "level": 5,
+          "xy": [
+            806700,
+            262650
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "TOP",
+        "level": 5,
+        "xy": [
+          806700,
+          262650
+        ]
+      }
+    },
+    {
+      "block": "c2_6",
+      "pin": "BOTTOM",
+      "net": "LF_RZ",
+      "pins": [
+        {
+          "pin": "BOTTOM",
+          "level": 5,
+          "xy": [
+            922300,
+            364995
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "BOTTOM",
+        "level": 5,
+        "xy": [
+          922300,
+          364995
+        ]
+      }
+    },
+    {
+      "block": "c2_7",
+      "pin": "TOP",
+      "net": "VSS",
+      "pins": [
+        {
+          "pin": "TOP",
+          "level": 5,
+          "xy": [
+            928700,
+            262650
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "TOP",
+        "level": 5,
+        "xy": [
+          928700,
+          262650
+        ]
+      }
+    },
+    {
+      "block": "c2_7",
+      "pin": "BOTTOM",
+      "net": "LF_RZ",
+      "pins": [
+        {
+          "pin": "BOTTOM",
+          "level": 5,
+          "xy": [
+            1044300,
+            364995
+          ]
+        }
+      ],
+      "selected_pin": {
+        "pin": "BOTTOM",
+        "level": 5,
+        "xy": [
+          1044300,
+          364995
+        ]
+      }
+    },
+    {
+      "block": "vco",
+      "pin": "VDD",
+      "net": "VDD_VCO",
+      "pins": [
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            403900,
+            152670
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            403900,
+            161650
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            403900,
+            162670
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            403900,
+            171650
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            404800,
+            152670
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            404800,
+            161650
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            404800,
+            162670
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            404800,
+            171650
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            404860,
+            152670
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            404860,
+            161650
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            404860,
+            162670
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            404860,
+            171650
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            405700,
+            152670
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            405700,
+            161650
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            405700,
+            162670
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            405700,
+            171650
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            407360,
+            162110
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            407410,
+            152410
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            407410,
+            171910
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            409000,
+            152670
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            409000,
+            161650
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            409000,
+            162670
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            409000,
+            171650
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            409900,
+            152670
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            409900,
+            161650
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            409900,
+            162670
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            409900,
+            171650
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            409960,
+            152670
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            409960,
+            161650
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            409960,
+            162670
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            409960,
+            171650
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            410800,
+            152670
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            410800,
+            161650
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            410800,
+            162670
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 0,
+          "xy": [
+            410800,
+            171650
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            404870,
+            161700
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            404870,
+            162160
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            404870,
+            162600
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            404910,
+            152460
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            404910,
+            153360
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            404910,
+            154135
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            404910,
+            154260
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            404910,
+            155160
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            404910,
+            171610
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            405810,
+            152460
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            406710,
+            152460
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            407360,
+            162110
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            407420,
+            152460
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            407610,
+            152460
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            408510,
+            152460
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            409410,
+            152460
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            409410,
+            169810
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            409410,
+            170710
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            409410,
+            170835
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            409410,
+            171610
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            409970,
+            161700
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            409970,
+            162160
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 1,
+          "xy": [
+            409970,
+            162600
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            404880,
+            155910
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            404880,
+            156810
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            404880,
+            157710
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            404880,
+            157810
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            404880,
+            158610
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            404880,
+            159510
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            404930,
+            161210
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            404930,
+            161510
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            407360,
+            162110
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            408830,
+            162610
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            409530,
+            162610
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            409730,
+            162610
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            409730,
+            164410
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            409730,
+            165310
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            409730,
+            166160
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            409730,
+            166210
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            409730,
+            167110
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            409730,
+            168010
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 2,
+          "xy": [
+            409730,
+            168910
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 3,
+          "xy": [
+            404880,
+            159810
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 3,
+          "xy": [
+            404880,
+            160460
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 3,
+          "xy": [
+            404880,
+            160710
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 3,
+          "xy": [
+            406030,
+            161910
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 3,
+          "xy": [
+            406030,
+            162210
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 3,
+          "xy": [
+            406930,
+            161910
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 3,
+          "xy": [
+            406930,
+            162210
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 3,
+          "xy": [
+            407380,
+            161910
+          ]
+        },
+        {
+          "pin": "VDD",
+          "level": 3,
+          "xy": [
+            407380,
+            162210
+          ]
+        }
+      ],
+      "macro_probe": {
+        "level": 0,
+        "xy": [
+          407360,
+          162110
+        ]
+      },
+      "selected_pin": {
+        "pin": "VDD",
+        "level": 3,
+        "xy": [
+          404880,
+          159810
+        ]
+      }
+    },
+    {
+      "block": "vco",
+      "pin": "VBUF_DIFF",
+      "net": "VDD",
+      "pins": [
+        {
+          "pin": "VBUF_DIFF",
+          "level": 0,
+          "xy": [
+            403090,
+            180560
+          ]
+        }
+      ],
+      "macro_probe": {
+        "level": 0,
+        "xy": [
+          403090,
+          180560
+        ]
+      },
+      "selected_pin": {
+        "pin": "VBUF_DIFF",
+        "level": 0,
+        "xy": [
+          403090,
+          180560
+        ]
+      }
+    },
+    {
+      "block": "vco",
+      "pin": "VBUF_DOUBLER",
+      "net": "VDD",
+      "pins": [
+        {
+          "pin": "VBUF_DOUBLER",
+          "level": 0,
+          "xy": [
+            390650,
+            169050
+          ]
+        }
+      ],
+      "macro_probe": {
+        "level": 0,
+        "xy": [
+          390650,
+          169050
+        ]
+      },
+      "selected_pin": {
+        "pin": "VBUF_DOUBLER",
+        "level": 0,
+        "xy": [
+          390650,
+          169050
+        ]
+      }
+    },
+    {
+      "block": "vco",
+      "pin": "VSS",
+      "net": "VSS",
+      "pins": [
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            382650,
+            165370
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            384630,
+            165360
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            386650,
+            165370
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            388630,
+            165360
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            390480,
+            159760
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            390650,
+            165370
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            391850,
+            163660
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            392990,
+            159885
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            392990,
+            160785
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            392990,
+            161685
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            392990,
+            162585
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            392990,
+            163485
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            392990,
+            164385
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            392990,
+            165285
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            392990,
+            165630
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            392990,
+            166185
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            392990,
+            167085
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            392990,
+            167985
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            392990,
+            168885
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            392990,
+            169785
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            392990,
+            170685
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            393890,
+            159885
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            394790,
+            159885
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            395690,
+            159885
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            396590,
+            159885
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            397490,
+            159885
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            397510,
+            159885
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            398390,
+            159885
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            399290,
+            159885
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            400190,
+            159885
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            401090,
+            159885
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            401990,
+            159885
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            401990,
+            160785
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            401990,
+            161685
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            401990,
+            162585
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            401990,
+            163485
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            401990,
+            164385
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            401990,
+            165285
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            401990,
+            165630
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            401990,
+            166185
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            401990,
+            167085
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            401990,
+            167985
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            401990,
+            168885
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            401990,
+            169785
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            401990,
+            170685
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            402030,
+            157310
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            403630,
+            155420
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            403630,
+            165420
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            403635,
+            155420
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            403635,
+            165420
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            403815,
+            159050
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            403815,
+            169050
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            404010,
+            159050
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            404010,
+            169050
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            405615,
+            155270
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            405615,
+            165270
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            405810,
+            155270
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            405810,
+            165270
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            406180,
+            158900
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            406180,
+            168900
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            406185,
+            158900
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            406185,
+            168900
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            408630,
+            155420
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            408630,
+            165420
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            408635,
+            155420
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            408635,
+            165420
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            408815,
+            159050
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            408815,
+            169050
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            409010,
+            159050
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            409010,
+            169050
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            410615,
+            155270
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            410615,
+            165270
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            410810,
+            155270
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            410810,
+            165270
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            411180,
+            158900
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            411180,
+            168900
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            411185,
+            158900
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            411185,
+            168900
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 0,
+          "xy": [
+            412790,
+            167010
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            382650,
+            165370
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            384630,
+            165360
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            386650,
+            165370
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            388630,
+            165360
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            390480,
+            159760
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            390650,
+            165370
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            391850,
+            163660
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            401110,
+            159835
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            402080,
+            157270
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            402860,
+            157270
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            402980,
+            157270
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            403690,
+            165420
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            404010,
+            159050
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            404010,
+            169050
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            405810,
+            155270
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            405810,
+            165270
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            406130,
+            158900
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            406130,
+            168900
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            408690,
+            155420
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            408690,
+            165420
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            409010,
+            159050
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            409010,
+            169050
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            410810,
+            155270
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            410810,
+            165270
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            411130,
+            158900
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            411180,
+            167060
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            411180,
+            167955
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            411180,
+            167960
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            411180,
+            168860
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            411960,
+            167060
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 1,
+          "xy": [
+            412080,
+            167060
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            382650,
+            165370
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            384630,
+            165360
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            386650,
+            165370
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            388630,
+            165360
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            390480,
+            159760
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            390650,
+            165370
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            391850,
+            163660
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            401110,
+            159835
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            402030,
+            157310
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            403690,
+            155420
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            403690,
+            165420
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            404010,
+            159050
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            404010,
+            169050
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            405810,
+            165270
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            405860,
+            155310
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            406130,
+            158900
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            406180,
+            168950
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            406180,
+            168980
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            406760,
+            154410
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            407080,
+            168950
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            407080,
+            168980
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            407250,
+            154410
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            407570,
+            168950
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            407570,
+            168980
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            407660,
+            154410
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            407980,
+            168950
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            407980,
+            168980
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            408560,
+            154410
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            408560,
+            154890
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            408560,
+            155310
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            408690,
+            165420
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            408880,
+            168950
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            408880,
+            168980
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            409010,
+            159050
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            410810,
+            155270
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            410860,
+            158950
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            410860,
+            159850
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            410860,
+            160750
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            410860,
+            161650
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            410860,
+            162085
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            410860,
+            162550
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            410860,
+            163450
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            410860,
+            164350
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            410970,
+            158950
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            410970,
+            159850
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            410970,
+            160750
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            410970,
+            161650
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            410970,
+            162085
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            410970,
+            162550
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            410970,
+            163450
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            410970,
+            164350
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 2,
+          "xy": [
+            411130,
+            168900
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            390780,
+            158260
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            390780,
+            159160
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            390780,
+            160060
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            390780,
+            160960
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            390780,
+            161350
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            390780,
+            161860
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            390780,
+            162760
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            390780,
+            163660
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            390780,
+            164560
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            391680,
+            158260
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            391680,
+            163660
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            392330,
+            158260
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            392580,
+            158260
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            393480,
+            158260
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            394380,
+            158260
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            395280,
+            158260
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            396180,
+            158260
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            397080,
+            158260
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            397980,
+            158260
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            398880,
+            158260
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            399780,
+            158260
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            400680,
+            158260
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            401580,
+            157360
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            403740,
+            155320
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            403740,
+            165320
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404640,
+            155320
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404640,
+            156220
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404640,
+            157120
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404640,
+            157160
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404640,
+            158020
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404640,
+            158920
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404640,
+            165320
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404640,
+            166220
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404640,
+            167120
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404640,
+            167160
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404640,
+            168020
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404640,
+            168920
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404910,
+            155320
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404910,
+            156220
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404910,
+            157120
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404910,
+            157160
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404910,
+            158020
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404910,
+            158920
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404910,
+            165320
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404910,
+            166220
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404910,
+            167120
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404910,
+            167160
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404910,
+            168020
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            404910,
+            168920
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            405540,
+            155320
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            405540,
+            158920
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            405540,
+            165320
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            405540,
+            168920
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            408740,
+            155320
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            408740,
+            165320
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            409640,
+            155320
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            409640,
+            158920
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            409640,
+            165320
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            409640,
+            168920
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            409910,
+            155320
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            409910,
+            156220
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            409910,
+            157120
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            409910,
+            157160
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            409910,
+            158020
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            409910,
+            158920
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            409910,
+            165320
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            409910,
+            166220
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            409910,
+            167120
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            409910,
+            167160
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            409910,
+            168020
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            409910,
+            168920
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            410540,
+            155320
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            410540,
+            158920
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            410540,
+            165320
+          ]
+        },
+        {
+          "pin": "VSS",
+          "level": 3,
+          "xy": [
+            410540,
+            168920
+          ]
+        }
+      ],
+      "macro_probe": {
+        "level": 0,
+        "xy": [
+          402030,
+          157310
+        ]
+      },
+      "selected_pin": {
+        "pin": "VSS",
+        "level": 3,
+        "xy": [
+          403740,
+          155320
+        ]
+      }
+    },
+    {
+      "block": "vco",
+      "pin": "VTUNE",
+      "net": "VTUNE",
+      "pins": [
+        {
+          "pin": "VTUNE",
+          "level": 0,
+          "xy": [
+            395780,
+            175840
+          ]
+        }
+      ],
+      "macro_probe": {
+        "level": 0,
+        "xy": [
+          395780,
+          175840
+        ]
+      },
+      "selected_pin": {
+        "pin": "VTUNE",
+        "level": 0,
+        "xy": [
+          395780,
+          175840
+        ]
+      }
+    },
+    {
+      "block": "vco",
+      "pin": "TAIL_BIAS",
+      "net": "TAIL_BIAS",
+      "pins": [
+        {
+          "pin": "TAIL_BIAS",
+          "level": 0,
+          "xy": [
+            406120,
+            173840
+          ]
+        }
+      ],
+      "macro_probe": {
+        "level": 0,
+        "xy": [
+          406120,
+          173840
+        ]
+      },
+      "selected_pin": {
+        "pin": "TAIL_BIAS",
+        "level": 0,
+        "xy": [
+          406120,
+          173840
+        ]
+      }
+    },
+    {
+      "block": "vco",
+      "pin": "RF_OUT",
+      "net": "RF_OUT",
+      "pins": [
+        {
+          "pin": "RF_OUT",
+          "level": 0,
+          "xy": [
+            382650,
+            166450
+          ]
+        }
+      ],
+      "macro_probe": {
+        "level": 0,
+        "xy": [
+          382650,
+          166450
+        ]
+      },
+      "selected_pin": {
+        "pin": "RF_OUT",
+        "level": 0,
+        "xy": [
+          382650,
+          166450
+        ]
+      }
+    },
+    {
+      "block": "vco",
+      "pin": "CORE_CLK",
+      "net": "CORE_CLK",
+      "pins": [
+        {
+          "pin": "CORE_CLK",
+          "level": 0,
+          "xy": [
+            400170,
+            176650
+          ]
+        }
+      ],
+      "macro_probe": {
+        "level": 0,
+        "xy": [
+          400170,
+          176650
+        ]
+      },
+      "selected_pin": {
+        "pin": "CORE_CLK",
+        "level": 0,
+        "xy": [
+          400170,
+          176650
+        ]
+      }
+    }
+  ],
+  "pins": {
+    "CFG[0]": {
+      "level": 5,
+      "xy": [
+        335560,
+        185880
+      ]
+    },
+    "CFG[1]": {
+      "level": 5,
+      "xy": [
+        319000,
+        214760
+      ]
+    },
+    "CFG[2]": {
+      "level": 5,
+      "xy": [
+        320520,
+        214760
+      ]
+    },
+    "CFG[3]": {
+      "level": 5,
+      "xy": [
+        335560,
+        192600
+      ]
+    },
+    "CFG[4]": {
+      "level": 5,
+      "xy": [
+        335560,
+        184360
+      ]
+    },
+    "CFG[5]": {
+      "level": 5,
+      "xy": [
+        284280,
+        187000
+      ]
+    },
+    "REF_1M": {
+      "level": 5,
+      "xy": [
+        438640,
+        157440
+      ]
+    },
+    "CP_IBIAS": {
+      "level": 5,
+      "xy": [
+        463610,
+        156250
+      ]
+    },
+    "AIR_BIT": {
+      "level": 5,
+      "xy": [
+        274720,
+        319160
+      ]
+    },
+    "CLK_8M": {
+      "level": 5,
+      "xy": [
+        5280,
+        435640
+      ]
+    },
+    "CODE_VALID": {
+      "level": 5,
+      "xy": [
+        274720,
+        378520
+      ]
+    },
+    "FINE_CODE[0]": {
+      "level": 5,
+      "xy": [
+        256160,
+        152280
+      ]
+    },
+    "FINE_CODE[1]": {
+      "level": 5,
+      "xy": [
+        267360,
+        152280
+      ]
+    },
+    "FINE_CODE[2]": {
+      "level": 5,
+      "xy": [
+        231520,
+        152280
+      ]
+    },
+    "FINE_CODE[3]": {
+      "level": 5,
+      "xy": [
+        230000,
+        152280
+      ]
+    },
+    "FINE_CODE[4]": {
+      "level": 5,
+      "xy": [
+        233040,
+        152280
+      ]
+    },
+    "FINE_CODE[5]": {
+      "level": 5,
+      "xy": [
+        269600,
+        152280
+      ]
+    },
+    "FINE_CODE[6]": {
+      "level": 5,
+      "xy": [
+        268480,
+        150680
+      ]
+    },
+    "FINE_CODE[7]": {
+      "level": 5,
+      "xy": [
+        244960,
+        152080
+      ]
+    },
+    "SYM_STROBE": {
+      "level": 5,
+      "xy": [
+        274720,
+        377000
+      ]
+    },
+    "UART_RX": {
+      "level": 5,
+      "xy": [
+        25440,
+        451720
+      ]
+    },
+    "RF_OUT": {
+      "level": 5,
+      "xy": [
+        382650,
+        166450
+      ]
+    },
+    "TAIL_BIAS": {
+      "level": 5,
+      "xy": [
+        406120,
+        173840
+      ]
+    },
+    "VTUNE": {
+      "level": 5,
+      "xy": [
+        394780,
+        175840
+      ]
+    },
+    "VDD_VCO": {
+      "level": 5,
+      "xy": [
+        404880,
+        159810
+      ]
+    },
+    "VCTRL": {
+      "level": 4,
+      "xy": [
+        464460,
+        100000
+      ]
+    },
+    "VSS": {
+      "level": 4,
+      "xy": [
+        136160,
+        116000
+      ]
+    },
+    "RST_N": {
+      "level": 4,
+      "xy": [
+        272720,
+        84000
+      ]
+    },
+    "VDD": {
+      "level": 4,
+      "xy": [
+        137960,
+        108000
+      ]
+    }
+  },
+  "sources": {
+    "tx": {
+      "path": "tapeout/ble_tx_uart/gds/ble_tx_uart.gds",
+      "sha256": "6d3a942b6f74986a9d27c20aadb7dea04f9b60dd6e8a8a56f35aff3934aa82ff"
+    },
+    "divider": {
+      "path": "PLL/analog/integer_n_divider/ble_feedback_divider.gds",
+      "sha256": "5b166bb1f24248ad8c8b979ebffffe7ed37632c66c4c3fd8ea6c8b768dee4180"
+    },
+    "prescaler": {
+      "path": "PLL/analog/prescaler/32_33_Prescaler_fixed.gds",
+      "sha256": "defe7df1eb8f8178aabe3225ecd2f2eaadcc129b89c7b5ffdde26fa3bdc18113"
+    },
+    "vco": {
+      "path": "/foss/designs/Diff_VCO_Second_Layout/receiver_resized_pex_c511bd6b/source_resized_vco.gds",
+      "sha256": "c511bd6b4920a4184eafe7369277513bb08df95a672a847ac927ffe979c2ac10"
+    },
+    "pfd": {
+      "path": "PLL/analog/phase_detector/Phase_Detector_FE_fixed.gds",
+      "sha256": "0faacb21e079967f17b309b780bc4d661a11efae0371a1be0643f376f0fcdb8a"
+    },
+    "pump": {
+      "path": "PLL/analog/charge_pump/Charge_Pump_FE_fixed.gds",
+      "sha256": "c41459fea2827a838a4e5092f8083a201deced445eac65f9e25b18500fefbe51"
+    }
+  },
+  "clock_route": {
+    "length_um": 57.305,
+    "path_dbu": [
+      [
+        351065,
+        168450,
+        1
+      ],
+      [
+        351065,
+        168450,
+        2
+      ],
+      [
+        351065,
+        168450,
+        3
+      ],
+      [
+        351465,
+        168450,
+        3
+      ],
+      [
+        351465,
+        168450,
+        4
+      ],
+      [
+        351465,
+        168450,
+        5
+      ],
+      [
+        351465,
+        174050,
+        5
+      ],
+      [
+        400170,
+        174050,
+        5
+      ],
+      [
+        400170,
+        176650,
+        5
+      ],
+      [
+        400170,
+        176650,
+        4
+      ],
+      [
+        400170,
+        176650,
+        3
+      ],
+      [
+        400170,
+        176650,
+        2
+      ],
+      [
+        400170,
+        176650,
+        1
+      ],
+      [
+        400170,
+        176650,
+        0
+      ]
+    ],
+    "via_count": 9
+  },
+  "interface_connectivity": {
+    "pass": true,
+    "interface_nets": 36,
+    "tested_points": 111,
+    "opens": [],
+    "shorts": []
+  }
+}
