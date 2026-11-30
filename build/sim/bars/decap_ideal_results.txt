@@ -1,0 +1,49 @@
+Bond-wire runs on the new layout (main 993cc34, extracted at the pins, pex_rf8_pads): 1.2 nH bond wires on vdd and vss (unless
+noted), board 0.1 uF + 10 uF (assumed parasitics), an IDEAL on-chip capacitor (0.5 ohm unless noted) at the PA driver chain.
+Lines are quickres.py output; withdrawn runs (VCOFORCE, VCOOFF=1..4) are left out.
+
+--- TT, VCO running (25 ns; s8_board_c100: 210 ns; none: 12 ns)
+trial12ns/chk_board: VDD_VCO 2.78 V, chain supply 2.39 .. 4.28 V; per 2 ns: ripple 1827 1789 1887 mVpp, output 475 483 473 mV; PA ground 1134 mVpp; 2xCORE_CLK 2.920, output 1.810 GHz -> OSCILLATES (output does not follow the VCO)
+q_tt_c20: VDD_VCO 2.20 V, chain supply 2.94 .. 3.65 V; per 2 ns: ripple 459 494 546 612 668 690 704 mVpp, output 618 585 498 410 388 270 320 mV; PA ground 722 mVpp; 2xCORE_CLK 2.220, output 1.578 GHz -> OSCILLATES (output does not follow the VCO)
+q_tt_c30: VDD_VCO 2.05 V, chain supply 3.24 .. 3.33 V; per 2 ns: ripple 94 78 69 63 67 63 59 mVpp, output 733 718 704 696 691 688 684 mV; PA ground 877 mVpp; 2xCORE_CLK 2.000, output 2.002 GHz -> output FOLLOWS the VCO
+q_tt_c50: VDD_VCO 2.05 V, chain supply 3.27 .. 3.31 V; per 2 ns: ripple 40 35 35 34 31 30 31 mVpp, output 729 715 701 691 685 683 681 mV; PA ground 848 mVpp; 2xCORE_CLK 2.002, output 2.002 GHz -> output FOLLOWS the VCO
+q_tt_c100_r2: VDD_VCO 2.05 V, chain supply 3.26 .. 3.31 V; per 2 ns: ripple 44 43 42 40 40 39 39 mVpp, output 724 710 696 687 681 679 676 mV; PA ground 845 mVpp; 2xCORE_CLK 2.002, output 2.002 GHz -> output FOLLOWS the VCO
+s8_board_c100: VDD_VCO 2.29 V, chain supply 3.28 .. 3.29 V; per 2 ns: ripple 13 12 13 12 13 12 13 13 12 12 12 12 12 11 11 11 11 11 11 11 11 11 11 11 10 11 10 10 11 10 11 10 11 10 10 10 11 10 10 10 10 10 10 11 10 10 10 10 10 10 10 10 10 9 9 10 10 10 10 10 10 9 mVpp, output 600 598 596 594 592 591 589 588 586 583 582 580 579 577 575 574 573 571 569 568 566 565 564 562 561 559 558 557 555 554 553 551 550 549 548 547 546 544 543 542 541 540 539 538 537 536 535 534 533 532 531 530 530 528 528 527 526 525 524 523 523 522 mV; PA ground 709 mVpp; 2xCORE_CLK 2.335, output 2.330 GHz -> output FOLLOWS the VCO
+--- FF/-40, VCO near channel 37 (VCOCLAMP 1.8226 V)
+qc_ff_c30: VDD_VCO 1.82 V, chain supply 3.25 .. 3.31 V; per 2 ns: ripple 60 48 45 36 28 34 28 mVpp, output 560 554 555 554 552 552 552 mV; PA ground 709 mVpp; 2xCORE_CLK 2.441, output 2.437 GHz -> output FOLLOWS the VCO
+qc_ff_c50: VDD_VCO 1.82 V, chain supply 3.27 .. 3.29 V; per 2 ns: ripple 22 21 16 16 17 16 15 mVpp, output 551 551 551 550 550 551 551 mV; PA ground 656 mVpp; 2xCORE_CLK 2.439, output 2.439 GHz -> output FOLLOWS the VCO
+qc_ff_c100: VDD_VCO 1.82 V, chain supply 3.27 .. 3.29 V; per 2 ns: ripple 11 10 10 10 10 10 9 mVpp, output 550 550 550 550 549 550 550 mV; PA ground 651 mVpp; 2xCORE_CLK 2.441, output 2.437 GHz -> output FOLLOWS the VCO
+--- 50 pF: 3 nH bond wires; 2 ohm in series
+g_tt_c50_3nH: VDD_VCO 2.05 V, chain supply 3.26 .. 3.31 V; per 2 ns: ripple 47 37 36 33 31 31 30 mVpp, output 544 533 522 515 509 507 503 mV; PA ground 1212 mVpp; 2xCORE_CLK 1.994, output 1.993 GHz -> output FOLLOWS the VCO
+g_ff_c50_3nH: VDD_VCO 1.82 V, chain supply 3.26 .. 3.30 V; per 2 ns: ripple 36 31 23 25 22 20 17 mVpp, output 391 392 391 391 391 391 391 mV; PA ground 902 mVpp; 2xCORE_CLK 2.441, output 2.439 GHz -> output FOLLOWS the VCO
+h_tt_c50_r2: VDD_VCO 2.05 V, chain supply 3.26 .. 3.31 V; per 2 ns: ripple 52 50 49 47 47 45 46 mVpp, output 725 712 698 688 683 680 678 mV; PA ground 839 mVpp; 2xCORE_CLK 2.004, output 2.002 GHz -> output FOLLOWS the VCO
+h_ff_c50_r2: VDD_VCO 1.82 V, chain supply 3.27 .. 3.30 V; per 2 ns: ripple 26 25 27 25 27 26 25 mVpp, output 550 550 550 550 550 550 550 mV; PA ground 646 mVpp; 2xCORE_CLK 2.439, output 2.437 GHz -> output FOLLOWS the VCO
+--- VCO held off (all eight outputs fixed, VCOOFF=5; offchk2.py, against the chip ground): the chain oscillates on its own
+== m_tt_off, 13 .. 25 ns, against the chip ground
+  VCO outputs: largest swing 0.1 mVpp (o1n) -> VCO IS OFF
+  chain input rf_drv1                swing   199.7 mVpp, mean  1.52 V   (0.41 GHz 102.3 mV; 0.29 GHz 17.2 mV; 0.53 GHz 16.8 mV)
+  doubler_k                          swing    29.7 mVpp, mean  0.31 V   (0.41 GHz 15.3 mV; 0.29 GHz 2.6 mV; 0.53 GHz 2.5 mV)
+  PA gate d1                         swing  3289.7 mVpp, mean  1.59 V   (0.41 GHz 1959.7 mV; 1.23 GHz 454.4 mV; 0.29 GHz 329.2 mV)
+  antenna output (board)             swing   494.9 mVpp, mean  0.00 V   (2.05 GHz 119.0 mV; 1.23 GHz 76.4 mV; 1.64 GHz 65.1 mV)
+  chain supply vchain - gpa          swing   238.4 mVpp, mean  3.28 V   (0.41 GHz 118.6 mV; 0.29 GHz 19.9 mV; 0.53 GHz 19.5 mV)
+  regulator ground - PA ground       swing     2.7 mVpp, mean  0.01 V   (0.41 GHz 1.1 mV; 0.29 GHz 0.2 mV; 0.53 GHz 0.2 mV)
+== m_ff_off, 13 .. 25 ns, against the chip ground
+  VCO outputs: largest swing 0.0 mVpp (o1n) -> VCO IS OFF
+  chain input rf_drv1                swing   165.6 mVpp, mean  1.53 V   (0.49 GHz 80.4 mV; 0.61 GHz 13.7 mV; 0.37 GHz 13.1 mV)
+  doubler_k                          swing    19.8 mVpp, mean  0.32 V   (0.49 GHz 10.3 mV; 0.61 GHz 1.7 mV; 0.37 GHz 1.7 mV)
+  PA gate d1                         swing  3288.4 mVpp, mean  1.57 V   (0.49 GHz 1952.6 mV; 1.46 GHz 423.1 mV; 0.61 GHz 332.4 mV)
+  antenna output (board)             swing   737.0 mVpp, mean  0.00 V   (1.46 GHz 154.8 mV; 1.95 GHz 143.9 mV; 0.49 GHz 97.7 mV)
+  chain supply vchain - gpa          swing   201.2 mVpp, mean  3.28 V   (0.49 GHz 93.0 mV; 0.61 GHz 15.8 mV; 0.37 GHz 15.1 mV)
+  regulator ground - PA ground       swing     0.6 mVpp, mean  0.00 V   (0.49 GHz 0.2 mV; 1.46 GHz 0.1 mV; 1.95 GHz 0.0 mV)
+== m_ff_off_c100, 13 .. 25 ns, against the chip ground
+  VCO outputs: largest swing 0.0 mVpp (o1n) -> VCO IS OFF
+  chain input rf_drv1                swing    64.0 mVpp, mean  1.52 V   (0.50 GHz 28.1 mV; 0.38 GHz 4.8 mV; 1.49 GHz 4.6 mV)
+  doubler_k                          swing     7.2 mVpp, mean  0.32 V   (0.50 GHz 3.4 mV; 1.98 GHz 0.7 mV; 0.38 GHz 0.6 mV)
+  PA gate d1                         swing  3286.5 mVpp, mean  1.54 V   (0.50 GHz 1926.7 mV; 1.49 GHz 383.1 mV; 0.38 GHz 329.1 mV)
+  antenna output (board)             swing   801.5 mVpp, mean  0.01 V   (1.98 GHz 167.0 mV; 1.49 GHz 155.6 mV; 0.50 GHz 99.5 mV)
+  chain supply vchain - gpa          swing    74.4 mVpp, mean  3.28 V   (0.50 GHz 32.3 mV; 0.38 GHz 5.5 mV; 0.62 GHz 5.2 mV)
+  regulator ground - PA ground       swing     0.4 mVpp, mean  0.00 V   (0.50 GHz 0.2 mV; 1.49 GHz 0.1 mV; 1.98 GHz 0.1 mV)
+--- VCO off for 10 ns, then released (VCOOFF=6): the VCO captures the chain
+r_tt_c50: VDD_VCO 2.07 V, chain supply 3.22 .. 3.37 V; per 2 ns: ripple 146 75 78 49 44 40 35 30 30 31 mVpp, output 685 693 698 696 690 684 679 673 669 666 mV; PA ground 835 mVpp; 2xCORE_CLK 2.033, output 2.028 GHz -> output FOLLOWS the VCO
+r_ff_c50: VDD_VCO 1.82 V, chain supply 3.24 .. 3.34 V; per 2 ns: ripple 105 45 38 25 22 16 17 16 17 17 mVpp, output 561 556 552 552 551 551 550 551 551 551 mV; PA ground 746 mVpp; 2xCORE_CLK 2.439, output 2.439 GHz -> output FOLLOWS the VCO
+r_ff_c100: VDD_VCO 1.82 V, chain supply 3.27 .. 3.29 V; per 2 ns: ripple 18 12 10 10 9 10 10 9 10 10 mVpp, output 549 550 549 550 550 550 549 549 550 550 mV; PA ground 657 mVpp; 2xCORE_CLK 2.439, output 2.437 GHz -> output FOLLOWS the VCO

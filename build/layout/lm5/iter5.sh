@@ -13,6 +13,12 @@ if [ "${VDDFIX:-1}" = "1" ]; then
   grep "added on" lm5/power_fix5.log
   python3 supply_fix5.py lm5/PLL_C5_pwr.gds lm5/PLL_C5.gds > lm5/supply_fix5.log 2>&1 || { echo "supply_fix5 FAILED"; tail -5 lm5/supply_fix5.log; exit 1; }
   grep "added on VDD" lm5/supply_fix5.log
+  # vdd - vss decoupling capacitor (build_decap.py -> lm5/DECAP_100P.gds) below the regulator; DECAP_CELL=0: without it
+  if [ "${DECAP_CELL:-1}" = "1" ]; then
+    cp lm5/PLL_C5.gds lm5/PLL_C5_nodecap.gds
+    python3 decap_fix5.py lm5/PLL_C5_nodecap.gds lm5/PLL_C5.gds > lm5/decap_fix5.log 2>&1 || { echo "decap_fix5 FAILED"; tail -5 lm5/decap_fix5.log; exit 1; }
+    grep -E "added on|DECAP_100P at" lm5/decap_fix5.log
+  fi
 fi
 cd lm5
 rm -rf drc_c5

@@ -11,7 +11,7 @@ Final chip block for the Chipathon 2026 GF180MCU shuttle, team E03, block type C
 | Device models | gf180mcuD ngspice models (`sm141064.ngspice`, `design.ngspice`) |
 | Standard cells | `gf180mcu_fd_sc_mcu7t5v0` (LibreLane, PDK gf180mcuD) |
 | GDS / top cell | `gds/A01_topcell.gds` / top cell `E03`; every other non-standard cell carries the `E03_` prefix |
-| Block frame | layer **0/0**: (0, 0) .. (705, 1110) µm, origin at its lower-left corner; the design (307 µm tall) sits below an 80 µm pin band at the top |
+| Block frame | layer **0/0**: (0, 0) .. (705, 1110) µm, origin at its lower-left corner; the design (307 µm tall) sits below an 80 µm pin band at the top, with the 125 µm tall decoupling capacitor under it |
 | LVS reference | `spice/E03_lvs.spice` + `spice/macros/E03_<cell>.spice`; root `lvs_config.json` (`TOP_SOURCE` = `TOP_LAYOUT` = `E03`, `LAYOUT_FILE` `$UPRJ_ROOT/build/gds/A01_topcell.gds`) |
 
 ![E03 block](doc/E03_5LM.png)
@@ -70,6 +70,12 @@ Two scripts reinforce the routed layout; they only add metal and vias on `ANT`, 
   Metal2 from `TAIL_BIAS`, `reset_n`, `DAC_M`, `PFD_FB` and `v_ctrl`, which cross it on Metal4.
 * **`vss`**: the riser is Metal5 + Metal3 + Metal1 (was 3.8 µm Metal5). The chain's ground return, which was one Via4,
   now has arrays along the whole rail, and the VCO has a second ground connection.
+
+* **Decoupling capacitor** (`layout/build_decap.py`, placed and wired after routing by `layout/decap_fix5.py`, again only
+  `vdd` / `vss` metal outside its own, previously empty area): `vdd` from the regulator's Metal5 bar along its top edge;
+  `vss` through a 6 µm Metal5 strap right beside the `vdd` trunk, up to the chain's ground. Extracted wiring resistance
+  from the transistors of the chain's last three stages to the capacitor: 1.35 Ω on `vdd`, 1.16 Ω on `vss`
+  (`verification/supply/caprnet.py`). It was added after the current checks below.
 
 Currents solved on the layout's shapes, Metal1–5 and all vias (`verification/supply/solve5.py`), for an assumed worst
 case: 12 mA in the PA, 14 mA from `vdd`, all of it returning on `vss`. Simulated PA current on channel 37 is
@@ -133,6 +139,7 @@ connections at the block's pins) for new RF runs.
 | `E03_e03_glue_b` | Divider channel (cfg = 17: 2402 MHz, BLE channel 37), prescaler-output inverter, `clk_fdbk` buffer and ties, PFD feedback mux with the reset strap latch |
 | `E03_DACR`, `E03_VTN` | VTUNE DAC resistor network and VTUNE node |
 | `E03_VCR` | 100 kΩ from VTUNE to the `v_ctrl` pin |
+| `E03_DECAP_100P` | `vdd`–`vss` decoupling for the PA driver chain: 101.8 pF at 3.3 V (38.4 pF MIM-B on top of 63.4 pF `cap_nmos_03v3`), 191 × 122 µm, below the regulator (open issue 9) |
 
 ## Verification (`gds/A01_topcell.gds`)
 
@@ -140,7 +147,7 @@ connections at the block's pins) for new RF runs.
 |---|---|
 | DRC, KLayout gf180mcuD deck, variant D, deep | 0 |
 | Antenna, variant D | 0 |
-| LVS: flat magic extraction (gf180mcuD 5LM tech) vs `spice/`, netgen | Circuits match uniquely, 23,373 devices, 12,826 nets |
+| LVS: flat magic extraction (gf180mcuD 5LM tech) vs `spice/`, netgen | Circuits match uniquely, 23,375 devices, 12,826 nets |
 | 6LM-only layers (MetalTop 53/0, Via5 82/0) | 0 shapes |
 | Blocks (VCO, regulator, loop filter, chain + PA, TS_PFD, DAC cells) | DRC 0 (variant D) and LVS unique each |
 | `ble_tx_uart` static timing at the chip's 3.3 V (`sim/sta_uart/sta33.sh`; signed off at 4.5–5.5 V) | setup ≥ +88.6 ns, hold ≥ +0.40 ns at SS/125 3.0 V, SS/−40 3.0 V, TT 3.3 V, FF/−40 3.6 V, FF/125 3.6 V; only 3 ns-limit slew flags at SS/125 3.0 V (worst 4.66 ns, library limit 15.6 ns) |
@@ -218,13 +225,24 @@ settles at a lower VCTRL with nearly the same dynamics.
 7. **Current limits:** what is still over the tech-LEF limits is listed under "Power, ground and PA wiring".
 8. **The RF table's channel-37 VCTRL values are too high** (the sweeps ran faster than the regulator settles), and its
    SS/85 and FF/−40 margins are not valid. Corrected values will follow from static runs on this layout.
-9. **Supply inductance: with bond wires, the PA driver chain oscillates (simulated).** With 1.2 nH bond wires on `vdd`
-   and `vss`, as already assumed on `ANT`, plus the estimated on-chip inductance, the supply at the chain swings about
-   1.3 V peak to peak at TT/27. The output is then +1.3 dBm at 1.94 GHz, with the wanted 2.33 GHz carrier at −20 dBm
-   (layout 4ca4131, `sim/bars/tt27_bond.out`). Without the bond wires the same layout gives +5.1 dBm at the wanted
-   frequency. The prescaler still divides by 33. The block has no on-chip decoupling between `vdd` and `vss`; runs with
-   30, 100 and 300 pF at the chain on the current layout are queued (`sim/bars/queue6.sh`). **Do not tape out before this
-   is resolved**, e.g. with on-chip decoupling and/or several parallel bond wires per supply.
+9. **Bond-wire inductance (simulated; review before tape-out).** With 1.2 nH bond wires on `vdd` and `vss` and no
+   on-chip decoupling, the PA driver chain oscillates at 1.8–1.9 GHz and swamps the carrier. At TT its supply swings
+   1.9 V peak to peak, up to 4.3 V, even with 0.1 µF + 10 µF on the board: the bond wires sit between the board
+   capacitors and the chip. `E03_DECAP_100P` stops this. With the extracted capacitor layout (resistance and
+   capacitance, no inductance of the new wiring), 1.2 nH bond wires and the board capacitors, the output follows the VCO
+   over 25 ns at all four corners, with 24–40 mV of supply ripple (`sim/bars/decap_real_results.txt`). Screening with
+   ideal capacitors: at TT 20 pF oscillates and 30 pF does not; 50 and 100 pF also pass at FF/−40, 50 pF also with 3 nH
+   bond wires or 2 Ω in series, and 100 pF at TT over 210 ns (`sim/bars/decap_ideal_results.txt`). Still open:
+   * **SS/85:** the output has a 1.21 GHz line (half the carrier) only 2 dB below the 2.42 GHz carrier, which is weak
+     (206 mV). The cause is not known yet. At the other corners the strongest other line is 31–32 dB down.
+   * **Output power:** about +1 dBm at TT with bond wires (ideal 100 pF) against about +5 dBm without them (earlier
+     layouts); 3 nH costs about 3 dB more. Keep the bond wires short, and use several in parallel on `vss`.
+   * **With the VCO stopped, the chain oscillates on its own** at 0.4–0.5 GHz (ideal 50 pF at TT, 50 and 100 pF at
+     FF/−40). Once the VCO starts (restarted with a small kick after 10 ns), the output follows it within about 5–8 ns.
+     So the chip may transmit unwanted signals at power-up until the VCO runs; a real power-up was not simulated.
+   * The ground at the PA moves 0.3–0.85 V peak to peak against the board.
+   * No full-length run of this layout yet.
+
 
 
 ## Files
@@ -236,7 +254,7 @@ settles at a lower VCTRL with nearly the same dynamics.
 | `layout/` | Build, route, check and export scripts. `lm.py` holds the stack settings (gf180mcuD, 5LM, variant D, magic tech); `route5.py` is the 5LM top-level router; `export_e03.py` writes the tapeout folder; `lm5/` holds the 5LM tech, check scripts, block netlists and pin table |
 | `pex/` | gf180mcuD RC extractions of the 5LM layout: `RF_PART` (VCO, chain + PA, prescaler, regulator, bias + routing) and `LOOP_PART` (TS_PFD, charge pump, bias, regulator, loop filter, glue_a, glue_b + routing) |
 | `macros/glue/` | glue_a / glue_b RTL, LibreLane configs and hardened GDS / LEF / netlists |
-| `sim/` | `chip5/` pins-only full chip, `tx_tt/` RF corners, `lock/` lock and cold start, `sta_uart/` UART timing at 3.3 V, `bars/` RF runs with the board at the pins (inductance, bond wires; layout 4ca4131) |
+| `sim/` | `chip5/` pins-only full chip, `tx_tt/` RF corners, `lock/` lock and cold start, `sta_uart/` UART timing at 3.3 V, `bars/` RF runs with the board at the pins: inductance and bond wires (`tt27_*`, layout 4ca4131), decoupling capacitor (`decap_*_results.txt`) |
 | `doc/` | Layout renders (`E03_5LM.png`, `E03_5LM_m4m5.png`) |
 
 The scripts ran in the IIC-OSIC-TOOLS container with absolute paths: the design folder at
@@ -249,11 +267,11 @@ From `/foss/designs/pll_compact/layout` in the container:
 
 ```
 python3 lm5/make_tech.py                                   # gf180mcuD 5LM magic tech + Schottky fixes
-python3 build_lf10.py; python3 build_reg.py; python3 build_chain_c.py; python3 dac/build_dac.py
+python3 build_lf10.py; python3 build_reg.py; python3 build_chain_c.py; python3 build_decap.py; python3 dac/build_dac.py
 python3 vco_cc/build_vco_5lm.py; python3 vco_cc/ref_mcud.py   # 5LM VCO + its gf180mcuD LVS reference
 python3 ../pfd/build_pfd.py
 (cd ../glue/glue_b && librelane --manual-pdk --pdk gf180mcuD --run-tag r2 config.json)   # glue_b with the strap
-lm5/iter5.sh       # FLOOR=c2 PFD_VARIANT=ts LF_VARIANT=c10: route5.py, power_fix5.py, supply_fix5.py + DRC (+ LVS with ITER_LVS=1)
+lm5/iter5.sh       # FLOOR=c2 PFD_VARIANT=ts LF_VARIANT=c10: route5.py, power_fix5.py, supply_fix5.py, decap_fix5.py + DRC (+ LVS with ITER_LVS=1)
 lm5/export5.sh     # tapeout folder (gds/, spice/, lvs_config.json) + LVS, DRC and antenna (variant D)
 ```
 

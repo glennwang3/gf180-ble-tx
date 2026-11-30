@@ -124,6 +124,10 @@ if LM5:
         open(f"{LT.OUT}/ref_{_n}.spice", "w").write(_m.group(0) + "\n")
 
 
+if LT.DECAP_ON:
+    REFS.append((f"{LT.lm.OUT}/DECAP_100P.spice", "DECAP_100P", "DECAP_100P"))
+
+
 def pnet(net):
     return PAD.get(net, net)
 

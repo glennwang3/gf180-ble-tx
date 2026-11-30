@@ -132,10 +132,11 @@ Flattening unmatched subcell E03_PLL_BIAS in circuit E03 (1)(1 instance)
 Flattening unmatched subcell E03_DACR in circuit E03 (1)(1 instance)
 Flattening unmatched subcell E03_VTN in circuit E03 (1)(1 instance)
 Flattening unmatched subcell E03_VCR in circuit E03 (1)(1 instance)
+Flattening unmatched subcell E03_DECAP_100P in circuit E03 (1)(1 instance)
 
-Class E03 (0):  Merged 1723 parallel devices.
+Class E03 (0):  Merged 1863 parallel devices.
 Class E03 (0):  Merged 109 series devices.
-Class E03 (1):  Merged 1723 parallel devices.
+Class E03 (1):  Merged 1863 parallel devices.
 Class E03 (1):  Merged 109 series devices.
 Subcircuit summary:
 Circuit 1: E03                             |Circuit 2: E03                             
@@ -143,15 +144,15 @@ Circuit 1: E03                             |Circuit 2: E03
 nfet_05v0 (12148->11514)                   |nfet_05v0 (12148->11514)                   
 pfet_05v0 (12276->11518)                   |pfet_05v0 (12276->11518)                   
 nfet_03v3 (166->135)                       |nfet_03v3 (166->135)                       
-cap_nmos_03v3 (214->13)                    |cap_nmos_03v3 (214->13)                    
+cap_nmos_03v3 (344->14)                    |cap_nmos_03v3 (344->14)                    
 pfet_03v3 (177->112)                       |pfet_03v3 (177->112)                       
 ppolyf_u_1k (145->41)                      |ppolyf_u_1k (145->41)                      
 diode_pd2nw_06v0 (21->14)                  |diode_pd2nw_06v0 (21->14)                  
 diode_nd2ps_06v0 (21->14)                  |diode_nd2ps_06v0 (21->14)                  
-cap_mim_2f0_m4m5_noshield (27->8)          |cap_mim_2f0_m4m5_noshield (27->8)          
+cap_mim_2f0_m4m5_noshield (39->9)          |cap_mim_2f0_m4m5_noshield (39->9)          
 ppolyf_u (8->2)                            |ppolyf_u (8->2)                            
 sc_diode (2)                               |sc_diode (2)                               
-Number of devices: 23373                   |Number of devices: 23373                   
+Number of devices: 23375                   |Number of devices: 23375                   
 Number of nets: 12826                      |Number of nets: 12826                      
 ---------------------------------------------------------------------------------------
 Resolving symmetries by property value.

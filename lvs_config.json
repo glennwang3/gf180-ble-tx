@@ -24,6 +24,7 @@
 		"$UPRJ_ROOT/build/spice/macros/E03_32_33_Complete_Prescaler.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_Charge_Pump_FE.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_DACR.spice",
+		"$UPRJ_ROOT/build/spice/macros/E03_DECAP_100P.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_Differential_VCO_LC.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_PLL_BIAS.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_PLL_LF_L10.spice",

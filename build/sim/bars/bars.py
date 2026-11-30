@@ -11,7 +11,21 @@ CASE   int    board attached inside the block (VSS at the PA, VDD at the regulat
               vss path 0.54 nH (500 x 20 um bar 0.44 + risers 0.10), vdd path 0.12 nH, ANT strap 0.15 nH
        bond   padsL + 1.2 nH bond wires on vss and vdd (every earlier run had the 1.2 nH bond on ANT only)
 env NET_INT / NET_PADS: the extracted netlists; REUSE=1: analyse an existing wave.raw; DECAP: pF (+ RDECAP, 0.5 ohm) added
-between the local vdd and vss at the PA driver chain (a trial, not in the layout).
+between the local vdd and vss at the PA driver chain (a trial, not in the layout).  BOARD=1: instead of an ideal 3.3 V at
+the board end of the vdd bond wire, 3.3 V through 50 nH + 0.1 ohm, 10 uF (5 mohm + 1.5 nH) and 0.1 uF (20 mohm + 0.9 nH),
+ESL including mounting, then 0.5 nH of trace (typical values, assumed).  Each capacitor is a 3.3 V source in series with
+its ESR and ESL, i.e. it does not droop (14 mA for 1 us would take 14 mA us / 10 uF = 1.4 mV); real 10 uF / 0.1 uF
+capacitors make ngspice stop at t = 0 (their C / dt at the first steps swamps the 1 pA current tolerance).  LBOND: nH of each vdd / vss bond wire (1.2; 0.6 =
+two in parallel).  VCOCLAMP: V, feeds VDD_VCO from
+the regulator's VDD only while it is below this value (0.5 ohm; never sinks current, unlike an ideal source, which drew
+31 mA from the regulator), so that short runs do not wait for the regulator.  VCOOFF=1: O1P and O1N tied together (5 ohm)
+from 0.3 .. 0.5 ns on, so the VCO starts as usual and then stops: does the chain settle without a signal?  **VCOOFF=1 / 2 do NOT stop the VCO** (the
+other three stages go on at 0.72 GHz, doubled to 1.45 GHz, and CORE_CLK, which comes from O1, looks quiet): 3 / 4 tie all four
+pairs, but then each pair oscillates in common mode (0.27 .. 0.34 GHz, 2 Vpp): use 5, which holds all eight outputs at
+0.75 V against the regulator ground (6: the same, released at 10 ns with a kick, for a real restart) (always check the O* nodes with SAVE= and offchk.py / nodes.py).  VCOOFF=2 / 4:
+released again at 10 ns with a 2 mA x 0.2 ns kick that restarts the VCO: does the chain lock to it?  LBONDS: nH of the vss
+bond wire alone (default LBOND).  ABSTOL: ngspice abstol (1e-12; 1e-9 for runs without the start-up condition).  NOIC=1: no VCO start-up
+condition, KICK=1: 5 mA x 0.1 ns into the chain supply at 0.5 ns (VCO-off stability tests with VCTRL 0).  TFIRST: us of the first step (1.0; the result uses its last 0.3 us, or 60 % if shorter).
 
 On-chip quantities are referenced to the chip's own ground: VCTRL to the regulator's VSS landing, DAC_M to VTN's, the
 CP_IBIAS load to the bias block's, PRESCALED's load and MC to the prescaler's.  Those VSS / VDD sub-nodes are made ports
@@ -33,7 +47,7 @@ tag, case, corner, dacm = sys.argv[1:5]
 vs = [float(v) for v in sys.argv[5:]]
 L5 = "/foss/designs/pll_compact/layout/lm5"
 DIR = os.environ.get("NET_INT", f"{L5}/pex_rf6_int") if case == "int" else os.environ.get("NET_PADS", f"{L5}/pex_rf6_pads")
-LN = {"int": (0, 0, 0, 0), "pads": (0, 0, 0, 0), "padsL": (0.54, 0.12, 0.15, 0), "bond": (0.54, 0.12, 0.15, 1.2)}[case]
+LN = {"int": (0, 0, 0, 0), "pads": (0, 0, 0, 0), "padsL": (0.54, 0.12, 0.15, 0), "bond": (0.54, 0.12, 0.15, float(os.environ.get("LBOND", "1.2")))}[case]
 CORN = {"tt27": ("typical", 27), "ff-40": ("ff", -40), "tt125": ("typical", 125), "ss85": ("ss", 85)}
 lib, temp = CORN[corner]
 NL = chr(10)
@@ -76,7 +90,7 @@ name = {k: node[q] for k, (_, q) in REF.items()}
 conn = {"VSS": "vssp", "VDD": "vddp", "D1": "d1", "PA_DRAIN": "antp", **node}
 
 # ---------------------------------------------------------------- deck
-TFIRST, TSTEP = 1.0e-6, 0.5e-6
+TFIRST, TSTEP = float(os.environ.get("TFIRST", "1.0")) * 1e-6, 0.5e-6
 ends = TFIRST + TSTEP * np.arange(len(vs))
 pts = [f"0 {vs[0]}"]
 for i in range(1, len(vs)):
@@ -93,20 +107,52 @@ def ser(n, a, b, nh):
 
 sv = ("v(out) v(antp) v(vssp) v(vddp) v(vdd_vco) v(vtune) v(core_clk) v(prescaled) i(vmain) i(vpa) "
       + " ".join(f"v({n})" for n in sorted(set(name.values()))))
+sv += " " + os.environ.get("SAVE", "").replace("/", " ")               # e.g. SAVE=v(rf_drv1)/v(o1p)
 DECAP = float(os.environ.get("DECAP", "0"))
 decap = (f"RDEC {name['vchain']} xdec {os.environ.get('RDECAP', '0.5')}{NL}CDEC xdec {name['gpa']} {DECAP}p" if DECAP
          else "* no decoupling capacitor")
+board = """Vsup vs0 0 3.3
+Lsup vs0 vs1 50n
+Rsup vs1 nb 0.1
+R10u nb c10a 5m
+L10u c10a c10b 1.5n
+V10u c10b 0 3.3
+R100n nb c1a 20m
+L100n c1a c1b 0.9n
+V100n c1b 0 3.3
+Ltrace nb nt 0.5n
+Vmain vb nt 0""" if os.environ.get("BOARD") == "1" else "Vmain vb 0 3.3"
+force = (f"BCLAMP {name['vreg']} VDD_VCO I=uramp({os.environ['VCOCLAMP']}-V(VDD_VCO,{name['greg']}))/0.5"
+         if os.environ.get("VCOCLAMP") else "* VDD_VCO from the regulator only")
+_w = {"1": "0,0,0.3n,0,0.5n,0.2,1,0.2", "2": "0,0,0.3n,0,0.5n,0.2,10n,0.2,10.2n,0,1,0"}
+_w["3"], _w["4"] = _w["1"], _w["2"]
+_off = os.environ.get("VCOOFF", "")
+if _off in ("5", "6"):                           # every VCO output held at 0.75 V (5 ohm): no mode can oscillate
+    force += NL + NL.join(f"BVCOOFF{n}{p} O{n}{p.upper()} {name['greg']} I=(V(O{n}{p.upper()},{name['greg']})-0.75)*pwl(time,{_w['1' if _off == '5' else '2']})"
+                          for n in range(1, 5) for p in "pn")
+    if _off == "6":                              # released at 10 ns, then a kick
+        force += NL + "IVCOKICK O1N O1P PULSE(0 2m 10.3n 50p 50p 200p 1)"
+elif _off in _w:
+    _n = range(1, 5) if _off in "34" else (1,)
+    force += NL + NL.join(f"BVCOOFF{n} O{n}P O{n}N I=V(O{n}P,O{n}N)*pwl(time,{_w[_off]})" for n in _n)
+    if _off in "24":
+        force += NL + "IVCOKICK O1N O1P PULSE(0 2m 10.3n 50p 50p 200p 1)"
+else:
+    force += NL + "* VCO free to run"
+kick = (f"IKICK {name['vchain']} {name['gpa']} PULSE(0 5m 0.5n 20p 20p 100p 1)" if os.environ.get("KICK") == "1" else "* no kick")
+ic = "* no start-up condition" if os.environ.get("NOIC") == "1" else """.ic V(O1P)=1.65181346 V(O1N)=1.07347852 V(O2P)=2.96487776 V(O2N)=0.78705923
+.ic V(O3P)=0.171662657 V(O3N)=3.0913842 V(O4P)=2.85100618 V(O4N)=0.0936726558"""
 deck = f"""RF_PART {tag}: {case}, {corner}, static VCTRL {' '.join(map(str, vs))}
 .include "/foss/pdks/gf180mcuD/libs.tech/ngspice/design.ngspice"
 {libs}
 .include "rf.spice"
 .temp {temp}
-.options method=gear reltol=0.0002 abstol=1e-12 vntol=1e-6 itl4=80 rshunt=1e12
-Vmain vb 0 3.3
+.options method=gear reltol=0.0002 abstol={os.environ.get('ABSTOL', '1e-12')} vntol=1e-6 itl4=80 rshunt=1e12
+{board}
 {ser("bondd", "vb", "dvdd", LN[3])}
 {ser("bard", "dvdd", "vddp", LN[1])}
 {ser("bars", "vssp", "dvss", LN[0])}
-{ser("bonds", "dvss", "0", LN[3])}
+{ser("bonds", "dvss", "0", float(os.environ.get("LBONDS", LN[3])))}
 Xdut {' '.join(conn.get(p, p) for p in ports + extra)} RF_PART
 Vct VCTRL {name['greg']} PWL({' '.join(pts)})
 Vdacm DACMS {name['gvtn']} {dacm}
@@ -125,8 +171,9 @@ VPA vpa 0 1.5
 CT board 0 0.10p
 CDC board out 20p
 RLOAD out 0 100
-.ic V(O1P)=1.65181346 V(O1N)=1.07347852 V(O2P)=2.96487776 V(O2N)=0.78705923
-.ic V(O3P)=0.171662657 V(O3N)=3.0913842 V(O4P)=2.85100618 V(O4N)=0.0936726558
+{force}
+{kick}
+{ic}
 .control
 set noaskquit
 set num_threads=1
@@ -186,7 +233,7 @@ def rising(x, tt, th, hy=0.0):
 print(f"{tag}: case {case} (L vss {LN[0]} / vdd {LN[1]} / ANT {LN[2]} nH, bonds {LN[3]} nH), {corner}, {DIR.split('/')[-1]}")
 rows = []
 for v, e in zip(vs, ends):
-    a, b = e - 0.3e-6, e - 5e-9
+    a, b = e - min(0.3e-6, 0.6 * (TFIRST if e == ends[0] else TSTEP)), e - 5e-9
     tg = np.arange(a, b, dt)
     G = lambda x: np.interp(tg, t, x)   # noqa: E731
     x = G(V("out"))

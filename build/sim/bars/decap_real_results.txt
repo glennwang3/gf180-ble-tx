@@ -1,0 +1,18 @@
+Real decoupling capacitor: layout with E03_DECAP_100P, RC-extracted at the pins (pex_rf10_pads; no inductance of the on-chip
+wiring beyond the bars.py estimates), no ideal capacitor; 1.2 nH bond wires on vdd and vss, board 0.1 uF + 10 uF; 25 ns.
+FF/-40: VDD_VCO held at 1.8226 V (VCOCLAMP); the other corners: VCO still starting up (TT, TT/125) or at VCTRL 2.60 V (SS/85).
+
+c_tt: VDD_VCO 2.05 V, chain supply 3.27 .. 3.31 V; per 2 ns: ripple 44 43 41 39 40 38 39 mVpp, output 725 711 697 687 681 679 677 mV; PA ground 845 mVpp; 2xCORE_CLK 2.004, output 2.004 GHz -> output FOLLOWS the VCO
+c_ff: VDD_VCO 1.82 V, chain supply 3.27 .. 3.29 V; per 2 ns: ripple 23 23 24 23 23 24 23 mVpp, output 550 550 550 550 550 550 550 mV; PA ground 647 mVpp; 2xCORE_CLK 2.441, output 2.439 GHz -> output FOLLOWS the VCO
+c_ss: VDD_VCO 3.07 V, chain supply 3.27 .. 3.29 V; per 2 ns: ripple 24 25 24 24 25 24 24 mVpp, output 308 306 307 306 307 306 307 mV; PA ground 298 mVpp; 2xCORE_CLK 2.417, output 2.453 GHz -> output FOLLOWS the VCO
+c_tt125: VDD_VCO 2.38 V, chain supply 3.27 .. 3.30 V; per 2 ns: ripple 28 28 27 27 26 27 26 mVpp, output 559 556 548 542 538 534 531 mV; PA ground 576 mVpp; 2xCORE_CLK 2.188, output 2.184 GHz -> output FOLLOWS the VCO
+
+Output against 2 x CORE_CLK, last 14 ns (speccmp.py):
+c_tt: 2 x CORE_CLK 1.9919 GHz, output 1.9880 GHz (difference -3.9 MHz), carrier 686 mV; strongest other line 18.3 mV at 1.79 GHz (-31 dB)
+c_ff: 2 x CORE_CLK 2.4385 GHz, output 2.4380 GHz (difference -0.4 MHz), carrier 549 mV; strongest other line 13.4 mV at 1.22 GHz (-32 dB)
+c_ss: 2 x CORE_CLK 2.4151 GHz, output 2.4162 GHz (difference +1.1 MHz), carrier 206 mV; strongest other line 155.2 mV at 1.21 GHz (-2 dB)
+c_tt125: 2 x CORE_CLK 2.1747 GHz, output 2.1724 GHz (difference -2.3 MHz), carrier 532 mV; strongest other line 14.9 mV at 1.09 GHz (-31 dB)
+
+pex_rf10_pads: decoupling devices between VDD and VSS: 12 MIM, 130 MOS
+  VDD: 32 transistor terminals of S5..S7, 142 capacitor terminals: 1.35 ohm between them
+  VSS: 28 transistor terminals of S5..S7, 142 capacitor terminals: 1.16 ohm between them

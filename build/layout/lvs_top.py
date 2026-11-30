@@ -90,6 +90,11 @@ if lm.LM5 and BT.PINS8:                                     # 5LM cells (absolut
                     "chain": (f"{lm.OUT}/RF_CHAIN_PA.spice", "RF_CHAIN_PA"),
                     "dacr": (f"{lm.OUT}/dac/dac_cells.spice", "DACR"), "vtn": (f"{lm.OUT}/dac/dac_cells.spice", "VTN"),
                     "vcr": (f"{lm.OUT}/dac/dac_cells.spice", "VCR")})
+# DECAP_100P (build_decap.py), added after routing by decap_fix5.py; DECAP=0: layout without it
+DECAP_ON = lm.LM5 and BT.PINS8 and os.environ.get("DECAP_CELL", "1") != "0" and os.path.exists(f"{lm.OUT}/DECAP_100P.spice")
+if DECAP_ON:
+    OWN_REF["decap"] = (f"{lm.OUT}/DECAP_100P.spice", "DECAP_100P")
+    MAP["decap"] = {"VDD": "VDD", "VSS": "VSS"}
 TX0 = (-340.0, -95.0)
 TOP_LABELS = [  # net, layer(l, d), x, y  -- one per net
     ("CORE_CLK", (53, 10), -8.0, 20.0), ("MC", (46, 10), 10.0, 24.26), ("FB_1M", (42, 10), 75.5, 32.10),
