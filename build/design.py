@@ -28,7 +28,7 @@ MACROS = {
     "vco": ("analog/pll_blocks/vco/Differential_VCO_routed.gds", "Differential_VCO_ROUTED",
             {"VDD": "VDD_VCO", "VBUF": "VDD", "VSS": "VSS", "DOUBLE_OUT": "RF_OUT",
              "VTUNE": "VTUNE", "TAIL_BIAS": "TAIL_BIAS", "PRESCALER_CLK": "CORE_CLK"}),
-    "pfd": ("analog/pll_blocks/phase_detector/Phase_Detector_FE_fixed.gds", "Phase_Detector_FE",
+    "pfd": ("analog/team_designs/Phase_detector/Phase_Detector_FE_fixed.gds", "Phase_Detector_FE",
             {"VDD": "VDD", "VSS": "VSS", "F_REF": "REF_1M", "F_VCO": "FB_1M",
              "UPb": "UPB", "DN": "DN"}),
     "pump": ("analog/pll_blocks/charge_pump/Charge_Pump_FE_fixed.gds", "Charge_Pump_FE",
@@ -83,7 +83,7 @@ def spice_top(vco_source):
                     "ble_feedback_divider"),
         "prescaler": (analog / "prescaler/32_33_Prescaler_CPEX.spice", "x32_33_Prescaler_PEX"),
         "vco": (vco_source, "VCO_PEX"),
-        "pfd": (analog / "phase_detector/Phase_Detector_FE_CPEX.spice", "Phase_Detector_FE_PEX"),
+        "pfd": (analog / "../team_designs/Phase_detector/Phase_Detector_FE_CPEX.spice", "Phase_Detector_FE_PEX"),
         "pump": (analog / "charge_pump/Charge_Pump_FE_CPEX.spice", "Charge_Pump_FE_PEX"),
     }
     lines = ["* A01 BLE/PLL integration, external high-impedance VCO supply follower",

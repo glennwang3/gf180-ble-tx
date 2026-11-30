@@ -12,7 +12,7 @@ for k in range(-12, 13):
     deck = f"""pfd char
 .include "/foss/pdks/gf180mcuD/libs.tech/ngspice/design.ngspice"
 {libs}
-.include "{A}/phase_detector/Phase_Detector_FE_CPEX.spice"
+.include "{A}/../team_designs/Phase_detector/Phase_Detector_FE_CPEX.spice"
 .include "{A}/charge_pump/Charge_Pump_FE_CPEX.spice"
 .temp 125
 VDD VDD 0 3.3

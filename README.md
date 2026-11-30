@@ -42,7 +42,7 @@ block has a GDS and an extracted SPICE netlist. Details are in
 | [`vco/`](analog/pll_blocks/vco) | Differential VCO, RF doubler and feedback buffer | Routed GDS, full-RC PEX | 41 × 30.175 µm |
 | [`prescaler/`](analog/pll_blocks/prescaler) | 32/33 dual-modulus prescaler | GDS, capacitance extraction | 33.195 × 21.74 µm |
 | [`integer_n_divider/`](analog/pll_blocks/integer_n_divider) | Integer-N feedback divider (digital, place-and-route) | GDS, LEF, DEF, RTL, routed Verilog, extracted SPICE, BLE channel table | 51.84 × 63.04 µm |
-| [`phase_detector/`](analog/pll_blocks/phase_detector) | Phase-frequency detector | GDS, capacitance extraction | 12.59 × 7.81 µm |
+| [`phase_detector/`](analog/pll_blocks/phase_detector) | Tri-state phase-frequency detector (`TS_PFD`, the one in the chip) | GDS (5-metal, as placed), LVS netlist, cell layouts and Xschem sheets in `cells/` | 67 × 26 µm |
 | [`charge_pump/`](analog/pll_blocks/charge_pump) | Charge pump | GDS, capacitance extraction | 9.42 × 10.76 µm |
 | [`schematics/`](analog/pll_blocks/schematics) | Xschem sheets and symbols | Block sheets, standard-cell models, legacy `PLL.sch` | — |
 
