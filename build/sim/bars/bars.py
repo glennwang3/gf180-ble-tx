@@ -48,7 +48,8 @@ vs = [float(v) for v in sys.argv[5:]]
 L5 = "/foss/designs/pll_compact/layout/lm5"
 DIR = os.environ.get("NET_INT", f"{L5}/pex_rf6_int") if case == "int" else os.environ.get("NET_PADS", f"{L5}/pex_rf6_pads")
 LN = {"int": (0, 0, 0, 0), "pads": (0, 0, 0, 0), "padsL": (0.54, 0.12, 0.15, 0), "bond": (0.54, 0.12, 0.15, float(os.environ.get("LBOND", "1.2")))}[case]
-CORN = {"tt27": ("typical", 27), "ff-40": ("ff", -40), "tt125": ("typical", 125), "ss85": ("ss", 85)}
+CORN = {"tt27": ("typical", 27), "ff-40": ("ff", -40), "tt125": ("typical", 125), "ss85": ("ss", 85),
+        "ss50": ("ss", 50)}                              # 2026-11-30 (user): the slow corner is SS / 50 C, not 85 C
 lib, temp = CORN[corner]
 NL = chr(10)
 

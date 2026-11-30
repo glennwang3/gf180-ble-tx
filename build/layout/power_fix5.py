@@ -112,7 +112,9 @@ PLATES = [
     ("VSS", "m5", -4.14, -6.55, -1.4, -5.2), ("VSS", "m5", -8.3, -4.6, -5.5, -2.7),
     ("VSS", "m4", -7.53, 11.42, -2.9, 13.3), ("VSS", "m4", -4.0, 7.5, -2.1, 11.9),
     # ---------------------------------------------------------------------------------------------- VDD: chain rail
-    *[("VDD", l, -43.6, 8.0, -41.6 if l != "m4" else -41.4, 57.4, "quiet") for l in ("m1", "m2", "m3", "m4")],
+    # only beside S6 / S7 (y >= 42), where the rail's vias need it: from y 8 up (main 993cc34, b195f8e) it added 0.2 .. 0.7 fF
+    # to the chain's internal wires, mainly the small first stages, and cost output power at SS/85
+    *[("VDD", l, -43.6, 42.0, -41.6 if l != "m4" else -41.4, 57.4, "quiet") for l in ("m1", "m2", "m3", "m4")],
     ("VDD", "m5", -43.4, 43.0, -41.0, 54.6),
     # ... and two 0.8 um Metal5 pieces: VTN / prescaler / VCO feed, feed of the blocks west of the bias block
     ("VDD", "m5", -23.4, 4.3, -21.2, 7.0), ("VDD", "m5", -78.9, 104.0, -74.5, 110.0),

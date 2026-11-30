@@ -21,7 +21,24 @@ SWAP = os.environ.get("PFD_SWAP") == "1"     # reference -> PFD F_VCO pin, feedb
 PFD_IN = "FB REF" if SWAP else "REF FB"
 F0, V0, KV = (float(x) for x in os.environ.get("VCO", "1.19905e9,3.1258,0.352e9").split(","))  # ring Hz @ V0, ring Hz/V
 RVCO = os.environ.get("RVCO", "1580")
-LIB, TEMP = {"ss125": ("ss", 125), "tt27": ("typical", 27), "ff-40": ("ff", -40)}[os.environ.get("CORNER", "ss125")]
+LIB, TEMP = {"ss125": ("ss", 125), "tt27": ("typical", 27), "ff-40": ("ff", -40), "tt125": ("typical", 125),
+             "ss85": ("ss", 85), "ss50": ("ss", 50)}[os.environ.get("CORNER", "ss125")]
+# VCOTAB=file (VCTRL_V f_RF_GHz per line, from the transistor-level RF partition sweep at the same corner): the
+# behavioral VCO follows that table as a function of VCTRL (regulator + real VCO load included in the table) instead of
+# F0 + KV * (VDD_VCO - V0); RVCO still loads the extracted regulator
+# NOTE (2026-11-30): a VCTRL table from a 1.4 V/us sweep carries the regulator's lag (VDD_VCO ~0.1 V low at the same
+# VCTRL); the f(VDD_VCO) relation from the same sweep matches static runs.  Prefer VCOVDD.
+# VCOVDD=file (VDD_VCO_V f_RF_GHz per line, transistor-level RF partition at the same corner): the behavioral VCO
+# follows that table as a function of VDD_VCO, which the extracted regulator in the loop partition produces
+VCOTAB = os.environ.get("VCOTAB")
+VCOVDD = os.environ.get("VCOVDD")
+if VCOTAB or VCOVDD:
+    import numpy as _np
+    _t = _np.loadtxt(VCOTAB or VCOVDD, ndmin=2)
+    VCOEXPR = (f"pwl(v({'vctrl' if VCOTAB else 'vdd_vco'}), "
+               + ", ".join(f"{a:.4f}, {b * 0.5e9:.6e}" for a, b in _t) + ")")
+else:
+    VCOEXPR = None
 L = "/foss/designs/pll_compact/layout"
 # C2 (LF_RZ) node of the extracted loop: the DC operating point does not set it (the cap_nmos model leaves it near
 # 0.47 V, an .ic on the internal node is ignored, and Rz*C2 ~ 63 us >> the 10 us precharge).  So each run gets a
@@ -76,7 +93,7 @@ VTD TD 0 1.0
 RVCO VDD_VCO 0 {RVCO}
 CVCO VDD_VCO 0 2p
 BN NN 0 V = (time < {THOP}u) ? {N0} : {N1}
-BF FF 0 V = max({F0} + {KV}*(v(vdd_vco)-{V0}), 0)/v(nn)
+BF FF 0 V = max({VCOEXPR if VCOEXPR else f"{F0} + {KV}*(v(vdd_vco)-{V0})"}, 0)/v(nn)
 BPH 0 PH I = v(ff)
 CPH PH 0 1
 BFB FB 0 V = 1.65 + 1.65*tanh({os.environ.get("FBSHARP", "30")}*sin(6.283185307*v(ph) - 1.0))

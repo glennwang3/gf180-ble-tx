@@ -115,9 +115,12 @@ fixed now.
 `verification/supply/` has the checks: `solve5.py` (above; `terms.json` = simulated VCO ground currents, from
 `terms.py`), `onlynets.py` (which nets changed between two layouts), `cdiff.py` / `cdiff2.py` (extracted capacitance
 changes), and the earlier Metal3–5 checks `grid.py`, `viascan.py` and `jmap.py`. Against 35b0bab, the
-capacitance changes are small: VCO oscillator nodes ≤ 0.2 fF, `RF_DRV1` +0.07 fF, `VTUNE` +0.4 fF, `CORE_CLK`
-+0.5 fF, the chain's internal nodes +0.2 to +0.7 fF, the PA gate +2.0 fF, `TAIL_BIAS` +7.3 fF (nearly all to `vss`) and `ANT` +23 fF (1.5 % of a 1.5 pF pad). `ANT`
-couples 0.56 fF to `TAIL_BIAS` (was 0.34) and 0.83 fF to `DAC_M` (was 0.42). RF runs on this layout are queued.
+capacitance changes are: VCO oscillator nodes ≤ 0.2 fF, the chain input `RF_DRV1` +0.7 fF (nearly all from the
+decoupling capacitor's `vss` metal), `VTUNE` +0.4 fF, `CORE_CLK` +0.5 fF, three internal nodes of the chain's last stages
++0.4 fF (the others are back to their 35b0bab values: the `vdd` Metal1–4 beside the chain's rail now starts at y = 42
+instead of y = 8, where it loaded the small first stages by up to 0.7 fF; the `vdd` via currents do not change), the PA
+gate +2.0 fF, `TAIL_BIAS` +7.3 fF (nearly all to `vss`) and `ANT` +23 fF (1.5 % of a 1.5 pF pad). `ANT`
+couples 0.56 fF to `TAIL_BIAS` (was 0.34) and 0.83 fF to `DAC_M` (was 0.42).
 
 **The simulation results in this README were run without this supply resistance:** the RF and loop partitions fed
 `vdd` at the regulator, `vss` at the PA and `ANT` below its vias. Use `extract_rf.py` with `PEX_PADS=1` (board
@@ -215,6 +218,8 @@ settles at a lower VCTRL with nearly the same dynamics.
    both ends: SS/85 needs VDD_VCO 3.075 V, 25 mV under the regulator's 3.10 V ceiling (SS/125 not simulated on this
    layout), and FF/−40 needs VCTRL 0.80 V, 0.1 V above the ~0.7 V where the regulator's NMOS-input VCTRL buffer turns
    off. FF/−40 also has the lowest output power, +0.2 dBm.
+   Since 2026-11-30 the slow corner is SS/50 instead of SS/85 (issue 9): channel 37 needs VDD_VCO about 2.93 V there.
+   Outside issue 9, the SS/85 results in this README are older and use earlier layouts.
 2. **Harmonics need an off-chip low-pass** (H2 about −26 dBc, H3 −30 to −36 dBc without one).
 3. **GFSK deviation depends on the corner.** The DAC full scale needs a per-chip calibration.
 4. **FF cycle slip** seen once in the earlier 6-metal FF closed loop. It has not been re-run on this layout.
@@ -230,11 +235,25 @@ settles at a lower VCTRL with nearly the same dynamics.
    1.9 V peak to peak, up to 4.3 V, even with 0.1 µF + 10 µF on the board: the bond wires sit between the board
    capacitors and the chip. `E03_DECAP_100P` stops this. With the extracted capacitor layout (resistance and
    capacitance, no inductance of the new wiring), 1.2 nH bond wires and the board capacitors, the output follows the VCO
-   over 25 ns at all four corners, with 24–40 mV of supply ripple (`sim/bars/decap_real_results.txt`). Screening with
+   over 25 ns at all four corners (TT/27, FF/−40, TT/125 and SS/85, on b195f8e; FF/−40 and SS/50 are repeated on the
+   current layout below), with 24–40 mV of supply ripple (`sim/bars/decap_real_results.txt`). Screening with
    ideal capacitors: at TT 20 pF oscillates and 30 pF does not; 50 and 100 pF also pass at FF/−40, 50 pF also with 3 nH
    bond wires or 2 Ω in series, and 100 pF at TT over 210 ns (`sim/bars/decap_ideal_results.txt`). Still open:
-   * **SS/85:** the output has a 1.21 GHz line (half the carrier) only 2 dB below the 2.42 GHz carrier, which is weak
-     (206 mV). The cause is not known yet. At the other corners the strongest other line is 31–32 dB down.
+   * **Slow corner, half-carrier line.** On 2026-11-30 the slow corner was changed from SS/85 to **SS/50**: the chip
+     will not be used that hot. At the slow corner the output also carries the VCO's own frequency, half the carrier
+     (the driver chain seems to be near its speed limit there).
+     **SS/50** (`sim/bars/ss50_results.txt`; current layout with the extracted capacitor, 1.2 nH bond wires and the board
+     capacitors, 20–25 ns): the output follows the VCO, with 23 mV of supply ripple. Channel 37 is at VCTRL about 2.44 V
+     and VDD_VCO about 2.93 V, 0.17 V under the regulator's 3.10 V ceiling. At 2.397 GHz the carrier is 368 mV
+     (−1.7 dBm into 100 Ω) and the half-carrier line is 15 dB below it (−19 to −14 dB from 2.33 to 2.41 GHz). Without
+     wire inductance it is 599 mV / −20 dB at 2.399 GHz, against 701 mV / −22 dB at 2.409 GHz for 35b0bab: the PA, `vss`
+     and capacitor wiring added since then costs about 1.4 dB of carrier or slightly more.
+     SS/85, for comparison (25 ns, about 2.40 GHz, no supply or `ANT` wire inductance;
+     `sim/bars/ss85_results.txt`): carrier / half-carrier line relative to it 618 mV / −19 dB (4ca4131), 566 / −16 dB
+     (35b0bab), 441 / −12 dB (993cc34), 434 / −12 dB (b195f8e), **471 / −13 dB now**. **The wiring added in 35b0bab
+     and 993cc34 costs output power at SS/85.** Of the loss from 35b0bab to b195f8e, the y = 42 change recovers about
+     28 %; the cause of the rest is not known. With 1.2 nH bond wires (2.416 GHz): 206 mV / −2.5 dB before this change,
+     **237 mV / −4.9 dB now**. FF/−40 with bond wires does not change (549 mV, about −32 dB).
    * **Output power:** about +1 dBm at TT with bond wires (ideal 100 pF) against about +5 dBm without them (earlier
      layouts); 3 nH costs about 3 dB more. Keep the bond wires short, and use several in parallel on `vss`.
    * **With the VCO stopped, the chain oscillates on its own** at 0.4–0.5 GHz (ideal 50 pF at TT, 50 and 100 pF at

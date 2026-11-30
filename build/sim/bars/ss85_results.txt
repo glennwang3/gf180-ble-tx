@@ -1,0 +1,20 @@
+SS/85 (VCTRL 2.57 .. 2.63 V, 25 ns, last 14 ns): output against 2 x CORE_CLK (speccmp.py).  noL: no supply / ANT wire inductance
+(CASE=pads BOARD=0); bond: 1.2 nH bond wires on vdd and vss, 0.1 uF + 10 uF on the board.  RC extractions at the pins, all at
+nearly the same carrier in each group.  fix = vdd Metal1-4 beside the chain rail only from y = 42 up (power_fix5.py).
+
+--- noL, about 2.40 GHz: 4ca4131 (sf_rf6), 35b0bab (sf_rf7), 993cc34 (sf_rf8), b195f8e (sf_cap), b195f8e + fix (sv_noL)
+sf_rf6: 2 x CORE_CLK 2.3980 GHz, output 2.3983 GHz (difference +0.3 MHz), carrier 618 mV; strongest other line 66.8 mV at 1.20 GHz (-19 dB)
+sf_rf7: 2 x CORE_CLK 2.4029 GHz, output 2.4032 GHz (difference +0.3 MHz), carrier 566 mV; strongest other line 94.8 mV at 1.20 GHz (-16 dB)
+sf_rf8: 2 x CORE_CLK 2.3967 GHz, output 2.3971 GHz (difference +0.4 MHz), carrier 441 mV; strongest other line 112.0 mV at 1.20 GHz (-12 dB)
+sf_cap: 2 x CORE_CLK 2.3968 GHz, output 2.3973 GHz (difference +0.4 MHz), carrier 434 mV; strongest other line 114.8 mV at 1.20 GHz (-12 dB)
+sv_noL: 2 x CORE_CLK 2.3971 GHz, output 2.3974 GHz (difference +0.3 MHz), carrier 471 mV; strongest other line 100.7 mV at 1.20 GHz (-13 dB)
+--- noL, 2.379 / 2.416 GHz: 4ca4131, 993cc34, b195f8e (VCTRL 2.60 V)
+ss_rf6_noL: 2 x CORE_CLK 2.3788 GHz, output 2.3789 GHz (difference +0.2 MHz), carrier 637 mV; strongest other line 61.1 mV at 1.19 GHz (-20 dB)
+ss_rf8_noL: 2 x CORE_CLK 2.4158 GHz, output 2.4160 GHz (difference +0.2 MHz), carrier 412 mV; strongest other line 119.3 mV at 1.21 GHz (-11 dB)
+ss_cap_noL: 2 x CORE_CLK 2.4160 GHz, output 2.4162 GHz (difference +0.2 MHz), carrier 406 mV; strongest other line 121.3 mV at 1.21 GHz (-10 dB)
+--- bond wires: b195f8e (c_ss), b195f8e + fix (sv_bond)
+c_ss: 2 x CORE_CLK 2.4151 GHz, output 2.4162 GHz (difference +1.1 MHz), carrier 206 mV; strongest other line 155.2 mV at 1.21 GHz (-2 dB)
+sv_bond: 2 x CORE_CLK 2.4154 GHz, output 2.4162 GHz (difference +0.8 MHz), carrier 237 mV; strongest other line 135.4 mV at 1.21 GHz (-5 dB)
+--- FF/-40, bond wires: b195f8e (c_ff), b195f8e + fix (sv_ff)
+c_ff: 2 x CORE_CLK 2.4385 GHz, output 2.4380 GHz (difference -0.4 MHz), carrier 549 mV; strongest other line 13.4 mV at 1.22 GHz (-32 dB)
+sv_ff: 2 x CORE_CLK 2.4383 GHz, output 2.4379 GHz (difference -0.4 MHz), carrier 549 mV; strongest other line 12.9 mV at 1.22 GHz (-33 dB)
