@@ -6,6 +6,12 @@ R=$PDK_ROOT/$PDK/libs.tech/klayout/tech/drc/run_drc.py
 echo "$(date +%T) route"
 python3 route5.py > lm5/route5.log 2>&1
 grep -E "wrote|routing failed|Traceback" lm5/route5.log | tail -2
+# post-route VDD reinforcement (supply_fix5.py); VDDFIX=0: the routed layout as is
+if [ "${VDDFIX:-1}" = "1" ]; then
+  cp lm5/PLL_C5.gds lm5/PLL_C5_routed.gds
+  python3 supply_fix5.py lm5/PLL_C5_routed.gds lm5/PLL_C5.gds > lm5/supply_fix5.log 2>&1 || { echo "supply_fix5 FAILED"; tail -5 lm5/supply_fix5.log; exit 1; }
+  grep "added on VDD" lm5/supply_fix5.log
+fi
 cd lm5
 rm -rf drc_c5
 python3 $R --path=PLL_C5.gds --variant=D --topcell=PLL_C5 --run_dir=drc_c5 --thr=4 --run_mode=deep > drc_c5.log 2>&1

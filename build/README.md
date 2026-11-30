@@ -57,6 +57,26 @@ level from the rising edge of `reset_n` until the next reset, so noise on the pi
 To use the external mode, hold `clk_fdbk` high (e.g. with a pull-up or the generator's high level) while releasing
 `reset_n`, then apply the feedback clock. Pulse `reset_n` low after power-up: the latch has no power-on reset.
 
+### VDD distribution
+
+`layout/supply_fix5.py` reinforces `vdd` after routing (no routed wire moves; only `vdd` metal is added). Before it,
+about 90 % of the `vdd` current went through two single Via4 in series and 0.8 µm Metal5: 20.7 Ω from the pin to the
+regulator. Now a 26 → 10 µm Metal5 trunk with Metal4 (+ Metal3) underpasses and via arrays carries it.
+
+| At an assumed 14 mA (simulated TT split scaled to FF/−40) | Before | Now |
+|---|---|---|
+| `vdd` pin → regulator / PA driver chain | 20.7 / 17–19 Ω | 1.5 / 1.1–1.2 Ω |
+| Voltage drop at the regulator | 229 mV | 14 mV |
+| Highest Via3 / Via4 current (PDK tech LEF, DC average: 0.18 mA) | 12.8 mA (43 over) | 0.16 mA (0 over) |
+
+`verification/supply/` has the checks: `grid.py` (resistance solved on the Metal3–5 shapes), `viascan.py` (current in
+every Via3 / Via4), `jmap.py` (current density). They are average-current checks against the tech LEF, not a foundry
+electromigration sign-off.
+
+**The simulation results in this README were run without this supply resistance:** the RF and loop partitions fed
+`vdd` at the regulator, `vss` at the PA and `ANT` below its vias. Use `extract_rf.py` with `PEX_PADS=1` (board
+connections at the block's pins) for new RF runs.
+
 ## Blocks
 
 | Cell | What |
@@ -153,7 +173,14 @@ settles at a lower VCTRL with nearly the same dynamics.
 4. **FF cycle slip** seen once in the earlier 6-metal FF closed loop. It has not been re-run on this layout.
 5. **Lock time.** With the on-chip reference the TT loop settles on a ~50 µs tail (±50 kHz projected at ~365 µs
    from a 1.60 V precharge). A cold start is limited by the 0.47 µA pump current, so expect roughly 0.5–0.7 ms.
-6. **Integration:** the pins are not in pad order (except `ANT`). The block has no metal fill.
+6. **Integration:** pad routing drawn for an earlier pin layout (e.g. `E03_PAD_ROUTES` in `CHIP13_E03`) must be redone
+   for these pins; chip-level DRC, antenna and LVS then need a re-run. The block has no metal fill.
+7. **Current limits outside `vdd`** (tech LEF, DC average; currents at TT, higher at FF): the PA drain's Via1–3 stacks
+   (8 vias per level, ~1.4 mA) and the 3.5 µm `ANT` Metal2 end (~2.3 mA) and Metal5 strap (~5.3 mA) carry ~6 mA; the
+   3.8 µm `vss` riser (~5.7 mA) carries ~14 mA; the VCO cell's 0.22 µm Metal1 `vdd` neck (~0.15 mA) carries 0.28 mA.
+8. **The RF table's channel-37 VCTRL values are too high** (the sweeps ran faster than the regulator settles), and its
+   SS/85 and FF/−40 margins are not valid. Corrected values will follow from static runs on this layout.
+
 
 ## Files
 

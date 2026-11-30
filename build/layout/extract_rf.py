@@ -99,6 +99,17 @@ if L5 and os.environ.get("PEX_DAC") == "1":
              [(n, (81, 10), x, y) for n, b, x, y in _lm if b == "glue_a" and n in ("VDD", "VSS")] +
              [(n, (81, 10), x, y) for n, b, x, y in _lm if b == "vtn" and n in ("DAC_M", "VTUNE")])
 
+# PEX_PADS=1: the board side of the RF partition is attached at the block's edge pins instead of inside the block:
+# VSS / VDD at the vss / vdd pins (so their Metal3+4+5 bars are in the current path) and PA_DRAIN at the ANT pin
+# (so the drain via array and the Metal5 strap are).  Default: the old internal points.
+if L5 and os.environ.get("PEX_PADS") == "1":
+    _e = {n: (l, x, y) for n, l, x, y in json.load(open(os.path.join(DIRJ, BT.PINS_JSON)))["p8_labels"]}
+    _ld = {"m2": (36, 10), "m5": (81, 10)}
+    _edge = {"VSS": "vss", "VDD": "vdd", "PA_DRAIN": "ANT"}
+    PORTS = [((n, _ld[_e[_edge[n]][0]], _e[_edge[n]][1], _e[_edge[n]][2]) if n in _edge else (n, ld, x, y))
+             for n, ld, x, y in PORTS]
+    print("PEX_PADS ports:", [p_ for p_ in PORTS if p_[0] in _edge], flush=True)
+
 
 def main():
     os.makedirs(OUT, exist_ok=True)
@@ -109,6 +120,13 @@ def main():
         if inst.cell.name.split("$")[0] not in keep_cells:
             inst.delete()
     top.flatten(True)
+    if os.environ.get("PEX_PWR") == "1":         # + the VDD / VSS metal of the removed macros (pwrmetal.py)
+        import pwrmetal
+        _e = {n: (l, x, y) for n, l, x, y in json.load(open(os.path.join(DIRJ, BT.PINS_JSON)))["p8_labels"]}
+        _keep = pwrmetal.power_metal(os.path.join(DIRJ, BT.TOP + ".gds"), BT.TOP, {"VDD": _e["vdd"], "VSS": _e["vss"]})
+        for _net, _lay in _keep[2].items():
+            for _ld, _reg in _lay.items():
+                top.shapes(ly.layer(*_ld)).insert(_reg)
     for li in ly.layer_indexes():
         if ly.get_info(li).datatype == 10:
             top.shapes(li).clear()
