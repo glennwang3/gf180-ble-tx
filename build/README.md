@@ -216,9 +216,10 @@ settles at a lower VCTRL with nearly the same dynamics.
 
 1. **Tuning margin at the corners.** Channel 37 is reached at all four simulated corners, but with little margin at
    both ends: SS/85 needs VDD_VCO 3.075 V, 25 mV under the regulator's 3.10 V ceiling (SS/125 not simulated on this
-   layout), and FF/−40 needs VCTRL 0.80 V, 0.1 V above the ~0.7 V where the regulator's NMOS-input VCTRL buffer turns
-   off. FF/−40 also has the lowest output power, +0.2 dBm.
+   layout), and FF/−40 settles at VCTRL 0.645 V on 3d9ad43, below the ~0.7 V where the regulator's NMOS-input VCTRL
+   buffer starts to turn off (the settled steps still control the frequency down to 0.55 V).
    Since 2026-11-30 the slow corner is SS/50 instead of SS/85 (issue 9): channel 37 needs VDD_VCO about 2.93 V there.
+   TT/50 replaces TT/125 as well, so no corner is hotter than 50 °C; the new runs are not done yet.
    Outside issue 9, the SS/85 results in this README are older and use earlier layouts.
 2. **Harmonics need an off-chip low-pass** (H2 about −26 dBc, H3 −30 to −36 dBc without one).
 3. **GFSK deviation depends on the corner.** The DAC full scale needs a per-chip calibration.
@@ -229,22 +230,26 @@ settles at a lower VCTRL with nearly the same dynamics.
    for these pins; chip-level DRC, antenna and LVS then need a re-run. The block has no metal fill.
 7. **Current limits:** what is still over the tech-LEF limits is listed under "Power, ground and PA wiring".
 8. **The RF table's channel-37 VCTRL values are too high** (the sweeps ran faster than the regulator settles), and its
-   SS/85 and FF/−40 margins are not valid. Corrected values will follow from static runs on this layout.
+   SS/85 and FF/−40 VCTRL margins are not valid. Settled steps on the same layout (3d9ad43, `sim/signoff/`) put
+   channel 37 at VCTRL 1.474 V (TT/27), 0.645 V (FF/−40) and 1.850 V (TT/125), with VDD_VCO 2.354, 1.822 and 2.600 V and
+   +5.3, +6.0 and +4.4 dBm. There is no valid settled run at SS/85.
 9. **Bond-wire inductance (simulated; review before tape-out).** With 1.2 nH bond wires on `vdd` and `vss` and no
    on-chip decoupling, the PA driver chain oscillates at 1.8–1.9 GHz and swamps the carrier. At TT its supply swings
    1.9 V peak to peak, up to 4.3 V, even with 0.1 µF + 10 µF on the board: the bond wires sit between the board
    capacitors and the chip. `E03_DECAP_100P` stops this. With the extracted capacitor layout (resistance and
    capacitance, no inductance of the new wiring), 1.2 nH bond wires and the board capacitors, the output follows the VCO
    over 25 ns at all four corners (TT/27, FF/−40, TT/125 and SS/85, on b195f8e; FF/−40 and SS/50 are repeated on the
-   current layout below), with 24–40 mV of supply ripple (`sim/bars/decap_real_results.txt`). Screening with
+   current layout below; the VCO was still starting up at TT/27 (1.99 GHz) and TT/125 (2.17 GHz), so **these two were
+   not at channel 37**), with 24–40 mV of supply ripple (`sim/bars/decap_real_results.txt`). Screening with
    ideal capacitors: at TT 20 pF oscillates and 30 pF does not; 50 and 100 pF also pass at FF/−40, 50 pF also with 3 nH
    bond wires or 2 Ω in series, and 100 pF at TT over 210 ns (`sim/bars/decap_ideal_results.txt`). Still open:
    * **Slow corner, half-carrier line.** On 2026-11-30 the slow corner was changed from SS/85 to **SS/50**: the chip
      will not be used that hot. At the slow corner the output also carries the VCO's own frequency, half the carrier
      (the driver chain seems to be near its speed limit there).
      **SS/50** (`sim/bars/ss50_results.txt`; current layout with the extracted capacitor, 1.2 nH bond wires and the board
-     capacitors, 20–25 ns): the output follows the VCO, with 23 mV of supply ripple. Channel 37 is at VCTRL about 2.44 V
-     and VDD_VCO about 2.93 V, 0.17 V under the regulator's 3.10 V ceiling. At 2.397 GHz the carrier is 368 mV
+     capacitors, 20–25 ns): the output follows the VCO, with 23 mV of supply ripple. Channel 37 needs VDD_VCO about
+     2.93 V, 0.17 V under the regulator's 3.10 V ceiling. The VCTRL of these runs (about 2.44 V) is not a settled value:
+     the regulator needs several hundred ns. At 2.397 GHz the carrier is 368 mV
      (−1.7 dBm into 100 Ω) and the half-carrier line is 15 dB below it (−19 to −14 dB from 2.33 to 2.41 GHz). Without
      wire inductance it is 599 mV / −20 dB at 2.399 GHz, against 701 mV / −22 dB at 2.409 GHz for 35b0bab: the PA, `vss`
      and capacitor wiring added since then costs about 1.4 dB of carrier or slightly more.
@@ -273,7 +278,7 @@ settles at a lower VCTRL with nearly the same dynamics.
 | `layout/` | Build, route, check and export scripts. `lm.py` holds the stack settings (gf180mcuD, 5LM, variant D, magic tech); `route5.py` is the 5LM top-level router; `export_e03.py` writes the tapeout folder; `lm5/` holds the 5LM tech, check scripts, block netlists and pin table |
 | `pex/` | gf180mcuD RC extractions of the 5LM layout: `RF_PART` (VCO, chain + PA, prescaler, regulator, bias + routing) and `LOOP_PART` (TS_PFD, charge pump, bias, regulator, loop filter, glue_a, glue_b + routing) |
 | `macros/glue/` | glue_a / glue_b RTL, LibreLane configs and hardened GDS / LEF / netlists |
-| `sim/` | `chip5/` pins-only full chip, `tx_tt/` RF corners, `lock/` lock and cold start, `sta_uart/` UART timing at 3.3 V, `bars/` RF runs with the board at the pins: inductance and bond wires (`tt27_*`, layout 4ca4131), decoupling capacitor (`decap_*_results.txt`) |
+| `sim/` | `chip5/` pins-only full chip, `tx_tt/` RF corners, `lock/` lock and cold start, `sta_uart/` UART timing at 3.3 V, `bars/` RF runs with the board at the pins: inductance and bond wires (`tt27_*`, layout 4ca4131), decoupling capacitor (`decap_*_results.txt`), `signoff/` corner tests that passed on the earlier layout 3d9ad43 (Monte Carlo, settled tuning, data, DC), and what did not |
 | `doc/` | Layout renders (`E03_5LM.png`, `E03_5LM_m4m5.png`) |
 
 The scripts ran in the IIC-OSIC-TOOLS container with absolute paths: the design folder at

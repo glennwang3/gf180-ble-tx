@@ -1,0 +1,13 @@
+== tt27: 10 samples, 10 reach channel 37, 0 do not, 0 without data
+  VDD_VCO at ch37  mean    2.356  sigma   0.005  min    2.350  max    2.363 V
+  prescaler /33 at ch37: 10 of 10 correct
+== ff-40: 10 samples, 10 reach channel 37, 0 do not, 0 without data
+  VDD_VCO at ch37  mean    1.825  sigma   0.004  min    1.819  max    1.831 V
+  prescaler /33 at ch37: 10 of 10 correct
+== tt125: 10 samples, 10 reach channel 37, 0 do not, 0 without data
+  VDD_VCO at ch37  mean    2.602  sigma   0.005  min    2.594  max    2.609 V
+  prescaler /33 at ch37: 10 of 10 correct
+== ss85: 10 samples, 10 reach channel 37, 0 do not, 0 without data
+  VDD_VCO at ch37  mean    3.075  sigma   0.006  min    3.067  max    3.083 V
+  prescaler /33 at ch37: 10 of 10 correct
+  margin to the 3.10 V regulator ceiling: min +0.017 V

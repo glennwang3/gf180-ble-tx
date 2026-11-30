@@ -23,7 +23,8 @@ from rawread import read_raw  # noqa: E402
 
 NET = os.environ.get("CHIPNET", "/foss/designs/pll_compact/sim/chip5/chip_cpex.spice")
 CORN = {"tt27": ("typical", 27), "ff-40": ("ff", -40), "ss125": ("ss", 125), "ss85": ("ss", 85), "ff125": ("ff", 125),
-        "tt125": ("typical", 125), "ss-40": ("ss", -40), "tt-40": ("typical", -40), "ss27": ("ss", 27)}
+        "tt125": ("typical", 125), "ss-40": ("ss", -40), "tt-40": ("typical", -40), "ss27": ("ss", 27),
+        "ss50": ("ss", 50), "tt50": ("typical", 50)}
 tag, corner, tstop = sys.argv[1], sys.argv[2], float(sys.argv[3])
 vdd = float(sys.argv[4]) if len(sys.argv) > 4 else 3.3
 lib, temp = CORN[corner]
@@ -33,6 +34,14 @@ TMAX = os.environ.get("TMAX", "25p")
 ports = re.search(r"^\.subckt PLL_C5 (.*?)\n(?!\+)", re.sub(r"\n\+", " ", open(NET).read()), re.M | re.S).group(1).split()
 PIN = {"VDD": "vdd", "VSS": "0", "CLK_8M": "clk", "RST_N": "rst", "UART_RX": "tx", "PA_DRAIN": "ant",
        "V_CTRL_PAD": "vctl_pad", "clk_fdbk_OUT": "fdbk"}
+# glue_b r2: clk_fdbk_IN is the pad's Y (it feeds the PFD feedback mux / strap latch) -> pad model below; the board's
+# clk_fdbk pin level FDPIN (V, default 0 = open, the pad's weak pull-down)
+FDIN = "clk_fdbk" if "clk_fdbk" in ports else "clk_fdbk_IN"          # pad Y of the clk_fdbk pad (renamed 2026-11-30)
+FDMUX = FDIN in ports and "PFD_FB" in ports
+if FDMUX:
+    PIN[FDIN] = "fdin"
+FDPIN = float(os.environ.get("FDPIN", "0"))
+RSTOP = float(os.environ.get("RSTOP", vdd))          # MODE=op: reset_n level (0: in reset, the strap latch transparent)
 missing = [p for p in PIN if p not in ports]
 assert not missing, ("pins not in the extracted subckt", missing)
 conn = [PIN.get(p, p.lower().replace("[", "_").replace("]", "")) for p in ports]
@@ -47,7 +56,7 @@ OP = os.environ.get("MODE") == "op"
 NL = chr(10)
 CTRL = (NL.join(["save all", "op", "print all > op.txt", "print i(vmain) i(vpa) >> op.txt"]) if OP else
         NL.join([f"save {sv}", f"tran 50p {tstop}u 0 {TMAX} uic", f"write wave.raw {sv}"]))
-SRC = (NL.join([f"Vmain vdd 0 {vdd}", "Vclk clk 0 0", f"Vrst rst 0 {vdd}", f"Vtx tx 0 {vdd}"]) if OP else
+SRC = (NL.join([f"Vmain vdd 0 {vdd}", "Vclk clk 0 0", f"Vrst rst 0 {RSTOP}", f"Vtx tx 0 {vdd}"]) if OP else
        NL.join([f"Vmain vdd 0 PWL(0 0 {TRAMP}u {vdd})", f"Vclk clk 0 PULSE(0 {vdd} 31n 1n 1n 61.5n 125n)",
                 f"Vrst rst 0 PWL(0 0 {TRST}u 0 {TRST + 0.002}u {vdd})", f"Vtx tx 0 PWL(0 0 {TRAMP}u {vdd})"]))
 deck = f"""E03 pins-only full chip {tag}: {corner} VDD {vdd} ramp {TRAMP} us, reset_n at {TRST} us
@@ -60,6 +69,9 @@ deck = f"""E03 pins-only full chip {tag}: {corner} VDD {vdd} ramp {TRAMP} us, re
 Rprobe vctl_pad 0 10Meg
 Cprobe vctl_pad 0 2p
 Cfdbk fdbk 0 2p
+{"* clk_fdbk pad (bi_t): PAD = OE ? A : board pin; Y = PAD (IE 1)" + NL + f"VFDP fdpin 0 {FDPIN}" + NL +
+ "BPADY fdy 0 V = 0.5*(1+tanh(20*(v(clk_fdbk_oe)-1.65)))*v(fdbk) + 0.5*(1-tanh(20*(v(clk_fdbk_oe)-1.65)))*v(fdpin)" + NL +
+ "RPADY fdy fdin 500" + NL + "CPADY fdin 0 20f" if FDMUX else "* clk_fdbk_IN unconnected (glue_b r1)"}
 CPAD ant 0 1.5p
 LBW ant bw 1.2n
 RBW bw board 0.2
@@ -92,7 +104,7 @@ if OP:
             except ValueError:
                 pass
     keys = ["vdd_vco", "vctrl", "tail_bias", "cp_ibias", "vtune", "dac_m", "ref_1m", "fb_1m", "core_clk",
-            "prescaled", "prescaled_n", "rst", "upb", "dn", "vctl_pad", "fdbk", "mc"] +            [f"dac_d{i}" for i in range(8)] + ["dac_dt"] + [f"fine_code_{i}_" for i in range(8)] +            [f"cfg_{i}_" for i in range(6)] + ["clk_pu", "clk_pd", "tx_pu", "tx_pd", "reset_n_pu", "reset_n_pd",
+            "prescaled", "prescaled_n", "rst", "upb", "dn", "vctl_pad", "fdbk", "mc", "fdin", "pfd_fb"] +            [f"dac_d{i}" for i in range(8)] + ["dac_dt"] + [f"fine_code_{i}_" for i in range(8)] +            [f"cfg_{i}_" for i in range(6)] + ["clk_pu", "clk_pd", "tx_pu", "tx_pd", "reset_n_pu", "reset_n_pd",
            "clk_fdbk_oe", "clk_fdbk_ie", "clk_fdbk_pu", "clk_fdbk_pd", "clk_fdbk_cs", "clk_fdbk_sl",
            "clk_fdbk_pdrv0", "clk_fdbk_pdrv1"]
     out = []

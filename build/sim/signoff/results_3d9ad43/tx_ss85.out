@@ -1,0 +1,6 @@
+tx_ss85: carrier 2.53417 GHz (spectral peak 2.5340), drift -104 kHz/us at mid-packet
+  deviation per code 1.498 kHz (design 2.000, -25.1 %), residual 10 kHz rms per slot
+  symbol averages (kHz): -126 +106 -109 +106 -148 -147 +150 +174
+  symbol centres  (kHz): -168 +162 -167 +161 -176 -175 +179 +186
+  0101 |df| 164 kHz; 2nd bit of the 00 / 11 runs 180 kHz -> modulation index ~0.361 (BLE 0.45-0.55), df2/df1 ~0.91 (BLE >= 0.8)
+  bits decoded (symbol averages): 01010011 (sent 01010011) -> OK

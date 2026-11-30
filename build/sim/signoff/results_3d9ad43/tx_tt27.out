@@ -1,0 +1,6 @@
+tx_tt27: carrier 2.53575 GHz (spectral peak 2.5357), drift +0 kHz/us at mid-packet
+  deviation per code 2.049 kHz (design 2.000, +2.5 %), residual 4 kHz rms per slot
+  symbol averages (kHz): -176 +150 -149 +149 -203 -204 +202 +228
+  symbol centres  (kHz): -230 +222 -223 +224 -241 -240 +238 +249
+  0101 |df| 225 kHz; 2nd bit of the 00 / 11 runs 244 kHz -> modulation index ~0.489 (BLE 0.45-0.55), df2/df1 ~0.92 (BLE >= 0.8)
+  bits decoded (symbol averages): 01010011 (sent 01010011) -> OK
