@@ -324,6 +324,18 @@ def pins8_routes5(d):
                     ([] if FDBK_MUX else [("clk_fdbk_IN", "m5", FDBK_IN_X, yl)]))
 
 
+def ant_vias5(d):
+    """drawn AFTER routing, so the routed wiring does not change"""
+    # ANT current: Metal5 over the whole PA drain Metal4 strap (x -32.05 .. -30.25, y 60.0 .. 74.3) with a 2 x 23 via4
+    # array (incl. the stack above; it was the only via4).  Right edge -30.75: 0.75 um to the vss Metal5.
+    d.rect("m5", -32.30, 60.10, -30.75, 74.30, "PA_DRAIN")
+    for i in range(23):
+        for vx in (-31.77, -31.15):
+            if i or vx != -31.15:
+                vy = round(74.0 - 0.60 * i, 3)
+                d.rect("v4", vx - 0.13, vy - 0.13, vx + 0.13, vy + 0.13, "PA_DRAIN")
+
+
 def pa_vss_stacks5(d):
     """M4 -> M5 stacks every 1 um along the PA ground strap under the vss M5 strap (chain fix, step 3)"""
     n = 0
@@ -640,6 +652,7 @@ def main():
     else:
         raise SystemExit("routing failed")
     pa_vss_stacks5(d)
+    ant_vias5(d)
     width_fix(ly, top)
     for name, l, x, y in ports5():
         d.label(l, name, x, y)
