@@ -92,7 +92,8 @@ if PINS8:
     G = "/foss/designs/pll_compact/glue"
     PLACE["glue_a"] = (f"{G}/glue_a/runs/r1/final/gds/e03_glue_a.gds", "e03_glue_a", 0, False, -279.0, TOP_Y - 34.0)
     # glue_b r2 (2026-11-29): + PFD feedback select strapped at reset (clk_fdbk pin -> PFD V); GLUE_B_RUN=r1: old macro
-    PLACE["glue_b"] = (f"{G}/glue_b/runs/{os.environ.get('GLUE_B_RUN', 'r2')}/final/gds/e03_glue_b.gds", "e03_glue_b", 0,
+    # glue_b r3 (2026-11-30): pad input enable IE = not OE (was tied to 1; the pad's IE = OE = 1 is not allowed), same pins
+    PLACE["glue_b"] = (f"{G}/glue_b/runs/{os.environ.get('GLUE_B_RUN', 'r3')}/final/gds/e03_glue_b.gds", "e03_glue_b", 0,
                        False, -10.0, TOP_Y - 28.0)
     PLACE["dacr"] = (f"{HERE}/dac/dacr.gds", "DACR", 0, False, -270.2, 62.4)
     PLACE["vtn"] = (f"{HERE}/dac/vtn.gds", "VTN", 0, False, 0.0, 0.0)

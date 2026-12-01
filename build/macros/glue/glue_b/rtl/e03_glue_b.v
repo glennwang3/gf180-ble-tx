@@ -7,9 +7,9 @@
 //      while rst_n is low the clk_fdbk pad is an input (OE 0, IE 1, weak pull-down PD 1, Schmitt CS 1) and a latch
 //      follows its level; when rst_n rises the latch holds it:
 //        pin low / open -> ext = 0: pfd_fb = fb_1m (on-chip divider); the pad drives the 1 MHz divider clock out
-//                          (OE 1, buf_8 on A), as before
-//        pin high       -> ext = 1: pfd_fb = fdbk_in (pad Y = the pin); the pad stays an input (OE 0)
-//    pad ties: IE 1, PU 0, PD 1 (only active while OE 0), CS 1 (Schmitt), SL 1 (slow), PDRV 00 (4 mA)
+//                          (OE 1, IE 0, buf_8 on A)
+//        pin high       -> ext = 1: pfd_fb = fdbk_in (pad Y = the pin); the pad stays an input (OE 0, IE 1)
+//    IE = not OE (2026-11-30).  pad ties: PU 0, PD 1 (only active while OE 0), CS 1 (Schmitt), SL 1 (slow), PDRV 00 (4 mA)
 module e03_glue_b (
     input  wire       prescaled,
     input  wire       fb_1m,
@@ -44,7 +44,9 @@ module e03_glue_b (
     gf180mcu_fd_sc_mcu7t5v0__tiel t_cfg3 (.ZN(cfg[3]));
     gf180mcu_fd_sc_mcu7t5v0__tieh t_cfg4 (.Z(cfg[4]));
     gf180mcu_fd_sc_mcu7t5v0__tiel t_cfg5 (.ZN(cfg[5]));
-    gf180mcu_fd_sc_mcu7t5v0__tieh t_ie    (.Z(fdbk_ie));
+    // pad input enable = not OE: the pad's IE = OE = 1 is "Disallowed" (GF180MCU I/O documentation, bi_t).  Off only while
+    // the pad drives the divider clock out; the strap latch is closed by then (rst_b falls before OE rises)
+    gf180mcu_fd_sc_mcu7t5v0__inv_2 st_ie  (.I(fdbk_oe), .ZN(fdbk_ie));
     gf180mcu_fd_sc_mcu7t5v0__tiel t_pu    (.ZN(fdbk_pu));
     gf180mcu_fd_sc_mcu7t5v0__tieh t_pd    (.Z(fdbk_pd));
     gf180mcu_fd_sc_mcu7t5v0__tieh t_cs    (.Z(fdbk_cs));

@@ -116,7 +116,8 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     ly = db.Layout(); ly.read(GDS_IN)
     top = ly.cell(BT.TOP)
-    keep_cells = {BT.PLACE[k][1] for k in KEEP} | {"DECAP_100P"}             # (+ the chain's decoupling capacitor)
+    # + the chain's decoupling capacitor (PEX_DECAP=0 leaves it out: loop / DAC partitions, whose vdd is ideal)
+    keep_cells = {BT.PLACE[k][1] for k in KEEP} | ({"DECAP_100P"} if os.environ.get("PEX_DECAP", "1") == "1" else set())
     for inst in list(top.each_inst()):
         if inst.cell.name.split("$")[0] not in keep_cells:
             inst.delete()

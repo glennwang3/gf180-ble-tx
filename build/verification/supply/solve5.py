@@ -35,7 +35,9 @@ DETAIL = ("vco",)                                # blocks loaded at their device
 ICHAIN = 7.2 * KLOAD
 # chain stage -> share of the chain current (0.6 x own width + next stage's width)
 SHARE = {"S1": 6.6, "S2": 10.4, "S3": 16.5, "S4": 28.2, "S5": 48.6, "S6": 81.6, "S7": 86.0}
-j = json.load(open(f"{L5}/pins_c5.json"))
+j = json.load(open(os.environ.get("PINS", f"{L5}/pins_c5.json")))          # PINS: pin table of another layout
+# EV2 frame (1005 um wide): vdd / vss leave at the six Metal2 terminals of their pads (layout/ev2pads.py)
+EVJ = json.load(open(f"{L5}/ev2pads.json")) if abs(j["frame"][2] - j["frame"][0] - 1005.0) < 0.5 else None
 e = {n: (l, x, y) for n, l, x, y in j["p8_labels"]}
 PIN = {"VDD": "vdd", "VSS": "vss", "ANT": "ANT"}
 keep = pwrmetal.power_metal(GDS, "PLL_C5", {k: e[v] for k, v in PIN.items()})
@@ -49,7 +51,11 @@ for w in [(-46.0, 3.0, -12.0, 232.0), (-60.0, 200.0, -5.0, 232.0), (-26.0, -10.0
     low.insert(db.Box(*[round(v * 1000) for v in w]))
 px = {"VSS": e["vss"][1], "VDD": e["vdd"][1]}.get(NET)
 if px is not None:
-    low.insert(db.Box(round((px - 25) * 1000), 220000, round((px + 25) * 1000), 232000))
+    if EVJ:                                                  # the plate over all six terminals
+        _r = EVJ["pins"][PIN[NET]]["rects"]
+        low.insert(db.Box(round((j["frame"][0] + _r[0][1] - 3) * 1000), 218000, round((j["frame"][0] + _r[-1][2] + 3) * 1000), 232000))
+    else:
+        low.insert(db.Box(round((px - 25) * 1000), 220000, round((px + 25) * 1000), 232000))
 low.merge()
 reg = []
 for k, (ld, _, _) in enumerate(LAY):
@@ -144,8 +150,16 @@ if NET == "ANT":
     print(f"ANT: {dx[sel & on].sum():.1f} of the pad fingers' 20.3 um land on the ANT Metal2; Metal2 is {dx[on].sum():.1f} um wide at the edge")
     pin = idx[1][sel & on, kt] if (sel & on).any() else idx[1][on, kt]
 else:
-    sel = np.abs(xc - px) < 11
-    pin = np.concatenate([q[sel, kt][q[sel, kt] >= 0] for q in idx[1:]])
+    if EVJ:
+        sel = np.zeros(len(xc), bool)
+        for _, a, b in EVJ["pins"][PIN[NET]]["rects"]:
+            sel |= (xc > j["frame"][0] + a) & (xc < j["frame"][0] + b)
+        pin = idx[1][sel, kt][idx[1][sel, kt] >= 0]
+        print(f"{NET}: {dx[sel & (idx[1][:, kt] >= 0)].sum():.1f} of the pad terminals' "
+              f"{sum(b - a for _, a, b in EVJ['pins'][PIN[NET]]['rects']):.1f} um land on the block's Metal2")
+    else:
+        sel = np.abs(xc - px) < 11
+        pin = np.concatenate([q[sel, kt][q[sel, kt] >= 0] for q in idx[1:]])
 main = lab == np.bincount(lab[pin]).argmax()
 pin = pin[main[pin]]
 

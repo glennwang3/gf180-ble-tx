@@ -1,0 +1,16 @@
+clk_fdbk with the real pad cell: glue_b r3 (IE = not OE) with the PDK's transistor-level standard cells and
+gf180mcu_fd_io__bi_t (strap_pad.py).  open = divider mode, high = external mode.  OE / IE are listed as levels.
+The divider and external clocks run at 5 MHz; "follows" compares levels 12 ns later, so the remaining part is delay
+and edges, not errors.  Only DC levels and timing are checked, at 3.3 V.
+
+glue_b: 61 filler / tap / end cap / antenna cells left out
+19 of 19 standard cells taken from the PDK netlist
+tt27  open: OE/IE in reset 0/1, running 1/0, second reset 0/1; both 1 for 0.0 ns, both 0 for 0.3 ns; after reset_n rises: IE off at +1.90 ns, OE on at +2.10 ns; falls: OE off at +2.20 ns, IE on at +2.30 ns; pin -0.02 .. 3.32 V, follows the divider clock 94 % of the time, pfd_fb follows it 88 % -> PASS
+tt27  high: OE/IE in reset 0/1, running 0/1, second reset 0/1; both 1 for 0.0 ns, both 0 for 0.0 ns; pfd_fb follows the pin 94 % of the time (the divider clock 77 %), pin 0.00 .. 3.27 V -> PASS
+ff-40 open: OE/IE in reset 0/1, running 1/0, second reset 0/1; both 1 for 0.0 ns, both 0 for 0.3 ns; after reset_n rises: IE off at +1.50 ns, OE on at +1.70 ns; falls: OE off at +1.90 ns, IE on at +2.00 ns; pin -0.02 .. 3.32 V, follows the divider clock 92 % of the time, pfd_fb follows it 88 % -> PASS
+ff-40 high: OE/IE in reset 0/1, running 0/1, second reset 0/1; both 1 for 0.0 ns, both 0 for 0.0 ns; pfd_fb follows the pin 93 % of the time (the divider clock 78 %), pin 0.00 .. 3.27 V -> PASS
+tt50  open: OE/IE in reset 0/1, running 1/0, second reset 0/1; both 1 for 0.0 ns, both 0 for 0.4 ns; after reset_n rises: IE off at +1.90 ns, OE on at +2.20 ns; falls: OE off at +2.30 ns, IE on at +2.40 ns; pin -0.02 .. 3.31 V, follows the divider clock 94 % of the time, pfd_fb follows it 88 % -> PASS
+tt50  high: OE/IE in reset 0/1, running 0/1, second reset 0/1; both 1 for 0.0 ns, both 0 for 0.0 ns; pfd_fb follows the pin 94 % of the time (the divider clock 77 %), pin 0.00 .. 3.27 V -> PASS
+ss50  open: OE/IE in reset 0/1, running 1/0, second reset 0/1; both 1 for 0.0 ns, both 0 for 0.3 ns; after reset_n rises: IE off at +2.40 ns, OE on at +2.60 ns; falls: OE off at +2.60 ns, IE on at +2.70 ns; pin -0.02 .. 3.32 V, follows the divider clock 96 % of the time, pfd_fb follows it 89 % -> PASS
+ss50  high: OE/IE in reset 0/1, running 0/1, second reset 0/1; both 1 for 0.0 ns, both 0 for 0.0 ns; pfd_fb follows the pin 95 % of the time (the divider clock 76 %), pin 0.00 .. 3.28 V -> PASS
+STRAPPADDONE: 8 of 8 passed

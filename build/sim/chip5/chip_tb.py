@@ -64,7 +64,7 @@ deck = f"""E03 pins-only full chip {tag}: {corner} VDD {vdd} ramp {TRAMP} us, re
 {libs}
 .include "{NET}"
 .temp {temp}
-.options method=gear reltol=1e-3 abstol=1e-11 vntol=1e-5 itl4=100 rshunt=1e15
+.options {"klu " if os.environ.get("KLU") == "1" else ""}method=gear reltol=1e-3 abstol=1e-11 vntol=1e-5 itl4=100 rshunt=1e15
 {SRC}
 Rprobe vctl_pad 0 10Meg
 Cprobe vctl_pad 0 2p

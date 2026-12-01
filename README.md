@@ -13,10 +13,11 @@ UART and produces a signed GFSK modulation word for the DAC.
 
 The tapeout top cell, `E03` (Chipathon 2026 team E03), is in [build/](build/README.md)
 as `build/gds/A01_topcell.gds`, on **gf180mcuD** with the shuttle's 5-metal stack (MIM-B on Metal4/Metal5). It is
-the 705 × 1110 µm block CV7 of the pad ring, with eight pins. It holds the PLL with the low-cap Schottky-doubler VCO,
+the 1005 × 605 µm block `EV2` of the 2026 padframe (pads N07–N14), with eight pins. It holds the PLL with the low-cap Schottky-doubler VCO,
 the VCO supply regulator, on-chip bias, the loop filter, the on-chip 1 MHz reference and channel select, the VTUNE
 DAC, an RF buffer chain with the PA device, and the UART/modulator. The PLL block layouts are in
-[analog/pll_blocks/](analog/pll_blocks/README.md). See [docs/plan.md](docs/plan.md) for the original project plan.
+[analog/pll_blocks/](analog/pll_blocks/README.md). See [docs/plan.md](docs/plan.md) for the original project plan and [docs/test_plan.md](docs/test_plan.md) for the
+chip test plan (draft).
 
 ## Layout
 
@@ -67,19 +68,20 @@ block has a GDS and an extracted SPICE netlist. Details are in
 
 - **Process:** gf180mcuD, five metals (Metal1..Metal5, 11 kÅ top metal), MIM-B between Metal4 and Metal5, KLayout DRC
   variant D. There is no MetalTop or Via5.
-- **Frame:** a 0/0 layer rectangle covers (0, 0)..(705, 1110) µm. All other cells carry the `E03_` prefix.
+- **Frame:** a 0/0 layer rectangle covers (0, 0)..(1005, 605) µm (`EV2`). Every pin sits on its pad cell's Metal2
+  terminal, so the block connects to the 2026 padframe directly. All other cells carry the `E03_` prefix.
 - **Pins:** the `info.yaml` pins (`vdd`, `vss`, `reset_n`, `clk`, `clk_fdbk`, `v_ctrl`, `Tx`, `ANT`) and the pad
   control ties, all on the top edge. `v_ctrl` carries VTUNE through 100 kΩ. `clk_fdbk` selects the phase
   detector's feedback when `reset_n` rises: low or open = the on-chip divider (the pin then outputs the 1 MHz
   divider clock), held high = the pin itself drives the feedback input.
-- **Checks:** DRC 0 and antenna 0 (variant D). LVS against `build/spice/` matches uniquely (23,373 devices,
-  12,826 nets). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/A01_topcell.gds`.
+- **Checks:** DRC 0 and antenna 0 (variant D). LVS against `build/spice/` matches uniquely (23,375 devices,
+  12,825 nets). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/A01_topcell.gds`.
 - **After PEX:** BLE channel 37 is reached at TT/27 (+3.7 dBm), FF/−40 (+0.2 dBm), TT/125 (+3.8 dBm) and SS/85
   (+3.3 dBm). A pins-only DC run of the whole extracted chip gives VTUNE 1.20 V. With the on-chip 1 MHz reference
   the TT loop locks onto channel 37 without lost cycles, within 3.2 MHz at 160 µs (±50 kHz projected at ~365 µs),
   in both the original layout and the `clk_fdbk`-strap layout.
 - **Open:** the tuning margin is small at both ends (SS/85 needs VDD_VCO 25 mV under the regulator ceiling, FF/−40
-  needs VCTRL 0.1 V above the regulator buffer's turn-off). The harmonics need an off-chip low-pass filter.
+  settles at VCTRL 0.645 V on an earlier layout, below the ~0.7 V where the regulator buffer starts to turn off). The harmonics need an off-chip low-pass filter.
   Details are in [build/README.md](build/README.md).
 
 Earlier integrations on a six-metal stack (superseded): commits a347b34, ac855a7, f8b50d8 and b418248.

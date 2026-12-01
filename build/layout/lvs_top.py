@@ -71,7 +71,7 @@ if BT.PINS8:
     if lm.LM5:
         MAP["vcr"]["VCTRL"] = "VTUNE"        # final chip: the v_ctrl pad exposes VTUNE through VCR's 100 kOhm
     if "r1" not in BT.PLACE["glue_b"][0]:   # glue_b r2: PFD feedback mux (divider / clk_fdbk pin, strapped at reset)
-        MAP["glue_b"].update({"rst_n": "RST_N", "pfd_fb": "PFD_FB", "fdbk_in": "clk_fdbk"})
+        MAP["glue_b"].update({"rst_n": "RST_N", "pfd_fb": "PFD_FB", "fdbk_in": "clk_fdbk_IN" if os.environ.get("PADFRAME", "ev2") == "ev2" else "clk_fdbk"})
         MAP["tspfd"]["V"] = "PFD_FB"
 # E03 pin name -> top-level (PLL_C3) net name
 P8_NET = {"ANT": "PA_DRAIN", "vss": "VSS", "vdd": "VDD", "clk": "CLK_8M", "reset_n": "RST_N", "v_ctrl": "V_CTRL_PAD",

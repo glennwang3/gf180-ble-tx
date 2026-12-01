@@ -2,7 +2,7 @@
 
 These runs used the layout of main **3d9ad43** (2026-11-29), **not the current chip**. The RF and loop tests connect
 `vdd`, `vss` and `ANT` inside the block. They leave out the wiring to the pads, bond wires on `vdd` / `vss` (`ANT` has
-1.2 nH) and the 100 pF capacitor. **They do not sign off the current layout.** New runs on the current layout (28af651)
+1.2 nH) and the 100 pF capacitor. **They do not sign off the current layout.** New runs on the current layout
 will use TT/27, FF/−40, TT/50 and SS/50. TT/125 and SS/85 below are the hot corners used until 2026-11-30.
 
 All runs are transistor level with the gf180mcuD models. Files are in `results_3d9ad43/`.
@@ -43,6 +43,16 @@ How to read these results:
 | Settled tuning, SS/85 | No valid run: the regulator was saturated (VDD_VCO 3.24–3.25 V) at every step |
 | Data on channel 37 | No finished run at any corner |
 | Data, TT/125 | Not finished |
+
+## Checks of the current layout (`EV2` frame)
+
+* `strap_pad.py`, `strap_pad_results.txt`: `clk_fdbk` with the real pad cell, both modes at TT/27, FF/−40, TT/50 and SS/50
+  (8 of 8 pass)
+* `ev2_rf.sh`, `ev2_paths.sh`: channel 37 and the ground, supply and `ANT` paths compared with 28af651; results in
+  `../bars/ev2_results.txt`
+
+These are short checks, not the full sign-off. `slotrun.sh` limits the number of simulations that run at once, and
+`rreduce.py` (used by `../bars/bars.py`) removes resistor-only nodes exactly, for speed.
 
 ## Scripts
 

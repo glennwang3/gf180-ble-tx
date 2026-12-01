@@ -51,8 +51,7 @@ module e03_glue_b (fb_1m,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_0_8 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_1_19 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_1_2 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_1_23 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_1_25 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_1_23 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_1_30 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_1_38 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_1_4 ();
@@ -60,9 +59,10 @@ module e03_glue_b (fb_1m,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_1_54 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_1_66 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_2_2 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_2_30 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_2_31 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_2_34 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_32 FILLER_2_37 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_2_4 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_2_69 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_2_71 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_3_2 ();
@@ -100,6 +100,8 @@ module e03_glue_b (fb_1m,
     .Z(fdbk_out));
  gf180mcu_fd_sc_mcu7t5v0__clkinv_2 ps_inv (.I(prescaled),
     .ZN(prescaled_n));
+ gf180mcu_fd_sc_mcu7t5v0__inv_2 st_ie (.I(net1),
+    .ZN(fdbk_ie));
  gf180mcu_fd_sc_mcu7t5v0__inv_1 st_inv (.I(rst_n),
     .ZN(rst_b));
  gf180mcu_fd_sc_mcu7t5v0__latq_1 st_lat (.D(fdbk_in),
@@ -119,7 +121,6 @@ module e03_glue_b (fb_1m,
  gf180mcu_fd_sc_mcu7t5v0__tieh t_cfg4 (.Z(cfg[4]));
  gf180mcu_fd_sc_mcu7t5v0__tiel t_cfg5 (.ZN(cfg[5]));
  gf180mcu_fd_sc_mcu7t5v0__tieh t_cs (.Z(fdbk_cs));
- gf180mcu_fd_sc_mcu7t5v0__tieh t_ie (.Z(fdbk_ie));
  gf180mcu_fd_sc_mcu7t5v0__tieh t_pd (.Z(fdbk_pd));
  gf180mcu_fd_sc_mcu7t5v0__tiel t_pdrv0 (.ZN(fdbk_pdrv0));
  gf180mcu_fd_sc_mcu7t5v0__tiel t_pdrv1 (.ZN(fdbk_pdrv1));

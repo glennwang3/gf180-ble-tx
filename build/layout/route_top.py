@@ -311,7 +311,7 @@ if BT.PINS8:
              "fdbk_pd": "clk_fdbk_PD", "fdbk_cs": "clk_fdbk_CS", "fdbk_sl": "clk_fdbk_SL",
              "fdbk_pdrv0": "clk_fdbk_PDRV0", "fdbk_pdrv1": "clk_fdbk_PDRV1"}
     if "fdbk_in" in gb:         # glue_b r2: the pad's Y (clk_fdbk_IN) lands on glue_b's top edge (Metal2)
-        TIE_B = {"fdbk_in": "clk_fdbk", **TIE_B}
+        TIE_B = {"fdbk_in": "clk_fdbk_IN" if os.environ.get("PADFRAME", "ev2") == "ev2" else "clk_fdbk", **TIE_B}
     for k, n in TIE_A.items():
         P8_LABELS.append((n, "m2", ga[k][1], ga[k][2]))
     for k, n in TIE_B.items():

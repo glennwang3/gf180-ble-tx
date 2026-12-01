@@ -1,0 +1,77 @@
+EV2 frame (E03.gds md5 3fb60949a4b59903e96a86178ca3cf50) against the previous layout (main 28af651, 705 x 1110 um frame).
+
+Channel 37: VDD_VCO held at the same value (VCOCLAMP), 15 ns, RC extraction at the pins with the 100 pF capacitor, 1.2 nH bond
+wires on vdd and vss, 0.1 uF + 10 uF on the board.  f_* = 28af651, e_* = EV2 (vss bar 0.59 instead of 0.54 nH).  Output at
+the 100 ohm load, last 14 ns (speccmp.py).  These are not settled runs: the regulator is not tested.
+f_tt27_2.34: 2 x CORE_CLK 2.4028 GHz, output 2.4041 GHz (difference +1.2 MHz), carrier 468 mV; strongest other line 22.6 mV at 1.20 GHz (-26 dB)
+e_tt27: 2 x CORE_CLK 2.4026 GHz, output 2.4039 GHz (difference +1.2 MHz), carrier 468 mV; strongest other line 22.1 mV at 1.20 GHz (-27 dB)
+f_ff-40_1.82: 2 x CORE_CLK 2.4329 GHz, output 2.4325 GHz (difference -0.4 MHz), carrier 551 mV; strongest other line 13.5 mV at 1.22 GHz (-32 dB)
+e_ff-40: 2 x CORE_CLK 2.4328 GHz, output 2.4324 GHz (difference -0.4 MHz), carrier 553 mV; strongest other line 12.9 mV at 1.22 GHz (-33 dB)
+f_tt50_2.42: 2 x CORE_CLK 2.4299 GHz, output 2.4311 GHz (difference +1.3 MHz), carrier 434 mV; strongest other line 25.2 mV at 1.22 GHz (-25 dB)
+e_tt50: 2 x CORE_CLK 2.4297 GHz, output 2.4310 GHz (difference +1.3 MHz), carrier 435 mV; strongest other line 24.8 mV at 1.22 GHz (-25 dB)
+f_ss50_2.93: 2 x CORE_CLK 2.3993 GHz, output 2.4024 GHz (difference +3.1 MHz), carrier 344 mV; strongest other line 80.5 mV at 1.21 GHz (-13 dB)
+e_ss50: 2 x CORE_CLK 2.3993 GHz, output 2.4024 GHz (difference +3.1 MHz), carrier 343 mV; strongest other line 81.0 mV at 1.21 GHz (-13 dB)
+
+Supply ripple and verdict of the EV2 runs:
+e_tt27: VDD_VCO 2.34 V, chain supply 3.27 .. 3.30 V; ripple per 2 ns 19 20 19 19 mVpp; PA ground 551 mVpp; 2xCORE_CLK 2.407, output 2.407 GHz -> output FOLLOWS the VCO
+e_ff-40: VDD_VCO 1.82 V, chain supply 3.27 .. 3.30 V; ripple per 2 ns 23 23 22 21 mVpp; PA ground 644 mVpp; 2xCORE_CLK 2.437, output 2.430 GHz -> output FOLLOWS the VCO
+e_tt50: VDD_VCO 2.42 V, chain supply 3.28 .. 3.30 V; ripple per 2 ns 18 19 18 18 mVpp; PA ground 513 mVpp; 2xCORE_CLK 2.434, output 2.431 GHz -> output FOLLOWS the VCO
+e_ss50: VDD_VCO 2.93 V, chain supply 3.27 .. 3.30 V; ripple per 2 ns 32 24 25 23 mVpp; PA ground 542 mVpp; 2xCORE_CLK 2.407, output 2.414 GHz -> output FOLLOWS the VCO
+
+Paths (solve5.py; worst-case loads: PA 12 mA, 26 mA on vss, 14 mA on vdd; ANT 12 mA):
+VSS, 28af651:
+  IR drop (mV): reg 21, prescaler 24, tx 30, vco , vtn 24, divider 19/20, glue_a 26, glue_b 21, bias 21, pump 21, tspfd 22; highest 36 mV
+  PA contacts: average 20.0 mV -> 0.77 ohm to the pin (total current 26.0 mA)
+  via1: 3054, max 0.899 mA, over 0.18 mA: 5   0.90@(-1.7,3.6) 0.42@(1.2,-6.2) 0.41@(-7.3,13.9) 0.41@(1.5,-2.6) 0.21@(-16.8,3.7)
+  via2: 2966, max 0.899 mA, over 0.18 mA: 5   0.90@(-1.7,3.6) 0.42@(1.2,-6.2) 0.41@(-7.3,13.9) 0.41@(1.5,-2.6) 0.21@(-16.8,3.7)
+  via3: 5525, max 0.899 mA, over 0.18 mA: 10   0.90@(-1.7,3.6) 0.74@(-1.7,-6.4) 0.55@(-1.4,7.2) 0.41@(-7.3,13.9) 0.41@(1.5,-2.6) 0.33@(1.5,7.4) 0.31@(1.2,-6.2) 0.23@(3.3,
+  via4: 5822, max 0.198 mA, over 0.18 mA: 2   0.20@(-1.8,-6.4) 0.18@(-2.5,-6.4)
+VSS, EV2:
+  VSS: 60.0 of the pad terminals' 60.0 um land on the block's Metal2
+  IR drop (mV): reg 18, prescaler 21, tx 28, vco , vtn 21, divider 17/17, glue_a 23, glue_b 18, bias 18, pump 19, tspfd 19; highest 34 mV
+  PA contacts: average 17.6 mV -> 0.68 ohm to the pin (total current 26.1 mA)
+  via1: 3054, max 0.899 mA, over 0.18 mA: 5   0.90@(-1.7,3.6) 0.42@(1.2,-6.2) 0.41@(-7.3,13.9) 0.41@(1.5,-2.6) 0.21@(-16.8,3.7)
+  via2: 3800, max 0.899 mA, over 0.18 mA: 5   0.90@(-1.7,3.6) 0.42@(1.2,-6.2) 0.41@(-7.3,13.9) 0.41@(1.5,-2.6) 0.21@(-16.8,3.7)
+  via3: 6751, max 0.899 mA, over 0.18 mA: 10   0.90@(-1.7,3.6) 0.74@(-1.7,-6.4) 0.55@(-1.4,7.2) 0.41@(-7.3,13.9) 0.41@(1.5,-2.6) 0.33@(1.5,7.4) 0.31@(1.2,-6.2) 0.23@(3.3,
+  via4: 7048, max 0.198 mA, over 0.18 mA: 2   0.20@(-1.8,-6.4) 0.18@(-2.5,-6.4)
+VDD, 28af651:
+  IR drop (mV): reg 13, prescaler 17, tx 22, vco , vtn 15, divider 11/12, glue_a 16, glue_b 12, bias 8, pump 11, tspfd 13; highest 25 mV
+  via1: 84, max 0.526 mA, over 0.18 mA: 2   0.53@(-4.4,18.9) 0.22@(-17.3,7.4)
+  via2: 132, max 0.526 mA, over 0.18 mA: 2   0.53@(-4.4,18.9) 0.22@(-17.3,7.4)
+  via3: 6367, max 0.526 mA, over 0.18 mA: 2   0.53@(-4.4,18.9) 0.22@(-17.3,7.4)
+  via4: 6281, max 0.163 mA, over 0.18 mA: 0
+VDD, EV2:
+  VDD: 60.0 of the pad terminals' 60.0 um land on the block's Metal2
+  IR drop (mV): reg 12, prescaler 16, tx 21, vco , vtn 14, divider 10/11, glue_a 15, glue_b 11, bias 7, pump 10, tspfd 12; highest 24 mV
+  via1: 84, max 0.526 mA, over 0.18 mA: 2   0.53@(-4.4,18.9) 0.22@(-17.3,7.4)
+  via2: 1002, max 0.526 mA, over 0.18 mA: 2   0.53@(-4.4,18.9) 0.22@(-17.3,7.4)
+  via3: 7925, max 0.526 mA, over 0.18 mA: 2   0.53@(-4.4,18.9) 0.22@(-17.3,7.4)
+  via4: 10314, max 0.163 mA, over 0.18 mA: 0
+ANT, 28af651:
+  ANT: 20.1 of the pad fingers' 20.3 um land on the ANT Metal2; Metal2 is 45.0 um wide at the edge
+  IR drop (mV): ; highest 12 mV
+  PA contacts: average 11.8 mV -> 0.98 ohm to the pin (total current 12.0 mA)
+  via1: 48, max 0.258 mA, over 0.18 mA: 48   0.26@(-32.2,68.3) 0.26@(-32.2,69.9) 0.26@(-32.2,60.3) 0.26@(-32.2,66.7) 0.26@(-32.2,71.5) 0.26@(-32.2,61.9) 0.26@(-32.2,65.1)
+  via2: 716, max 0.251 mA, over 0.18 mA: 48   0.25@(-32.2,68.3) 0.25@(-32.2,69.9) 0.25@(-32.2,60.3) 0.25@(-32.2,66.7) 0.25@(-32.2,61.9) 0.25@(-32.2,63.5) 0.25@(-32.2,65.1
+  via3: 716, max 0.261 mA, over 0.18 mA: 48   0.26@(-32.2,60.3) 0.26@(-32.2,61.9) 0.26@(-32.2,63.5) 0.26@(-32.2,65.1) 0.26@(-32.2,66.7) 0.26@(-32.2,68.3) 0.26@(-32.2,69.9
+  via4: 718, max 0.075 mA, over 0.18 mA: 0
+ANT, EV2:
+  ANT: 20.1 of the pad fingers' 20.3 um land on the ANT Metal2; Metal2 is 45.0 um wide at the edge
+  IR drop (mV): ; highest 12 mV
+  PA contacts: average 11.8 mV -> 0.98 ohm to the pin (total current 12.0 mA)
+  via1: 48, max 0.258 mA, over 0.18 mA: 48   0.26@(-32.2,68.3) 0.26@(-32.2,69.9) 0.26@(-32.2,60.3) 0.26@(-32.2,66.7) 0.26@(-32.2,71.5) 0.26@(-32.2,61.9) 0.26@(-32.2,65.1)
+  via2: 716, max 0.251 mA, over 0.18 mA: 48   0.25@(-32.2,68.3) 0.25@(-32.2,69.9) 0.25@(-32.2,60.3) 0.25@(-32.2,66.7) 0.25@(-32.2,61.9) 0.25@(-32.2,63.5) 0.25@(-32.2,65.1
+  via3: 716, max 0.261 mA, over 0.18 mA: 48   0.26@(-32.2,60.3) 0.26@(-32.2,61.9) 0.26@(-32.2,63.5) 0.26@(-32.2,65.1) 0.26@(-32.2,66.7) 0.26@(-32.2,68.3) 0.26@(-32.2,69.9
+  via4: 718, max 0.075 mA, over 0.18 mA: 0
+
+Extracted RF partition: total capacitance of PA_DRAIN, D1, RF_DRV1, CORE_CLK, VTUNE, TAIL_BIAS, VDD_VCO, O1P, O2P, DOUBLER_K,
+PRESCALED, VCTRL, DAC_M and CP_IBIAS is the same in both layouts (to 0.001 fF); VDD +31 fF, VSS +51 fF.
+
+Fit with the 2026 padframe (layout/ev2fit.py, layout/lm5/ev2_fitdrc.sh): PDK pad cells N06 .. N15 placed above the block as the
+padframe does (N07 .. N14 = dvss, in_c, in_s, bi_t, asig_5p0, in_c, asig_5p0, dvdd).
+  names: 23 of 23 as the padframe generates them; all 47 terminal rectangles covered by the block's Metal2 over the last 1 um;
+  23 of 23 pins joined to the right pad, none shorted (two control tests fail as they should: pads shifted by one position,
+  and a vdd - vss bridge).
+  DRC (variant D) of block + pads: only CUP.3, all inside the PDK's bond-pad slots (29 per pad cell, plus the Bondpad_5LM
+  sub-cells), y 2873 .. 2933; no item below y 2590 (the block's top edge is at y 2585).  The pads alone give the same items:
+  522 against 609, because the six analog / supply pads are then reported once per cell type instead of per pad.

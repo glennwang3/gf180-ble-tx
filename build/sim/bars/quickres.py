@@ -5,7 +5,7 @@ sys.path.insert(0, "/foss/designs/pll_compact/sim")
 from rawread import read_raw
 for run in sys.argv[1:]:
     log = open(run + "/log.txt", errors="ignore").read()
-    stop = float(re.search(r"^tran 4p ([0-9.]+)n", open(run + "/t.sp").read(), re.M).group(1)) * 1e-9
+    stop = float(re.search(r"^tran [0-9.]+p ([0-9.]+)n", open(run + "/t.sp").read(), re.M).group(1)) * 1e-9
     if not os.path.exists(run + "/wave.raw") or "too small" in log:
         print(f"{run}: FAILED (simulation did not finish)"); continue
     r = read_raw(run + "/wave.raw"); w = r[0] if isinstance(r, tuple) else r

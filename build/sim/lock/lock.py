@@ -9,6 +9,7 @@ env overrides (defaults = the SS/125 v3 setup above): CORNER=tt27|ss125|ff-40, V
 RVCO=ohm.  Low-cap VCO at TT (extracted RF partition, sim/tx/w_tt_*, VTUNE 1.2 V):
 CORNER=tt27 VCO=1.199765e9,2.3276,0.664e9 RVCO=2700"""
 import os
+import re
 import subprocess
 import sys
 
@@ -22,7 +23,7 @@ PFD_IN = "FB REF" if SWAP else "REF FB"
 F0, V0, KV = (float(x) for x in os.environ.get("VCO", "1.19905e9,3.1258,0.352e9").split(","))  # ring Hz @ V0, ring Hz/V
 RVCO = os.environ.get("RVCO", "1580")
 LIB, TEMP = {"ss125": ("ss", 125), "tt27": ("typical", 27), "ff-40": ("ff", -40), "tt125": ("typical", 125),
-             "ss85": ("ss", 85), "ss50": ("ss", 50)}[os.environ.get("CORNER", "ss125")]
+             "ss85": ("ss", 85), "ss50": ("ss", 50), "tt50": ("typical", 50)}[os.environ.get("CORNER", "ss125")]
 # VCOTAB=file (VCTRL_V f_RF_GHz per line, from the transistor-level RF partition sweep at the same corner): the
 # behavioral VCO follows that table as a function of VCTRL (regulator + real VCO load included in the table) instead of
 # F0 + KV * (VDD_VCO - V0); RVCO still loads the extracted regulator
@@ -45,6 +46,7 @@ L = "/foss/designs/pll_compact/layout"
 # private copy of LOOP_PART with a precharge source on the C2 net, active for the same 10 us (env C2IC=0: off).
 LOOP = os.environ.get("LOOPNET", f"{L}/pex_loop/LOOP_PART_rcpex.spice")   # LOOPNET: e.g. pex_loop_ts (TS_PFD)
 C2NODE = next(l.split()[1] for l in open(LOOP) if "cap_nmos" in l and "c_width=20.4u" in l)
+assert not re.match(r"(VDD|VSS|VCTRL)", C2NODE), ("not the loop filter's C2 node", C2NODE)   # e.g. the decap's gate
 COLD = os.environ.get("COLD") == "1"
 UIC = COLD or os.environ.get("UIC") == "1"   # skip the DC op (all nodes 0 V); the 10 us precharge then sets VCTRL / C2          # cold start: VDD ramps 0 -> 3.3 V in 10 us, no precharge at all
 C2PRE = os.environ.get("C2IC", "1") == "1" and not COLD
@@ -81,7 +83,7 @@ deck = f"""PLL lock {case}
 {libs}
 .include "{'loop.spice' if C2PRE else LOOP}"
 .temp {TEMP}
-.options method=gear reltol={os.environ.get("RELTOL", "1e-3")} abstol=1e-12 vntol=1e-6 itl4=100{" rshunt=" + os.environ.get("RSHUNT", "1e12") if UIC else ""}
+.options {"klu " if os.environ.get("KLU") == "1" else ""}method=gear reltol={os.environ.get("RELTOL", "1e-3")} abstol=1e-12 vntol=1e-6 itl4=100{" rshunt=" + os.environ.get("RSHUNT", "1e12") if UIC else ""}
 {"Vdd VDD 0 PWL(0 0 10u 3.3)" if COLD else "Vdd VDD 0 3.3"}
 {REF_SRC}
 XL VDD_VCO VDD 0 UPB DN IB TB {PFD_IN} VCTRL{LOOP_EXTRA} LOOP_PART
