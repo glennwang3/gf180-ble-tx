@@ -54,8 +54,44 @@ LVS_TECH=stock STEPS=lvs scripts/verify_e03.sh e03_check
 ```
 
 **Newer PDKs:** the DRC rules were rewritten after the version above. Current PDKs have `gf180mcu.drc` instead of
-`run_drc.py`, so the script's `drc`, `antenna` and `density` steps only work with the PDK listed above. E03 has not
-been checked with the new rules.
+`run_drc.py`, so the script's `drc`, `antenna` and `density` steps only work with the PDK listed above. The next
+section runs the current rules.
+
+## Current DRC rules
+
+This runs all the rules at `gf180mcu_fd_pv` commit `0df548b2` (2026-11-17), including antenna, fill and density. Get
+them once:
+
+```sh
+git clone https://github.com/fossi-foundation/globalfoundries-pdk-libs-gf180mcu_fd_pv.git rules
+git -C rules checkout 0df548b2ba5a255b6a914b107d89bd7ed1063a39
+```
+
+Then, from the root of this repository inside the container (about 2 minutes):
+
+```sh
+mkdir -p e03_check
+run() {   # GDS, top cell, name of the report
+  klayout -b -r rules/klayout/drc/gf180mcu.drc -rd input="$PWD/$1" -rd report="$PWD/e03_check/$3.lyrdb" \
+    -rd topcell=$2 -rd variant=gf180mcuD -rd run_mode=deep -rd workers=1 -rd threads=4 -rd decks=all > e03_check/$3.log 2>&1
+  python3 build/verification/drcsum.py e03_check/$3.lyrdb 1
+}
+run build/gds/A01_topcell.gds E03 e03
+python3 build/verification/mk_drc_control.py e03_check/control.gds
+run e03_check/control.gds CONTROL control
+python3 build/verification/mk_drc_control_ant.py e03_check/control_ant.gds
+run e03_check/control_ant.gds CONTROL_ANT control_ant
+```
+
+**KLayout exits with code 0 even when it finds violations, so check the report.** Expected results:
+
+- **`e03`:** 32 violations, all for fill and density, which the organizers handle: 24 of DCF.1a, and one each of
+  DCF.1b, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4 and MT.3. There are no layout or antenna errors.
+- **`control`:** M1.1 and M2.2a, the two planted errors, plus nine fill and density violations.
+- **`control_ant`:** 13 violations. ANT.16_i_ANT.2 is reported twice, once for the gate and once for the metal of the
+  planted antenna error (x = 1 to 101 µm). The rest come from the simple test layout: DF.14_LV twice (no substrate
+  tap), MSLOT1.1 once (the metal plate has no slots), and eight for fill and density. The good gate (x ≈ 151.5 µm)
+  has no antenna error.
 
 ## Tests
 

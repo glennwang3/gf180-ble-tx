@@ -87,8 +87,8 @@ block has a GDS and an extracted SPICE netlist. Details are in
   control ties, all on the top edge. `v_ctrl` carries VTUNE through 100 kΩ. `clk_fdbk` selects the phase
   detector's feedback when `reset_n` rises: low or open = the on-chip divider (the pin then outputs the 1 MHz
   divider clock), held high = the pin itself drives the feedback input.
-- **Checks:** DRC 0 and antenna 0 (variant D, October 2025 rules; the current rules have not been run). With this
-  repository's magic tech file, LVS against `build/spice/` matches uniquely (23,375 devices, 12,825 nets). The PDK's
+- **Checks:** DRC (variant D) finds no layout or antenna errors with the October 2025 rules or with the current ones
+  (`0df548b2`, 2026-11-17). Fill and density are left to the organizers. With this repository's magic tech file, LVS against `build/spice/` matches uniquely (23,375 devices, 12,825 nets). The PDK's
   own file does not read the two Schottky diodes correctly ([details](docs/integration_notes.md#lvs-schottky-diodes)). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/A01_topcell.gds`.
 - **Channel 37 on the submitted layout:** +0.2 to +3.2 dBm into 100 Ω at TT/27, FF/−40, TT/50 and SS/50, with bond wires
   (15 ns runs with the VCO supply held).

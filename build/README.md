@@ -6,7 +6,7 @@ Final chip block for the Chipathon 2026 GF180MCU shuttle, team E03: block **`CV7
 |---|---|
 | Process / PDK | **gf180mcuD** (open_pdks 1.0.575-2-g7b70722) |
 | Metal stack | 5 metals: Metal1..Metal5, Metal5 = 11 kÅ top metal; MIM option B between Metal4 (bottom plate) and Metal5 (FuseTop + Via4 top contact), device `cap_mim_2f0_m4m5_noshield`. No MetalTop / Via5. |
-| DRC deck | GF180MCU KLayout DRC, **variant D** |
+| DRC decks | GF180MCU KLayout DRC, **variant D**: `gf180mcu_fd_pv` `50cc2fe338c8` (2025-10-20) and the current `0df548b2` (2026-11-17) |
 | Extraction / LVS | magic with the stock gf180mcuD 5LM tech plus the Schottky import fixes of the VCO flow (`layout/lm5/tech/gf180mcuD_sk.tech`, made by `layout/lm5/make_tech.py` from `gf180mcuD.tech`), netgen with `gf180mcuD_setup.tcl` |
 | Device models | gf180mcuD ngspice models (`sm141064.ngspice`, `design.ngspice`) |
 | Standard cells | `gf180mcu_fd_sc_mcu7t5v0` (LibreLane, PDK gf180mcuD) |
@@ -241,8 +241,8 @@ connections at the block's pins) for new RF runs.
 
 | Check | Result |
 |---|---|
-| DRC, KLayout gf180mcuD deck, variant D, deep | 0 |
-| Antenna, variant D | 0 |
+| DRC, KLayout, variant D, deep: October 2025 rules and current rules (`0df548b2`) | 0 layout errors with both. Fill and density are left to the organizers |
+| Antenna, variant D, both rule versions | 0 |
 | LVS: flat magic extraction (`layout/lm5/tech/gf180mcuD_sk.tech`) vs `spice/`, netgen | Circuits match uniquely, 23,375 devices, 12,825 nets. **With the PDK's own magic tech file LVS fails on the two Schottky diodes** ([why, and the patch](../docs/integration_notes.md#lvs-schottky-diodes)) |
 | Salicide shorts (touching n+ / p+ diffusion; `verification/buttedchk.py`) | None. `verification/buttedtest.py` tests the check on five layouts with known answers |
 | 6LM-only layers (MetalTop 53/0, Via5 82/0) | 0 shapes |
@@ -319,7 +319,11 @@ settles at a lower VCTRL with nearly the same dynamics.
 3. **GFSK deviation depends on the corner.** The DAC full scale needs a per-chip calibration.
 4. **FF cycle slip** seen once in the earlier 6-metal FF closed loop. It has not been re-run on this layout.
 5. **Lock time.** With the on-chip reference the TT loop settles on a ~50 µs tail (±50 kHz projected at ~365 µs
-   from a 1.60 V precharge). A cold start is limited by the 0.47 µA pump current, so expect roughly 0.5–0.7 ms.
+   from a 1.60 V precharge). A cold start takes longer, because the
+   0.47 µA pump current has to charge the loop filter, and it depends on the corner. At FF/−40 the loop stays within
+   ±150 kHz from about 0.36 ms after reset (simulated on this layout). **At SS/50, VCTRL takes about 0.9 ms just to
+   reach channel 37, and lock has not been shown.** That run ended at 1 ms, before the loop settled, and its prescaler
+   table was up to 2.8 % off, so 0.9 ms is only a rough figure. A corrected 1.5 ms run is not finished.
 6. **Integration:** this block is drawn for the Chip 13 padring floorplan v9 (`CV7`, pads N07–N13). Add `CV7` to the
    organizers' block table or place it by hand, and draw the `v_ctrl` strap to N06 (see "Pins"). Pad routing drawn for
    earlier pin layouts (e.g. `E03_PAD_ROUTES` in `CHIP13_E03`) is not needed and must not be reused. Chip-level DRC,

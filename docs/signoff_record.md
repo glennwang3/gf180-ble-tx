@@ -19,7 +19,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Metal stack / top metal | 5 metals / 11 kÅ Metal5 |
 | MIM option | B (between Metal4 and Metal5) |
 | PDK | open_pdks `7b70722e33c03fcb5dabcf4d479fb0822d9251c9` (April 2026, unmodified) |
-| DRC deck | `gf180mcu_fd_pv` `50cc2fe338c8` (2025-10-20). SHA-256 of `run_drc.py` + `rule_decks/*.drc`: `4d05c9d48189a5fed225a568fa70c8280bb44eb4c94543b51dec118f783df28c` |
+| DRC decks | Current rules: `gf180mcu_fd_pv` `0df548b2ba5a255b6a914b107d89bd7ed1063a39` (2026-11-17). October 2025 rules: `50cc2fe338c8` (2025-10-20), SHA-256 of `run_drc.py` + `rule_decks/*.drc`: `4d05c9d48189a5fed225a568fa70c8280bb44eb4c94543b51dec118f783df28c` |
 | LVS | Magic with `build/layout/lm5/tech/gf180mcuD_sk.tech` (the PDK's tech file plus [a Schottky diode fix](integration_notes.md#lvs-schottky-diodes)) and Netgen with the PDK's `gf180mcuD_setup.tcl` |
 | Container | `hpretl/iic-osic-tools:chipathon26` (2026.04), image `sha256:b3a754709b6d…` |
 | KLayout / Magic / ngspice | 0.30.8 / 8.3.636 / ngspice-46 |
@@ -31,17 +31,17 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 
 | Gate | Status |
 |---|---|
-| Final GDS DRC clean | **Clean with the October 2025 rules, not checked with the current ones.** 0 errors for FEOL, BEOL, connectivity and off-grid. The rules have been rewritten since |
+| Final GDS DRC clean | Done: 0 layout errors with the current rules (`0df548b2`) and with the October 2025 rules. Fill and density are in their own row |
 | Final GDS LVS clean | **Clean with our tech file, fails with the PDK's own.** Ours matches uniquely (23,375 devices, 12,825 nets, no property errors). The PDK's differs only in the Schottky diodes |
 | ERC / latch-up | **Not run** as a separate check. The DRC's connectivity rules are in the result above |
-| Antenna clean | Done: 0 errors (October 2025 rules) |
-| Density and fill | **Organizers.** 8 whole-chip density rules are not met by the block alone, because it has no fill |
+| Antenna clean | Done: 0 errors with both rule versions |
+| Density and fill | **Organizers.** The block has no fill, so these rules are not met by the block alone |
 | Appendix B (rules not coded) | **Not reviewed** |
 | ESD for every pad | **Not reviewed as a whole.** All pads are GF I/O cells. `v_ctrl` has 100 kΩ in series. N06's supply rails depend on how [its pad is integrated](integration_notes.md#block-table-entry) |
 | Electromigration and current | Checked with average-current limits. **Some metal is over them**, including `ANT` ([details](../build/README.md#power-ground-and-pa-wiring)) |
 | Post-layout simulation | **Not finished.** Only 15 ns channel-37 runs at four corners on this layout. Settled RF, power-up, mismatch, lock and data transmission are still to come |
 | Package, pad and bond map | **Organizers** (package) |
-| Exact PDK and deck versions frozen | Recorded above, but **older than the organizers' current PDK** |
+| Exact PDK and deck versions frozen | Recorded above. DRC was also run with the current rules, but **the rest of the PDK is older than the organizers' current one** |
 | Submitted GDS is the verified GDS | Yes: DRC, antenna, LVS, pad fit and the salicide check all used this file (checksums above) |
 | No warnings treated as harmless without review | **Open.** See [Open items](#open-items) |
 
@@ -49,9 +49,10 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 
 | Check | Result |
 |---|---|
-| DRC (KLayout, variant D) | 0 errors |
-| Antenna (KLayout) | 0 errors |
-| Density (KLayout) | 8 whole-chip rules not met: DCF.1b, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4, MT.3. Block coverage: COMP 9.1 %, Poly2 8.8 %, Metal1 10.1 %, Metal2 2.5 %, Metal3 5.3 %, Metal4 9.8 %, Metal5 13.3 % |
+| DRC and antenna, current rules (`0df548b2`, all 777 rules, [steps](reproduce.md#current-drc-rules)) | 0 layout errors and 0 antenna errors. The only violations are 32 for fill and density: 24 of DCF.1a and one each of DCF.1b, PL.8, M1.4–M5.4 and MT.3. Two control layouts contain three planted errors, and the rules found all three |
+| DRC, October 2025 rules | 0 errors |
+| Antenna, October 2025 rules | 0 errors |
+| Density, October 2025 rules | 8 whole-chip rules not met: DCF.1b, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4, MT.3. Block coverage: COMP 9.1 %, Poly2 8.8 %, Metal1 10.1 %, Metal2 2.5 %, Metal3 5.3 %, Metal4 9.8 %, Metal5 13.3 % |
 | LVS (Magic + Netgen), fresh clone, our tech file | Matches uniquely, and the pin lists are equivalent |
 | LVS, fresh clone, the PDK's tech file | **Fails** on the Schottky diodes only |
 | Fit with the PDK pad cells (`build/layout/padfit.py`) | 22 of 23 pins connect directly. `v_ctrl` connects once its strap is drawn. DRC of the block with its pads: 580 errors, all CUP.3 in the pads (y ≥ 2873 µm, at least 288 µm above the block) |
@@ -96,13 +97,12 @@ The extracted layout has these devices, counted before parallel ones are merged.
 
 1. **Export control form.** The organizers ask for `Export_Control_GF_Rev8.2.docx`. The form in this repository is a
    different one, and some answers are blank.
-2. **Current DRC rules.** Run the rules in the organizers' current PDK and review any errors.
-3. **LVS with the PDK's own files.** Agree with the organizers on the Schottky diode fix.
-4. **Simulation sign-off** of this layout: settled RF, power-up, mismatch, prescaler range, cold-start lock and data
+2. **LVS with the PDK's own files.** Agree with the organizers on the Schottky diode fix.
+3. **Simulation sign-off** of this layout: settled RF, power-up, mismatch, prescaler range, cold-start lock and data
    transmission at all four corners.
-5. **Current limits on `ANT`.** Accept them, or widen the strap.
-6. Review Appendix B of the design manual, latch-up, and ESD.
-7. A second person should review this package and fill in the reviewer and date above.
+4. **Current limits on `ANT`.** Accept them, or widen the strap.
+5. Review Appendix B of the design manual, latch-up, and ESD.
+6. A second person should review this package and fill in the reviewer and date above.
 
 **Organizers / Chip 13 integrator** (see [`integration_notes.md`](integration_notes.md))
 

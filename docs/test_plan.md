@@ -138,7 +138,9 @@ the reading should be about 1.19 V.
 3. Change `clk` in 10 kHz steps from 7.95 to 8.05 MHz (2387–2417 MHz RF), and wait 5 ms after each step. Reset and
    repeat at each end of the range.
 
-*Expected:* lock in less than 1 ms. This is an estimate from shorter simulations.
+*Expected:* the lock time depends on the chip. In simulations, a fast, cold chip (FF/−40) locks about 0.4 ms after
+reset. A slow chip (SS/50) takes about 0.9 ms just to reach channel 37. Its lock time is not known yet and may be more
+than 1 ms.
 *Pass:* `clk_fdbk` equals `clk` / 8 within 10 Hz, averaged over 1 s, at every step, with no missing pulses in the last
 1 ms of each 5 ms capture. Record the actual lock time.
 
