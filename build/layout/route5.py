@@ -472,7 +472,7 @@ def supply_bars5(d):
 def supply_slim5(d):
     """SLIM supply wiring, drawn after routing (so no signal wire moves):
       vss  24 um Metal5 bar (26 mA at 1.1 mA/um) from the PA's riser to pad N07; it crosses ANT once, above ANT's Metal2
-      ANT  Metal5 (+ Metal2, power_fix5) up the corridor, down to Metal2 alone below the vss bar, 19 um wide to its pad
+      ANT  one straight 6 um strap: Metal5 from the PA (power_fix5), Metal2 + Metal3 under the pin tracks and the vss bar
       vdd  14 um Metal5 strap (14 mA) from pad N13 down the block's empty east edge to the regulator's vdd bar: it feeds the chip
            from the south and never comes near ANT; a Metal4 branch feeds the divider (and through it glue_b)
     Metal3 / Metal4 only below the pad terminals; every via array is sized for its current (0.18 mA per via) x 1.6 or more."""
@@ -517,16 +517,24 @@ def supply_slim5(d):
     xe = ev_rects("vss")[-1][1]
     d.rect("m5", xe - 0.1, b - 0.1, xe + 8.0, y1, "VSS")                # moves the bar's inner corner away from the first terminal
     chamfer(-30.0, a, -1, -1, 18.0, "VSS", 9)                              # riser -> bar
-    # ANT: Metal5 -> Metal2 between the v_ctrl track and the pin tracks, then Metal2 alone, 19 um (12 mA at 0.63 mA/um), bar over
-    # the eight fingers
+    # ANT: one straight 6 um strap (x -36.6 .. -30.6, power_fix5.py draws its Metal5 up to y 170.6).  Between the v_ctrl track and
+    # the pin tracks it goes from Metal5 to Metal2 + Metal3 in parallel, which pass under the pin tracks and the vss bar to the
+    # pad; there a 4 um bar (Metal2 + Metal3) reaches its eight fingers
+    xa, xb = -36.6, -30.6
     for l in ("m5", "m4", "m3", "m2"):
-        d.rect(l, -45.0, 157.4, -30.6, 170.6, "PA_DRAIN")
-    n = grid(-45.0, 157.4, -30.6, 170.6, 1.35, 1.35, "PA_DRAIN", ("v2", "v3", "v4"))
-    d.rect("m2", -49.6, 157.4, -30.6, 183.0, "PA_DRAIN")
-    print(f"supply_slim5: ANT Metal5 -> Metal2: {n} vias per level", flush=True)
+        d.rect(l, xa, 157.4, xb, 170.6, "PA_DRAIN")
+    n4 = grid(xa, 157.4, xb, 170.6, 0.95, 0.95, "PA_DRAIN", ("v3", "v4"))
+    n2 = grid(xa, 157.4, xb, 170.6, 1.35, 1.2, "PA_DRAIN", ("v2",))
     ax = round(FRAME_X0 + EVT["pins"]["ANT"]["center"], 3)
-    d.rect("m2", round(ax - 9.5, 3), 172.4, round(ax + 9.5, 3), YT, "PA_DRAIN")
-    d.rect("m2", round(ax - 22.45, 3), 222.0, round(ax + 22.45, 3), YT, "PA_DRAIN")
+    y0 = round(YT - 1.0 - 4.0, 3)
+    for l in ("m2", "m3"):
+        d.rect(l, xa, 157.4, xb, y1, "PA_DRAIN")
+        d.rect(l, round(ax - 22.45, 3), y0, round(ax + 22.45, 3), y1, "PA_DRAIN")
+    nf = 0
+    for p, q in ev_rects("ANT"):
+        d.rect("m2", p, round(y1 - 0.1, 3), q, YT, "PA_DRAIN")
+        nf += grid(p, y0, q, y1, 0.62, 0.95, "PA_DRAIN", ("v2",))
+    print(f"supply_slim5: ANT Metal5 -> Metal2 + Metal3: {n4} via4 / via3, {n2} via2; pad bar: {nf} via2", flush=True)
     # vdd
     comb("vdd", 3.2, 1.0, round(y1 - 7.0, 3), "VDD")
     d.rect("m5", 70.0, -153.4, 84.0, y1, "VDD")

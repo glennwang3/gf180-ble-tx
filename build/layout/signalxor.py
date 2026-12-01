@@ -31,7 +31,8 @@ for k, ld in LD.items():
     x = r[0] ^ r[1]
     bad += x.area() > 0
     print(f"{k}: other nets {r[0].area() / 1e6:.1f} / {r[1].area() / 1e6:.1f} um2, different {x.area() / 1e6:.3f} um2"
-          + (f"  at {x.bbox()}" if x.area() else ""))
+          + ("".join(f"\n     ({b.left / 1e3:.2f}, {b.bottom / 1e3:.2f}) - ({b.right / 1e3:.2f}, {b.top / 1e3:.2f})"
+                     for b in sorted((q.bbox() for q in x.merged().each()), key=lambda b: b.bottom)[:12]) if x.area() else ""))
 layers = {(i.layer, i.datatype) for ly in (la, lb) for i in ly.layer_infos()} - set(LD.values())
 diff = []
 for ld in sorted(layers):

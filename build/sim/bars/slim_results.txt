@@ -1,4 +1,4 @@
-Slim supply wiring against main 4b021ff (E03.gds d0c54e12c35fdb462fb85f104925f1d6, PLL_C5.gds f5cfdac6e6cae2c1acf17f4e3cb02a46)
+Slim supply wiring and straight ANT against main 4b021ff (E03.gds 95239193888e19b2ca8b9eadff6df4c5, PLL_C5.gds acf92ac85ffad46a852537afb1d2bad5)
 
 Metal (um2) and vias of vdd, vss and ANT (pwrstat.py; top-level wiring = outside the blocks), and metal facing ANT
 lm5/backup_main_4b021ff/PLL_C5.gds
@@ -26,17 +26,14 @@ overlap with ANT (um2), by facing layers:
 lm5/PLL_C5.gds
   VDD whole net        : m1 21772, v1 678v, m2 794, v2 981v, m3 22871, v3 1216v, m4 23375, v4 1031v, m5 12661
   VDD top-level wiring : m1 21, v1 37v, m2 276, v2 229v, m3 759, v3 389v, m4 830, v4 717v, m5 10373
-  VSS whole net        : m1 21406, v1 1151v, m2 2112, v2 1496v, m3 2465, v3 1385v, m4 3455, v4 1968v, m5 75370
-  VSS top-level wiring : m1 1604, v1 569v, m2 1956, v2 960v, m3 2184, v3 850v, m4 1253, v4 1113v, m5 19354
-  ANT whole net        : m1 10, v1 48v, m2 2653, v2 294v, m3 305, v3 294v, m4 367, v4 293v, m5 708
-  ANT top-level wiring : m1 10, v1 40v, m2 2653, v2 286v, m3 305, v3 286v, m4 363, v4 293v, m5 708
+  VSS whole net        : m1 20513, v1 1120v, m2 2245, v2 1555v, m3 2515, v3 1385v, m4 3455, v4 1968v, m5 75370
+  VSS top-level wiring : m1 711, v1 538v, m2 2088, v2 1019v, m3 2234, v3 850v, m4 1253, v4 1113v, m5 19354
+  ANT whole net        : m1 10, v1 48v, m2 620, v2 231v, m3 600, v3 132v, m4 189, v4 227v, m5 666
+  ANT top-level wiring : m1 10, v1 40v, m2 620, v2 223v, m3 600, v3 124v, m4 185, v4 227v, m5 666
 overlap with ANT (um2), by facing layers:
-  VSS m1 / ANT m2:     1.2 um2 facing directly; box (-41.0, 76.5) - (-38.1, 76.9)
   VSS m1 / ANT m4:     3.5 um2 facing directly; box (-32.6, 59.4) - (-29.4, 72.8)
-  VSS m3 / ANT m2:    73.8 um2 facing directly; box (-39.3, 79.1) - (-28.5, 155.6)
   VSS m3 / ANT m4:    13.6 um2 facing directly; box (-32.1, 59.4) - (-29.4, 72.7)
-  VSS m3 / ANT m5:    34.8 um2 facing directly; box (-34.9, 79.1) - (-30.6, 155.6)
-  VSS m5 / ANT m2:   894.1 um2 facing directly; box (-58.5, 74.7) - (-13.6, 224.2)
+  VSS m5 / ANT m3:   236.4 um2 facing directly; box (-36.6, 182.2) - (-30.6, 224.2)
   VSS m5 / ANT m4:     8.5 um2 facing directly; box (-30.0, 59.4) - (-29.4, 74.7)
 
 Currents and drops (solve5.py): 26.1 mA on vss, 14.1 mA on vdd, 12 mA in the PA (assumed worst case)
@@ -97,10 +94,10 @@ Currents and drops (solve5.py): 26.1 mA on vss, 14.1 mA on vdd, 12 mA in the PA 
     M5 (limit 1.5): 1.65  (-26.4,79.6)-(-26.1,80.3)  0.2
     M5: 6 regions over 1.5
 --- VSS, this layout
-  IR drop (mV): reg 32, prescaler 34, tx 41, vco , vtn 34, divider 30/30, glue_a 37, glue_b 31, bias 32, pump 32, tspfd 33; highest 47 mV
-  PA contacts: average 30.5 mV -> 1.17 ohm to the pin (total current 26.1 mA)
-  via1: 668, max 0.899 mA, over 0.18 mA: 5   0.90@(-1.7,3.6) 0.42@(1.2,-6.2) 0.41@(-7.3,13.9) 0.41@(1.5,-2.6) 0.21@(-16.8,3.7)
-  via2: 1057, max 0.899 mA, over 0.18 mA: 5   0.90@(-1.7,3.6) 0.42@(1.2,-6.2) 0.41@(-7.3,13.9) 0.41@(1.5,-2.6) 0.21@(-16.8,3.7)
+  IR drop (mV): reg 32, prescaler 34, tx 41, vco , vtn 35, divider 30/30, glue_a 37, glue_b 31, bias 32, pump 32, tspfd 33; highest 47 mV
+  PA contacts: average 30.7 mV -> 1.18 ohm to the pin (total current 26.1 mA)
+  via1: 637, max 0.899 mA, over 0.18 mA: 5   0.90@(-1.7,3.6) 0.42@(1.2,-6.2) 0.41@(-7.3,13.9) 0.41@(1.5,-2.6) 0.21@(-16.8,3.7)
+  via2: 1116, max 0.899 mA, over 0.18 mA: 5   0.90@(-1.7,3.6) 0.42@(1.2,-6.2) 0.41@(-7.3,13.9) 0.41@(1.5,-2.6) 0.21@(-16.8,3.7)
   via3: 1388, max 0.899 mA, over 0.18 mA: 10   0.90@(-1.7,3.6) 0.74@(-1.7,-6.4) 0.55@(-1.4,7.2) 0.41@(-7.3,13.9) 0.41@(1.5,-2.6) 0.33@(1.5,7.4) 0.31@(1.2,-6.2) 0.23@(3.3,3.6) 0.21@(-16.8,3.7) 0.19@(3.6,-2.8)
   via4: 1968, max 0.198 mA, over 0.18 mA: 2   0.20@(-1.8,-6.4) 0.18@(-2.5,-6.4)
   metal over its limit (90th percentile J, mA/um; box PLL um, area um2):
@@ -109,34 +106,29 @@ Currents and drops (solve5.py): 26.1 mA on vss, 14.1 mA on vdd, 12 mA in the PA 
     M1 (limit 0.67): 1.76  (-31.6,47.2)-(-28.4,48.2)  1.5
     M1 (limit 0.67): 1.76  (-31.6,43.6)-(-28.6,44.3)  1.2
     M1 (limit 0.67): 1.58  (-31.0,38.4)-(-28.6,39.2)  1.0
-    M1 (limit 0.67): 1.54  (-32.1,60.7)-(-28.1,61.7)  2.5
-    M1 (limit 0.67): 1.53  (-32.1,62.3)-(-27.6,63.3)  2.9
+    M1 (limit 0.67): 1.54  (-32.1,60.7)-(-28.2,61.7)  2.5
+    M1 (limit 0.67): 1.53  (-32.1,62.3)-(-27.6,63.3)  2.8
     M1 (limit 0.67): 1.40  (-31.1,50.2)-(-28.5,51.1)  1.2
     M1 (limit 0.67): 1.40  (-31.1,52.0)-(-28.1,53.0)  1.4
-    M1 (limit 0.67): 1.36  (-32.3,64.0)-(-19.0,83.8)  120.1
-    M1 (limit 0.67): 1.32  (-31.1,53.3)-(-25.1,59.8)  17.1
+    M1 (limit 0.67): 1.39  (-32.3,64.0)-(-19.0,82.1)  99.6
+    M1 (limit 0.67): 1.32  (-31.1,53.3)-(-25.1,59.8)  16.7
     M1 (limit 0.67): 1.22  (-30.6,31.2)-(-28.8,31.6)  0.6
     M1 (limit 0.67): 1.18  (-7.8,13.7)-(-7.3,14.1)  0.2
     M1 (limit 0.67): 1.08  (-30.6,24.4)-(-28.8,25.0)  0.7
-    M1: 23 regions over 0.67
-    M2 (limit 0.67): 0.97  (-29.6,72.5)-(-25.6,82.6)  27.1
-    M2 (limit 0.67): 0.91  (-27.1,56.8)-(-25.6,59.0)  2.0
-    M2 (limit 0.67): 0.91  (-16.3,104.6)-(-15.7,105.3)  0.4
-    M2 (limit 0.67): 0.88  (-25.5,110.1)-(-24.7,111.3)  0.7
-    M2 (limit 0.67): 0.87  (-26.1,94.8)-(-17.2,104.8)  54.3
-    M2 (limit 0.67): 0.86  (-27.4,143.3)-(-27.1,144.1)  0.2
+    M1: 21 regions over 0.67
+    M2 (limit 0.67): 0.98  (-29.6,72.4)-(-25.6,82.6)  26.7
+    M2 (limit 0.67): 0.92  (-27.1,56.9)-(-25.6,59.0)  1.9
+    M2 (limit 0.67): 0.86  (-19.9,97.8)-(-18.8,99.6)  1.3
     M2 (limit 0.67): 0.84  (-29.2,70.8)-(-28.4,71.7)  0.5
-    M2: 7 regions over 0.67
+    M2: 4 regions over 0.67
     M3 (limit 0.67): 1.94  (-1.7,-7.5)-(1.4,-6.2)  1.9
     M3 (limit 0.67): 1.26  (-1.3,7.1)-(1.6,7.5)  1.1
     M3 (limit 0.67): 0.96  (-26.6,57.5)-(-25.9,58.8)  0.7
-    M3 (limit 0.67): 0.90  (-27.6,143.1)-(-26.6,144.3)  0.7
-    M3 (limit 0.67): 0.86  (-29.1,74.5)-(-26.4,80.3)  12.0
-    M3 (limit 0.67): 0.81  (-29.1,82.1)-(-28.1,83.8)  1.3
-    M3 (limit 0.67): 0.81  (-26.1,86.8)-(-15.4,106.3)  96.5
-    M3 (limit 0.67): 0.80  (-25.1,76.1)-(-20.6,80.6)  17.5
-    M3 (limit 0.67): 0.79  (-25.6,108.1)-(-24.0,111.6)  4.1
-    M3: 9 regions over 0.67
+    M3 (limit 0.67): 0.81  (-29.0,96.1)-(-28.4,97.3)  0.7
+    M3 (limit 0.67): 0.80  (-25.1,75.8)-(-19.4,80.8)  20.6
+    M3 (limit 0.67): 0.78  (-29.0,74.5)-(-26.4,81.8)  14.1
+    M3 (limit 0.67): 0.75  (-19.3,86.8)-(-15.6,97.8)  27.6
+    M3: 7 regions over 0.67
     M4 (limit 0.67): 1.37  (-12.3,3.4)-(-1.3,21.8)  45.2
     M4 (limit 0.67): 1.37  (-3.1,-6.6)-(-1.6,-6.2)  0.6
     M4 (limit 0.67): 1.01  (1.3,-6.6)-(2.7,-2.4)  1.8
@@ -144,19 +136,19 @@ Currents and drops (solve5.py): 26.1 mA on vss, 14.1 mA on vdd, 12 mA in the PA 
     M4: 4 regions over 0.67
     M5 (limit 1.5): 2.14  (-17.4,23.6)-(-16.0,24.9)  1.1
     M5 (limit 1.5): 2.13  (-13.6,23.7)-(-13.0,24.4)  0.3
-    M5 (limit 1.5): 2.11  (-26.9,156.6)-(-24.9,159.6)  3.6
+    M5 (limit 1.5): 2.13  (-27.1,156.1)-(-24.9,159.6)  5.3
     M5 (limit 1.5): 2.08  (-20.3,28.3)-(-19.6,28.8)  0.2
     M5 (limit 1.5): 2.08  (-492.5,222.8)-(-490.0,224.8)  3.4
     M5 (limit 1.5): 2.06  (-36.2,188.1)-(-35.8,188.6)  0.2
     M5 (limit 1.5): 2.03  (-29.6,57.5)-(-29.1,58.6)  0.3
+    M5 (limit 1.5): 2.03  (-26.1,72.7)-(-25.2,74.8)  1.4
     M5 (limit 1.5): 2.01  (-46.3,198.1)-(-45.5,198.8)  0.4
-    M5 (limit 1.5): 2.00  (-26.1,72.7)-(-25.2,74.1)  0.9
     M5 (limit 1.5): 1.99  (-50.3,199.8)-(-46.8,202.3)  5.9
     M5 (limit 1.5): 1.98  (-40.1,192.1)-(-39.6,192.6)  0.2
     M5 (limit 1.5): 1.96  (-42.2,194.1)-(-41.7,194.6)  0.2
     M5 (limit 1.5): 1.92  (-44.3,196.1)-(-43.7,196.8)  0.2
-    M5 (limit 1.5): 1.86  (-32.3,171.3)-(-23.9,185.3)  77.5
-    M5: 18 regions over 1.5
+    M5 (limit 1.5): 1.86  (-32.3,171.3)-(-23.8,185.3)  77.7
+    M5: 17 regions over 1.5
 --- VDD, main 4b021ff
   IR drop (mV): reg 12, prescaler 16, tx 21, vco , vtn 14, divider 10/11, glue_a 15, glue_b 11, bias 6, pump 10, tspfd 12; highest 23 mV
   via1: 84, max 0.526 mA, over 0.18 mA: 2   0.53@(-4.4,18.9) 0.22@(-17.3,7.4)
@@ -275,58 +267,70 @@ Currents and drops (solve5.py): 26.1 mA on vss, 14.1 mA on vdd, 12 mA in the PA 
     M5 (limit 1.5): 1.86  (-35.8,227.1)-(-35.2,227.6)  0.2
     M5: 1 regions over 1.5
 --- ANT, this layout
-  IR drop (mV): ; highest 13 mV
-  PA contacts: average 13.1 mV -> 1.09 ohm to the pin (total current 12.0 mA)
-  via1: 48, max 0.258 mA, over 0.18 mA: 48   0.26@(-32.2,68.3) 0.26@(-32.2,69.9) 0.26@(-32.2,66.7) 0.26@(-32.2,60.3) 0.26@(-32.2,71.5) 0.26@(-32.2,61.9) 0.26@(-32.2,65.1) 0.26@(-32.2,63.5) 0.25@(-31.7,68.3) 0.25@(-31.7,69.9) 0.25@(-31.7,66.7) 0.25@(-31.7,60.3)
-  via2: 294, max 0.251 mA, over 0.18 mA: 48   0.25@(-32.2,68.3) 0.25@(-32.2,69.9) 0.25@(-32.2,66.7) 0.25@(-32.2,60.3) 0.25@(-32.2,61.9) 0.25@(-32.2,63.5) 0.25@(-32.2,65.1) 0.25@(-32.2,71.5) 0.25@(-31.7,68.3) 0.25@(-31.7,69.9) 0.25@(-31.7,66.7) 0.25@(-31.7,60.3)
-  via3: 294, max 0.261 mA, over 0.18 mA: 48   0.26@(-32.2,63.5) 0.26@(-32.2,61.9) 0.26@(-32.2,65.1) 0.26@(-32.2,60.3) 0.26@(-32.2,66.7) 0.26@(-32.2,68.3) 0.26@(-32.2,69.9) 0.26@(-32.2,71.5) 0.26@(-31.7,61.9) 0.26@(-31.7,63.5) 0.26@(-31.7,65.1) 0.26@(-31.7,66.7)
-  via4: 293, max 0.090 mA, over 0.18 mA: 0
+  IR drop (mV): ; highest 19 mV
+  PA contacts: average 18.6 mV -> 1.55 ohm to the pin (total current 12.0 mA)
+  via1: 48, max 0.258 mA, over 0.18 mA: 48   0.26@(-32.2,68.3) 0.26@(-32.2,69.9) 0.26@(-32.2,66.7) 0.26@(-32.2,60.3) 0.26@(-32.2,71.5) 0.26@(-32.2,65.1) 0.26@(-32.2,61.9) 0.26@(-32.2,63.5) 0.25@(-31.7,68.3) 0.25@(-31.7,69.9) 0.25@(-31.7,66.7) 0.25@(-31.7,60.3)
+  via2: 231, max 0.251 mA, over 0.18 mA: 48   0.25@(-32.2,68.3) 0.25@(-32.2,69.9) 0.25@(-32.2,66.7) 0.25@(-32.2,60.3) 0.25@(-32.2,71.5) 0.25@(-32.2,65.1) 0.25@(-32.2,63.5) 0.25@(-32.2,61.9) 0.25@(-31.7,68.3) 0.25@(-31.7,69.9) 0.25@(-31.7,66.7) 0.25@(-31.7,60.3)
+  via3: 132, max 0.259 mA, over 0.18 mA: 54   0.26@(-32.2,63.5) 0.26@(-32.2,60.3) 0.26@(-32.2,65.1) 0.26@(-32.2,66.7) 0.26@(-32.2,61.9) 0.26@(-32.2,68.3) 0.26@(-32.2,69.9) 0.26@(-32.2,71.5) 0.25@(-31.7,66.7) 0.25@(-31.7,65.1) 0.25@(-31.7,61.9) 0.25@(-31.7,63.5)
+  via4: 227, max 0.190 mA, over 0.18 mA: 6   0.19@(-31.2,157.8) 0.19@(-33.1,157.8) 0.19@(-32.2,157.8) 0.19@(-36.0,157.8) 0.19@(-34.1,157.8) 0.19@(-35.0,157.8)
   metal over its limit (90th percentile J, mA/um; box PLL um, area um2):
     M1: 0 regions over 0.67
-    M2 (limit 0.67): 1.03  (-34.0,229.8)-(-30.6,230.8)  1.7
-    M2 (limit 0.67): 1.02  (-41.4,229.8)-(-38.0,230.8)  1.6
-    M2 (limit 0.67): 0.92  (-35.8,71.8)-(-34.2,73.1)  1.1
-    M2 (limit 0.67): 0.91  (-41.3,144.3)-(-40.2,145.6)  1.0
-    M2 (limit 0.67): 0.90  (-31.9,142.6)-(-30.2,144.8)  2.3
-    M2 (limit 0.67): 0.88  (-38.9,85.1)-(-27.6,121.3)  183.4
-    M2 (limit 0.67): 0.87  (-46.0,167.6)-(-29.8,177.6)  117.9
-    M2 (limit 0.67): 0.83  (-46.3,218.1)-(-43.2,223.1)  10.0
-    M2 (limit 0.67): 0.82  (-28.8,218.1)-(-25.6,223.1)  10.1
-    M2 (limit 0.67): 0.80  (-37.4,126.8)-(-32.3,137.3)  37.1
-    M2 (limit 0.67): 0.72  (-45.5,182.8)-(-43.5,186.1)  5.5
-    M2 (limit 0.67): 0.70  (-41.0,74.5)-(-40.5,75.1)  0.2
-    M2: 12 regions over 0.67
-    M3: 0 regions over 0.67
-    M4 (limit 0.67): 0.79  (-32.8,68.0)-(-32.1,68.6)  0.2
-    M4 (limit 0.67): 0.79  (-32.8,60.0)-(-32.2,60.6)  0.3
-    M4 (limit 0.67): 0.78  (-32.7,69.8)-(-32.1,70.2)  0.2
-    M4 (limit 0.67): 0.78  (-32.8,64.9)-(-32.2,65.4)  0.2
-    M4 (limit 0.67): 0.78  (-32.7,63.1)-(-32.2,63.8)  0.2
-    M4 (limit 0.67): 0.78  (-32.8,61.6)-(-32.2,62.3)  0.3
-    M4 (limit 0.67): 0.77  (-32.8,66.5)-(-32.2,67.1)  0.2
-    M4: 7 regions over 0.67
-    M5 (limit 1.5): 1.94  (-35.2,155.6)-(-34.0,157.8)  2.0
-    M5 (limit 1.5): 1.82  (-35.2,74.6)-(-34.0,76.6)  1.5
-    M5: 2 regions over 1.5
+    M2 (limit 0.67): 1.17  (-41.1,228.8)-(-37.9,230.6)  4.0
+    M2 (limit 0.67): 0.97  (-37.5,166.6)-(-29.6,230.8)  379.3
+    M2 (limit 0.67): 0.94  (-27.9,229.3)-(-25.2,230.6)  2.5
+    M2: 3 regions over 0.67
+    M3 (limit 0.67): 1.01  (-38.9,167.1)-(-28.8,227.3)  366.7
+    M3: 1 regions over 0.67
+    M4 (limit 0.67): 0.75  (-31.4,71.5)-(-30.4,72.2)  0.4
+    M4: 1 regions over 0.67
+    M5 (limit 1.5): 1.98  (-36.6,71.7)-(-30.6,159.8)  533.0
+    M5: 1 regions over 1.5
+
+Every net except vdd, vss and ANT, and every other layer, against main 0e308ce (signalxor.py): only the four signals moved
+m1: other nets 36967.0 / 36967.0 um2, different 0.000 um2
+v1: other nets 502.0 / 502.0 um2, different 0.000 um2
+m2: other nets 15792.2 / 15792.2 um2, different 0.000 um2
+v2: other nets 489.3 / 489.3 um2, different 0.000 um2
+m3: other nets 15367.9 / 15367.9 um2, different 0.000 um2
+v3: other nets 96.1 / 96.1 um2, different 0.000 um2
+m4: other nets 49654.3 / 49658.8 um2, different 7.380 um2
+     (-39.50, 78.17) - (-36.20, 81.77)
+     (-38.10, 96.17) - (-36.20, 96.77)
+     (-38.10, 142.67) - (-36.20, 143.27)
+v4: other nets 6667.7 / 6667.7 um2, different 0.541 um2
+     (-39.33, 78.34) - (-39.07, 78.60)
+     (-37.53, 78.34) - (-37.27, 78.60)
+     (-37.93, 79.84) - (-37.67, 80.10)
+     (-36.03, 79.84) - (-35.77, 80.10)
+     (-37.93, 96.34) - (-37.67, 96.60)
+     (-36.03, 96.34) - (-35.77, 96.60)
+     (-37.93, 142.84) - (-37.67, 143.10)
+     (-36.03, 142.84) - (-35.77, 143.10)
+m5: other nets 15200.6 / 15194.9 um2, different 5.680 um2
+     (-38.70, 78.07) - (-37.00, 78.87)
+     (-37.30, 79.57) - (-35.50, 80.37)
+     (-37.30, 96.07) - (-35.50, 96.87)
+     (-37.30, 142.57) - (-35.50, 143.37)
+other layers compared: 28, different: none
 
 RF extraction, and channel 37 (sim/signoff/quick37.sh: 15 ns, VDD_VCO held, 1.2 nH bond wires, board capacitors)
-PLL_C5.gds f5cfdac6e6cae2c1acf17f4e3cb02a46
-devices X: 499  R: 10120  C: 2645
-ANT capacitance (fF): main 4b021ff 389.6  slim 170.1 (-219.5)
-  ANT to VDD: 32.0 -> 2.2 fF
-  ANT to VSS: 346.3 -> 152.0 fF
-  largest signal couplings to ANT: {('D1', 'PA_DRAIN'): '1.80 -> 1.82', ('PA_DRAIN', 'm2_n117700_45564#'): '0.67 -> 1.54', ('PA_DRAIN', 'm2_n53950_34404#'): '0.79 -> 1.51', ('PA_DRAIN', 'm3_n1989_28607#'): '0.84 -> 1.24', ('DAC_M', 'PA_DRAIN'): '0.83 -> 1.03', ('PA_DRAIN', 'm2_n41342_37284#'): '0.70 -> 0.99', ('PA_DRAIN', 'm2_n93950_33444#'): '0.73 -> 0.98', ('PA_DRAIN', 'TAIL_BIAS'): '0.56 -> 0.93', ('PA_DRAIN', 'm2_n53658_34724#'): '0.52 -> 0.76', ('PA_DRAIN', 'm2_n53804_35044#'): '0.52 -> 0.74', ('PA_DRAIN', 'm2_n42055_35364#'): '0.52 -> 0.73', ('PA_DRAIN', 'm2_n40971_35684#'): '0.52 -> 0.72', ('PA_DRAIN', 'm2_n41844_36004#'): '0.52 -> 0.72', ('PA_DRAIN', 'm2_n40450_36324#'): '0.52 -> 0.71', ('PA_DRAIN', 'm2_n53512_36644#'): '0.52 -> 0.64', ('PA_DRAIN', 'm2_n41200_36964#'): '0.52 -> 0.60'}
-capacitance change of the RF nets (fF): {'D1': -0.07, 'RF_DRV1': 0.0, 'CORE_CLK': 0.0, 'VTUNE': 0.0, 'TAIL_BIAS': -25.77, 'VDD_VCO': -0.0, 'O1P': -0.0, 'O2P': 0.0, 'DOUBLER_K': 0.0, 'PRESCALED': 0.02, 'VCTRL': -1.51, 'DAC_M': -16.52, 'CP_IBIAS': -3.6}
-s_tt27: VDD_VCO 2.34 V, chain supply 3.25 .. 3.27 V; ripple 20 21 20 20 mVpp; PA ground 674 mVpp; 2xCORE_CLK 2.410, output 2.410 GHz -> output FOLLOWS the VCO
-s_ff-40: VDD_VCO 1.82 V, chain supply 3.25 .. 3.27 V; ripple 23 24 24 23 mVpp; PA ground 887 mVpp; 2xCORE_CLK 2.439, output 2.434 GHz -> output FOLLOWS the VCO
-s_tt50: VDD_VCO 2.42 V, chain supply 3.25 .. 3.27 V; ripple 19 20 20 20 mVpp; PA ground 608 mVpp; 2xCORE_CLK 2.437, output 2.435 GHz -> output FOLLOWS the VCO
-s_ss50: VDD_VCO 2.93 V, chain supply 3.25 .. 3.28 V; ripple 28 24 23 23 mVpp; PA ground 488 mVpp; 2xCORE_CLK 2.407, output 2.416 GHz -> output FOLLOWS the VCO
+PLL_C5.gds acf92ac85ffad46a852537afb1d2bad5
+devices X: 499  R: 9959  C: 2614
+ANT capacitance (fF): main 4b021ff 389.6  slim 109.5 (-280.1)
+  ANT to VDD: 32.0 -> 0.7 fF
+  ANT to VSS: 346.3 -> 97.7 fF
+  largest signal couplings to ANT: {('D1', 'PA_DRAIN'): '1.80 -> 1.38', ('PA_DRAIN', 'm2_n53950_34404#'): '0.79 -> 0.90', ('PA_DRAIN', 'm2_n41342_37284#'): '0.70 -> 0.71', ('PA_DRAIN', 'm2_n117700_45564#'): '0.67 -> 0.69', ('PA_DRAIN', 'm3_n1989_28607#'): '0.84 -> 0.67', ('DAC_M', 'PA_DRAIN'): '0.83 -> 0.67', ('PA_DRAIN', 'TAIL_BIAS'): '0.56 -> 0.67', ('PA_DRAIN', 'm2_n53658_34724#'): '0.52 -> 0.61', ('PA_DRAIN', 'm2_n53804_35044#'): '0.52 -> 0.60', ('PA_DRAIN', 'm2_n42055_35364#'): '0.52 -> 0.60', ('PA_DRAIN', 'm2_n40971_35684#'): '0.52 -> 0.60', ('PA_DRAIN', 'm2_n40450_36324#'): '0.52 -> 0.60', ('PA_DRAIN', 'm2_n41200_36964#'): '0.52 -> 0.60', ('PA_DRAIN', 'm2_n41844_36004#'): '0.52 -> 0.60', ('PA_DRAIN', 'm2_n53512_36644#'): '0.52 -> 0.60', ('PA_DRAIN', 'm2_n93950_33444#'): '0.73 -> 0.51'}
+capacitance change of the RF nets (fF): {'D1': -0.88, 'RF_DRV1': 0.0, 'CORE_CLK': 0.0, 'VTUNE': 0.0, 'TAIL_BIAS': -27.03, 'VDD_VCO': -0.0, 'O1P': 0.0, 'O2P': 0.0, 'DOUBLER_K': 0.0, 'PRESCALED': 0.01, 'VCTRL': -1.51, 'DAC_M': -17.39, 'CP_IBIAS': -3.64}
+s_tt27: VDD_VCO 2.34 V, chain supply 3.25 .. 3.27 V; ripple 19 21 20 20 mVpp; PA ground 682 mVpp; 2xCORE_CLK 2.410, output 2.410 GHz -> output FOLLOWS the VCO
+s_ff-40: VDD_VCO 1.82 V, chain supply 3.25 .. 3.27 V; ripple 25 26 25 25 mVpp; PA ground 1133 mVpp; 2xCORE_CLK 2.439, output 2.432 GHz -> output FOLLOWS the VCO
+s_tt50: VDD_VCO 2.42 V, chain supply 3.25 .. 3.27 V; ripple 19 20 20 20 mVpp; PA ground 624 mVpp; 2xCORE_CLK 2.437, output 2.433 GHz -> output FOLLOWS the VCO
+s_ss50: VDD_VCO 2.93 V, chain supply 3.25 .. 3.28 V; ripple 28 24 23 23 mVpp; PA ground 492 mVpp; 2xCORE_CLK 2.407, output 2.416 GHz -> output FOLLOWS the VCO
 === same VDD_VCO: main 4b021ff (v_*) and this layout (s_*)
 v_tt27: 2 x CORE_CLK 2.4024 GHz, output 2.4037 GHz (difference +1.2 MHz), carrier 468 mV; strongest other line 22.4 mV at 1.20 GHz (-26 dB)
-s_tt27: 2 x CORE_CLK 2.4054 GHz, output 2.4066 GHz (difference +1.3 MHz), carrier 551 mV; strongest other line 21.6 mV at 1.20 GHz (-28 dB)
+s_tt27: 2 x CORE_CLK 2.4052 GHz, output 2.4064 GHz (difference +1.2 MHz), carrier 577 mV; strongest other line 21.4 mV at 1.20 GHz (-29 dB)
 v_ff-40: 2 x CORE_CLK 2.4327 GHz, output 2.4323 GHz (difference -0.4 MHz), carrier 552 mV; strongest other line 13.6 mV at 1.22 GHz (-32 dB)
-s_ff-40: 2 x CORE_CLK 2.4352 GHz, output 2.4349 GHz (difference -0.3 MHz), carrier 627 mV; strongest other line 17.4 mV at 14.61 GHz (-31 dB)
+s_ff-40: 2 x CORE_CLK 2.4350 GHz, output 2.4347 GHz (difference -0.3 MHz), carrier 645 mV; strongest other line 26.5 mV at 17.04 GHz (-28 dB)
 v_tt50: 2 x CORE_CLK 2.4295 GHz, output 2.4308 GHz (difference +1.3 MHz), carrier 435 mV; strongest other line 25.1 mV at 1.22 GHz (-25 dB)
-s_tt50: 2 x CORE_CLK 2.4323 GHz, output 2.4336 GHz (difference +1.3 MHz), carrier 516 mV; strongest other line 24.4 mV at 1.22 GHz (-27 dB)
+s_tt50: 2 x CORE_CLK 2.4322 GHz, output 2.4335 GHz (difference +1.3 MHz), carrier 543 mV; strongest other line 24.0 mV at 1.22 GHz (-27 dB)
 v_ss50: 2 x CORE_CLK 2.3993 GHz, output 2.4024 GHz (difference +3.2 MHz), carrier 343 mV; strongest other line 80.8 mV at 1.21 GHz (-13 dB)
-s_ss50: 2 x CORE_CLK 2.4002 GHz, output 2.4022 GHz (difference +2.0 MHz), carrier 429 mV; strongest other line 74.5 mV at 1.21 GHz (-15 dB)
+s_ss50: 2 x CORE_CLK 2.4003 GHz, output 2.4021 GHz (difference +1.8 MHz), carrier 457 mV; strongest other line 73.2 mV at 1.21 GHz (-16 dB)

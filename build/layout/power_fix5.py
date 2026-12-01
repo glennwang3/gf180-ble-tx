@@ -5,9 +5,8 @@ Sized for 12 mA in the PA (6.9 mA at FF/-40 on channel 37; 12 - 13 mA while its 
 
   * PA (top-level metal over RF_CHAIN_PA, no device changes): 6 stacks Via1..3 per drain strip instead of 1; on every
     source strip Via1 / Via2 and Metal2 / Metal3 fingers in parallel with the (wider) Metal1, into a Metal1..5 landing
-  * ANT: Metal5 4.3 um + Metal2 8.4 um in parallel up the corridor, joined at the two ends; below the vss bar Metal2 alone
-    (route5.supply_slim5).  The signals that cross it on Metal4 (TAIL_BIAS, reset_n, DAC_M, PFD_FB, v_ctrl) are shielded
-    from its Metal2 by narrow VSS Metal3 fingers
+  * ANT: one straight 6 um Metal5 strap up to y 170.6, then Metal2 + Metal3 in the same line to the pad
+    (route5.supply_slim5); slim_cut5.py moves the four signals' via4 that were in its way
   * VSS: the riser runs beside ANT (Metal5 4.6 um + Metal3 + Metal2, + Metal1 beside the divider), all on Metal5 from y 171 on
   * via arrays sized for their current (VIAWIN), not filled (user 2026-12-01: "way too many vias")
 Every plate is clipped to clear other nets' metal (flat connectivity extraction, pwrmetal.py), so no routed wire moves:
@@ -70,31 +69,22 @@ def pa_shapes():
 
 PLATES = [
     # ---------------------------------------------------------------------------------------------- ANT
-    # PA: Metal4 / Metal5 collector, west of the gate bar down to Metal3 / Metal2
-    ("ANT", "m4", -41.0, 59.4, XD1, 74.7), ("ANT", "m5", -41.2, 59.6, -30.6, 75.0),
-    ("ANT", "m3", -41.0, 59.4, -34.6, 74.9), ("ANT", "m2", -41.0, 59.4, -34.6, 74.9),
-    ("ANT", "m3", -34.7, 73.2, -31.0, 75.0), ("ANT", "m2", -34.7, 73.2, -29.6, 75.0),
-    # corridor: Metal5 4.3 um + Metal2 8.4 um in parallel, joined only at the two ends (route5.supply_slim5 draws the top)
-    ("ANT", "m5", -34.9, 74.5, -30.6, 170.6),
-    ("ANT", "m2", -38.6, 74.8, -30.2, 103.4), ("ANT", "m2", -34.3, 99.4, -25.9, 110.6), ("ANT", "m2", -36.8, 107.0, -28.0, 143.4),
-    ("ANT", "m2", -41.0, 136.0, -30.6, 172.0), ("ANT", "m2", -45.0, 145.0, -30.6, 172.0),
-    ("ANT", "m2", -34.7, 72.5, -33.1, 75.0), ("ANT", "m2", -41.0, 74.0, -38.0, 86.0),
+    # one straight 6 um Metal5 strap from the PA (9 mA; the PA draws up to 6.9 mA on channel 37) up to y 170.6, where
+    # route5.supply_slim5 takes it on to Metal2 + Metal3; Metal4 collects the drains below it
+    ("ANT", "m4", -36.6, 59.4, XD1, 74.7), ("ANT", "m5", -36.6, 59.6, -30.6, 170.6),
     # ---------------------------------------------------------------------------------------------- VSS
     # PA landing (Metal1..5) east of the PA
     ("VSS", "m1", -28.9, 58.34, -19.0, 75.0), ("VSS", "m2", -29.0, 58.34, -19.0, 74.0),
     ("VSS", "m3", -29.0, 58.34, -16.0, 74.7), ("VSS", "m4", -29.1, 58.34, -22.5, 74.7),
     ("VSS", "m5", -30.0, 58.6, -22.65, 73.0),
-    # riser beside (not under or over) ANT's Metal2: Metal5 4.6 um + Metal1 .. 3, up to y 171;
-    # Metal5 alone (18 um) from y 159 on.  Metal3 fingers shield ANT's Metal2 from the signals that cross on Metal4.
+    # riser beside ANT (nothing under or over it): Metal5 4.6 um + Metal2 + Metal3, + Metal1 beside the divider, up to y 171;
+    # Metal5 alone (18 um) from y 159 on
     ("VSS", "m5", -30.0, 72.5, -25.4, 159.5),
-    ("VSS", "m3", -29.0, 74.6, -16.0, 97.5), ("VSS", "m3", -29.0, 97.0, -12.5, 98.8), ("VSS", "m3", -25.4, 98.4, -12.5, 111.2),
-    ("VSS", "m3", -27.5, 111.0, -12.5, 144.0), ("VSS", "m3", -30.0, 143.9, -12.5, 171.4),
-    ("VSS", "m2", -29.6, 73.9, -19.0, 77.0), ("VSS", "m2", -29.6, 76.0, -26.4, 82.5), ("VSS", "m2", -29.6, 79.6, -19.0, 96.8),
-    *[("VSS", l, *b) for l in ("m1", "m2") for b in ((-29.6, 96.0, -19.0, 98.8), (-25.4, 107.5, -12.5, 111.2),
-                                                     (-27.5, 111.0, -12.5, 144.0), (-30.0, 143.9, -12.5, 171.4))],
-    ("VSS", "m1", -29.0, 72.4, -19.0, 96.8),
-    *[("VSS", l, -25.4, 96.0 + 3.0 * i, -19.0 + 1.6 * i, 99.5 + 3.0 * i) for l in ("m1", "m2") for i in range(4)],
-    *[("VSS", "m3", -39.3, ya, -28.5, yb) for ya, yb in ((79.1, 82.4), (95.7, 97.3), (142.2, 143.8), (154.0, 155.6))],
+    ("VSS", "m3", -29.0, 74.6, -16.0, 97.5), ("VSS", "m3", -29.9, 97.0, -12.5, 171.4),
+    ("VSS", "m2", -29.6, 73.9, -19.0, 77.0), ("VSS", "m2", -29.6, 76.0, -26.4, 82.5), ("VSS", "m2", -29.6, 79.6, -19.0, 97.5),
+    ("VSS", "m1", -29.0, 72.4, -19.0, 97.5),
+    *[("VSS", l, -29.9, 96.0 + 3.0 * i, -19.0 + 1.6 * i, 99.5 + 3.0 * i) for l in ("m1", "m2") for i in range(4)],
+    ("VSS", "m2", -29.9, 107.5, -12.5, 171.4), ("VSS", "m1", -29.9, 107.5, -12.5, 112.5),
     ("VSS", "m4", -29.6, 155.4, -12.4, 171.4),
     # chain return and rail (Metal1..4 only next to the rail)
     ("VSS", "m5", -29.4, 24.0, -22.65, 59.0), ("VSS", "m5", -29.4, 9.0, -25.0, 24.5),
@@ -119,11 +109,11 @@ PLATES = [
 # windows for via arrays: (net, levels, x0, y0, x1, y1, most vias per level).  The count is about 2 x current / 0.18 mA, more
 # where the current enters unevenly; None = as many as fit (windows of a few um2)
 VIAWIN = [
-    ("ANT", "v2 v3 v4", -41.3, 59.3, -29.4, 75.0, 140),                   # 12 mA from the drains
+    ("ANT", "v4", -36.7, 59.3, -30.5, 75.0, 110),                          # Metal4 -> Metal5: 12 mA from the drains
     ("VSS", "v1 v2 v3 v4", -29.2, 58.2, -15.9, 77.1, 240),                # 26 mA shared by the layers of the riser
     ("VSS", "v1 v2", -29.2, 79.5, -18.9, 96.9, 60),
-    ("VSS", "v1 v2", -26.5, 97.0, -12.4, 112.6, 50),
-    ("VSS", "v1", -30.1, 140.0, -12.3, 171.5, 90), ("VSS", "v2 v3 v4", -30.1, 155.3, -12.3, 171.5, 230),      # Metal1 .. 3 -> Metal5
+    ("VSS", "v1 v2", -30.0, 97.0, -12.4, 112.6, 110),                      # Metal1 ends here
+    ("VSS", "v2 v3 v4", -30.1, 155.3, -12.3, 171.5, 230),                 # Metal2 / Metal3 -> Metal5
     ("VSS", "v1 v2 v3 v4", -29.2, 4.5, -26.0, 58.6, 110),                 # chain, 7.2 mA
     ("VSS", "v3 v4", -15.3, 12.8, -1.8, 23.3, 70), ("VSS", "v4", -7.6, -5.0, -2.8, 13.4, None),
     ("VSS", "v4", -4.2, -6.7, -1.3, -5.1, None), ("VSS", "v4", -75.2, -149.3, -73.1, -130.0, 12),
