@@ -3,12 +3,11 @@
 Runs after power_fix5.py and supply_fix5.py (lm5/iter5.sh).  Only the capacitor cell and metal / vias on VDD and VSS are
 added; every plate is clipped to clear other nets' metal (flat connectivity, pwrmetal.py), so no routed wire moves.
 
-  VDD  the regulator's Metal5 vdd bar (y -148.6) widened downwards over the capacitor's top edge, via4 / via3 arrays to
-       a Metal4 / Metal3 header that joins the cell's Metal3 strips
-  VSS  Metal5 header on the cell's top plates; a 6.2 um Metal5 strap in the gap between the vdd trunk and the regulator's
-       MIMs (x -57.4 .. -51.2, next to the trunk: low loop inductance), under the vdd bar on Metal4 + Metal3, up to the
-       ground of the PA driver chain (under the 2 um vdd Metal5 there on Metal4); plus a Metal4 + Metal3 link to the
-       existing vss strap (x -77 .. -73), under the reset_n Metal5
+  VDD  the regulator's Metal5 vdd bar (y -148.6), made taller: the chip's supply comes through it (route5.supply_slim5).
+       A 3.2 um Metal3 header over the capacitor's strips and one 25 um wide tie up to the bar (up to 170 via3 / via4)
+  VSS  Metal5 landing on the cell's top plates; a 6.2 um Metal5 strap in the gap between the vdd trunk and the regulator's
+       MIMs (x -57.4 .. -51.2, next to the trunk: low loop inductance), under the vdd bar on Metal4, up to the ground of
+       the PA driver chain; plus a Metal4 link to the regulator's vss strap, under the reset_n Metal5
     python3 decap_fix5.py IN.gds OUT.gds
 """
 import json
@@ -21,24 +20,29 @@ from power_fix5 import LD, METS, VIAS, SPACE, CLOSE, MIMSP, rbox, via_array
 HERE = os.path.dirname(os.path.abspath(__file__))
 CELL = "DECAP_100P"
 X0, Y0 = -80.0, -281.5                                        # cell origin (PLL frame)
+# one wide tie from the capacitor's Metal3 (strip 2, next to the vdd trunk) to the vdd bar: with several ties the dc supply
+# current also ran through the narrow Metal3 joints inside the cell
+FX, FW = (-31.0,), 12.5
 PLATES = [
     # ------------------------------------------------------------------------------------------------ VSS
-    ("VSS", "m5", -82.1, -163.5, 109.3, -154.1),              # header on the capacitor's top plates
-    ("VSS", "m5", -82.1, -156.0, -46.0, -151.4), ("VSS", "m5", -61.6, -156.0, -46.0, -149.7),
-    ("VSS", "m4", -61.6, -156.5, -46.0, -149.8), ("VSS", "m3", -61.6, -153.9, -46.0, -142.4),
-    ("VSS", "m4", -61.6, -150.0, -53.0, -141.6), ("VSS", "m4", -56.8, -142.0, -53.5, -129.6),
+    ("VSS", "m5", -76.0, -163.5, -46.0, -154.3),             # landing on the capacitor's top plates (they are joined inside)
+    ("VSS", "m4", -61.6, -159.2, -46.0, -149.8), ("VSS", "m4", -61.6, -150.0, -53.0, -141.6),      # under the vdd bar
+    ("VSS", "m4", -56.8, -142.0, -53.5, -129.6),
     ("VSS", "m5", -57.4, -142.3, -51.2, 4.9),                 # strap next to the vdd trunk
     ("VSS", "m5", -57.4, -12.4, -24.1, 4.9),                  # ... to the chain's ground
     ("VSS", "m4", -29.1, -1.2, -26.4, 8.4),
-    ("VSS", "m4", -75.9, -156.5, -64.0, -143.0), ("VSS", "m3", -75.9, -153.9, -64.0, -143.0),      # link to the old strap
+    ("VSS", "m4", -75.9, -158.4, -70.0, -143.0),              # link to the regulator's vss strap
     # ------------------------------------------------------------------------------------------------ VDD
-    ("VDD", "m5", -44.0, -153.4, 106.5, -147.5), ("VDD", "m4", -44.0, -156.0, 106.5, -149.8),
-    ("VDD", "m3", -44.0, -160.6, 106.5, -149.8), ("VDD", "m3", -80.9, -160.6, 106.5, -154.6),
+    # the regulator's 5.6 um bar made 9 - 10 um tall (14 mA); one Metal3 finger per capacitor strip, strip 1 through strip 2
+    ("VDD", "m5", -44.1, -153.6, 84.0, -147.5), ("VDD", "m5", -66.0, -153.6, -44.0, -148.4),
+    *[("VDD", l, round(x - FW, 3), y0, round(x + FW, 3), -149.6) for x in FX for l, y0 in (("m3", -160.6), ("m4", -153.6))],
+    ("VDD", "m3", -79.3, -160.6, 106.5, -157.4),              # header over the six strips
 ]
 VIAWIN = [
-    ("VSS", "v3 v4", -61.7, -156.6, -45.9, -142.3), ("VSS", "v4", -57.5, -142.2, -51.1, -129.5),
-    ("VSS", "v4", -29.2, -1.3, -26.3, 5.0), ("VSS", "v3 v4", -76.0, -156.6, -63.9, -142.9),
-    ("VDD", "v3 v4", -44.1, -156.1, 106.6, -147.4),
+    ("VSS", "v4", -61.7, -159.3, -45.9, -154.2, 110), ("VSS", "v4", -57.5, -142.2, -51.1, -129.5, 60),
+    ("VSS", "v4", -29.2, -1.3, -26.3, 5.0, 40), ("VSS", "v4", -75.3, -149.4, -73.0, -142.9, 12),
+    ("VSS", "v4", -76.0, -158.5, -69.9, -154.2, 20),
+    *[("VDD", "v3 v4", x - FW - 0.1, -153.7, x + FW + 0.1, -149.5, 170) for x in FX],
 ]
 
 
@@ -98,17 +102,14 @@ def main(src, dst):
             allm[k] = (allm[k] + free + gap).merged()
     for n in ("VSS", "VDD"):
         for v, lo, hi in VIAS:
-            win = db.Region()
             for w in VIAWIN:
-                if w[0] == n and v in w[1].split():
-                    win.insert(rbox(*w[2:]))
-            if win.is_empty():
-                continue
-            lap = (own[n][lo] & own[n][hi] & win.merged()).sized(-70)
-            r = via_array(lap, allm[v].sized(360) + (fuse.sized(2600) if v == "v4" else fuse.sized(1300)))
-            add[n][v] = (add[n][v] + r).merged()
-            own[n][v] = (own[n][v] + r).merged()
-            allm[v] = (allm[v] + r).merged()
+                if w[0] != n or v not in w[1].split():
+                    continue
+                lap = (own[n][lo] & own[n][hi] & db.Region(rbox(*w[2:6]))).sized(-70)
+                r = via_array(lap, allm[v].sized(360) + (fuse.sized(2600) if v == "v4" else fuse.sized(1300)), w[6])
+                add[n][v] = (add[n][v] + r).merged()
+                own[n][v] = (own[n][v] + r).merged()
+                allm[v] = (allm[v] + r).merged()
     for n in add:
         for k, r in add[n].items():
             if not r.is_empty():

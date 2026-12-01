@@ -9,7 +9,12 @@ grep -E "wrote|routing failed|Traceback" lm5/route5.log | tail -2
 # post-route reinforcement: ANT, VSS, the PA's wiring (power_fix5.py), then VDD (supply_fix5.py); VDDFIX=0: routed layout as is
 if [ "${VDDFIX:-1}" = "1" ]; then
   cp lm5/PLL_C5.gds lm5/PLL_C5_routed.gds
-  python3 power_fix5.py lm5/PLL_C5_routed.gds lm5/PLL_C5_pwr.gds > lm5/power_fix5.log 2>&1 || { echo "power_fix5 FAILED"; tail -5 lm5/power_fix5.log; exit 1; }
+  IN=lm5/PLL_C5_routed.gds
+  if [ "${SLIM:-1}" = "1" ]; then                # vdd wires the new supply makes unnecessary (slim_cut5.py)
+    python3 slim_cut5.py lm5/PLL_C5_routed.gds lm5/PLL_C5_cut.gds > lm5/slim_cut5.log 2>&1 || { echo "slim_cut5 FAILED"; tail -5 lm5/slim_cut5.log; exit 1; }
+    grep -E "^cut|VDD " lm5/slim_cut5.log; IN=lm5/PLL_C5_cut.gds
+  fi
+  python3 power_fix5.py $IN lm5/PLL_C5_pwr.gds > lm5/power_fix5.log 2>&1 || { echo "power_fix5 FAILED"; tail -5 lm5/power_fix5.log; exit 1; }
   grep "added on" lm5/power_fix5.log
   python3 supply_fix5.py lm5/PLL_C5_pwr.gds lm5/PLL_C5.gds > lm5/supply_fix5.log 2>&1 || { echo "supply_fix5 FAILED"; tail -5 lm5/supply_fix5.log; exit 1; }
   grep "added on VDD" lm5/supply_fix5.log

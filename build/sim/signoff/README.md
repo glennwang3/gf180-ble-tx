@@ -44,7 +44,7 @@ How to read these results:
 | Data on channel 37 | No finished run at any corner |
 | Data, TT/125 | Not finished |
 
-## Checks of the current layout (v9 frame, `CV7`)
+## Checks of the previous layout (main 4b021ff, v9 frame, `CV7`)
 
 * `strap_pad.py`, `strap_pad_results.txt`: `clk_fdbk` with the real pad cell, both modes at TT/27, FF/−40, TT/50 and SS/50
   (8 of 8 pass)

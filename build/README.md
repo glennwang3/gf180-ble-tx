@@ -35,13 +35,13 @@ connections.
 | Pad (cell) | Pins (centre x in µm) | Net / level |
 |---|---|---|
 | N06 (`asig_5p0`), **hand strap** | `v_ctrl`: Metal2, 3 × 3 µm in the block's top-left corner (x 0–3, y 1107–1110) | **VTUNE** (VCO tuning node, DAC output) through 100 kΩ |
-| N07 (`dvss`) | `vss` (6 × Metal2, 16.36–88.64) | ground: from the PA ground strap over a Metal3+4+5 bar, mostly 30 µm wide |
+| N07 (`dvss`) | `vss` (6 × Metal2, 16.36–88.64) | ground: from the PA ground strap over a 24 µm wide Metal5 bar |
 | N08 (`in_c`) | `reset_n` 118.95, `reset_n_PD` 179.48, `reset_n_PU` 183.84 | reset in (pad Y); PU 1, PD 0 |
 | N09 (`in_s`) | `clk` 218.95, `clk_PD` 279.48, `clk_PU` 283.85 | 8 MHz clock in (pad Y); PU 0, PD 0 |
 | N10 (`bi_t`) | `clk_fdbk_IN` 318.95, `clk_fdbk_OE` 319.68, `clk_fdbk_OUT` 320.41, `clk_fdbk_SL` 321.14, `clk_fdbk_IE` 378.43, `clk_fdbk_PD` 379.48, `clk_fdbk_PDRV1` 381.99, `clk_fdbk_PDRV0` 382.70, `clk_fdbk_PU` 383.85, `clk_fdbk_CS` 386.45 | `IN` = pad Y: PFD feedback input in external mode, strap level during reset. `OUT` = pad A: the 1 MHz divider clock. `OE` is 0 during reset and in external mode, 1 in divider mode; **`IE` = not `OE`**. PU 0, PD 1, CS 1 (Schmitt), SL 1 (slow), PDRV 00 (4 mA) |
 | N11 (`in_c`) | `Tx` 418.95, `Tx_PD` 479.48, `Tx_PU` 483.85 | UART RX in (pad Y); PU 1, PD 0 |
 | N12 (`asig_5p0`) | `ANT` (8 × Metal2, 530.34–574.66) | PA drain (external choke / matching): a 45 µm wide Metal2 bar meets all eight terminals |
-| N13 (`dvdd`) | `vdd` (6 × Metal2, 616.36–688.64) | 3.3 V supply: 12 µm wide Metal3+4+5 bar |
+| N13 (`dvdd`) | `vdd` (6 × Metal2, 616.36–688.64) | 3.3 V supply: 14 µm wide Metal5 strap down the block's east edge (it never crosses `ANT`) |
 
 **Integration must draw the `v_ctrl` strap by hand.** N06's nearest terminal ends 25.3 µm west of the block. A Metal2 strap
 that works in `padfit.py`, in chip coordinates (µm): (937.12, 2582.5)–(939.66, 2586.0) over the end of the terminal,
@@ -52,29 +52,60 @@ area must be free of Metal2 there, with spacing.
 **`CV7` is not in the organizers' block table (`blocks.data`).** Their tools pick another block for this frame, so
 `CV7` must be added there, or the block placed by hand at (965, 1475).
 
-The circuit does not move between frames: below the pin band, the routing changed only inside `glue_b`. N12's centre
-is 3.25 µm west of the `ANT` strap, so only the wide `ANT` bar at the top edge is centred on the pad. An 80 µm band
+The circuit does not move between frames: below the pin band, the signal routing changed only inside `glue_b`. N12's centre
+is 3.25 µm west of the `ANT` strap, so its upper Metal2 section and the wide bar at the top edge are centred on the pad. An 80 µm band
 above the design carries the other pins: one Metal4 track per net and a Metal2 stub up to the pad terminal, with a
-short Metal5 jumper at each Metal2 source so the long tracks see no gate before Metal5 (antenna). `vss` and `vdd` run
-above the tracks. At their pads, Metal3+4+5 plates feed all six terminals through via arrays. Except for `ANT` and
-`v_ctrl`, only Metal2 on the terminals reaches the last 1 µm of the block. The `ANT` strap (Metal5 + Metal2) and the
-`vss` riser (Metal5 + Metal3 + Metal1, Metal2 where free) run side by side from the PA; the bars pass under their
-Metal5 on Metal3+4. The simulations in this README, except the paths and the channel-37 runs below, predate these pins.
+short Metal5 jumper at each Metal2 source so the long tracks see no gate before Metal5 (antenna). At the `vss` and
+`vdd` pads, each terminal has its own Metal2–4 pad with via arrays, and a Metal5 plate joins the six. Except for `ANT`
+and `v_ctrl`, only Metal2 on the terminals reaches the last 1 µm of the block.
 
-**Compared with the previous layout in this frame** (28af651; `sim/bars/v9_results.txt`):
+**Supply wiring, reduced after main 4b021ff.** That layout filled nearly every `vdd` / `vss` overlap with vias, and its
+`vdd` wiring crossed `ANT`.
 
-| | 28af651 | now |
+* **`vdd`** comes in from the south: a 14 µm Metal5 strap runs from pad N13 down the block's empty east edge to the
+  regulator's `vdd` bar, and up the trunk to the chain. It is nowhere near `ANT`. A Metal4 branch from the strap
+  feeds the divider, and through it `glue_b`. `layout/slim_cut5.py` removes the router's old `vdd` entry from the north and
+  the Metal4 wire that crossed `ANT` to feed these two.
+* **`vss`** must cross `ANT` once (its pad is west of `ANT`, the PA ground east of it): one 24 µm Metal5 bar over `ANT`'s
+  Metal2. The riser runs beside `ANT`, not under or over its Metal2. Four Metal3 shields, 1.6–3.3 µm wide, stay between
+  `ANT`'s Metal2 and the signals that cross it.
+* **`ANT`** is Metal5 + Metal2 up to y = 1049.8 µm (block), then Metal2 alone, mostly 19 µm wide, to the pad.
+* **Vias:** arrays are sized for their current, about 2 × its 0.18 mA-per-via limit (1.6 × or more at the pads). Small router
+  overlaps keep small arrays.
+* **Capacitor:** one wide Metal3 tie, because with several ties the dc supply current also ran through the cell's narrow
+  Metal3 joints.
+
+Wiring outside the blocks, and current paths (`layout/pwrstat.py`, `solve5.py`; `sim/bars/slim_results.txt`):
+
+| | Main 4b021ff | now |
 |---|---|---|
-| PA ground to `vss` pin | 0.77 Ω | **0.61 Ω** |
-| Highest `vss` drop (26 mA) / `vdd` drop (14 mA) | 36 / 25 mV | 32 / 23 mV |
-| PA drain to `ANT` pin | 0.98 Ω | 0.98 Ω |
-| Carrier at TT/27 (2.40 GHz), FF/−40 (2.43), TT/50 (2.43), SS/50 (2.40) | 468 / 551 / 434 / 344 mV | 468 / 552 / 435 / 343 mV |
-| Half-carrier line, same corners | −26 / −32 / −25 / −13 dB | −26 / −32 / −25 / −13 dB |
+| `vdd` / `vss` vias (Via1–4) | 17,953 / 19,548 | **1,372 / 3,492** |
+| `vdd` / `vss` metal (Metal1–5, µm²) | 24,585 / 68,176 | **12,259 / 26,351** |
+| `vdd` metal over or under `ANT` | yes (two crossings) | **none** |
+| `vss` directly under / over `ANT`'s Metal2 on Metal1 and Metal3 | 2,682 µm² | **75 µm²** |
+| `vss` Metal5 above `ANT`'s Metal2 (three layers up) | 5 µm² | 894 µm² |
+| PA ground to `vss` pin | 0.61 Ω | 1.17 Ω |
+| Highest `vss` drop (26 mA) / `vdd` drop (14 mA) | 32 / 23 mV | 47 / 46 mV |
+| PA drain to `ANT` pin | 0.98 Ω | 1.09 Ω |
+| `ANT` capacitance, extracted (to `vdd` / to `vss`) | 390 fF (32 / 346) | **170 fF** (2 / 152) |
 
-The carrier comparison uses 15 ns runs with VDD_VCO held at the same value, 1.2 nH bond wires on `vdd`, `vss` and `ANT`,
-and the board capacitors. The output follows the VCO at all four corners. These runs do not test the regulator or
-settled operation. In the new extraction, `ANT` gains 1.6 fF (of 388 fF). The PA gate, the chain input, `CORE_CLK`,
-`VTUNE` and the VCO nodes do not change.
+**The higher wiring resistance is the trade-off.** At the regulator, the worst-case `vdd` drop is now 22 mV (it was 12 mV).
+This matters most at SS/50, which has the least supply margin.
+
+**Channel 37 on this wiring** (RC extraction at the pins, 15 ns runs; `sim/signoff/quick37.sh`, `sim/bars/slim_results.txt`):
+
+| | TT/27 | FF/−40 | TT/50 | SS/50 |
+|---|---|---|---|---|
+| Output frequency (this layout) | 2.407 GHz | 2.435 GHz | 2.434 GHz | 2.402 GHz |
+| Carrier, 4b021ff | 468 mV | 552 mV | 435 mV | 343 mV |
+| **Carrier, now** | **551 mV** | **627 mV** | **516 mV** | **429 mV** |
+| Strongest other line, 4b021ff | −26 dB | −32 dB | −25 dB | −13 dB |
+| Strongest other line, now | −28 dB | −31 dB (14.6 GHz) | −27 dB | −15 dB |
+
+"Strongest other line" leaves out the harmonics. Except at FF/−40 now, it is the half-carrier line. Both layouts ran with
+VDD_VCO held at the same value, 1.2 nH bond wires on `vdd`, `vss` and `ANT`, and the board capacitors. The output follows
+the VCO at all four corners. These runs do not test the regulator, settled operation, lock or data transmission. **Every other
+simulation in this README used an earlier layout. Sign-off on this layout is not finished.**
 
 Main 608c2a3 was drawn for another block (`EV2`, 1005 × 605 µm, pads N07–N14). **Do not use that version.**
 `PADFRAME=ev2` still builds it.
@@ -101,29 +132,31 @@ To use the external mode, hold `clk_fdbk` high (e.g. with a pull-up or the gener
 
 ### Power, ground and PA wiring
 
-Two scripts reinforce the routed layout; they only add metal and vias on `ANT`, `vss` and `vdd`, so no routed wire moves
-(`onlynets.py` checks that). `layout/power_fix5.py` does `ANT`, `vss`, the PA and the driver chain's rails;
-`layout/supply_fix5.py` does the rest of `vdd`.
+`layout/route5.py` (`supply_slim5`) draws the supply straps and pad connections after routing, and `layout/slim_cut5.py`
+removes the `vdd` wires they replace. Two more scripts then add metal and vias on `ANT`, `vss` and `vdd`:
+`layout/power_fix5.py` does `ANT`, `vss`, the PA and the driver chain's rails; `layout/supply_fix5.py` does the rest of
+`vdd`. No signal wire moves: compared with 4b021ff, every net except `vdd`, `vss` and `ANT`, and every other layer,
+is identical (`layout/signalxor.py`).
 
 * **PA** (top-level metal over the cell; the cell and its transistors are unchanged): 6 Via1–3 stacks per drain strip
   instead of 1, Metal2 + Metal3 fingers over the source strips, and a Metal1–5 ground landing.
-* **`ANT`**: 4.3 µm Metal5 + 8.4–11 µm Metal2 (was 3.5 µm Metal5) up to the 45 µm wide pin bar. `vss` Metal3 shields its
+* **`ANT`**: 4.3 µm Metal5 + 8.4–14.4 µm Metal2, then 19 µm Metal2 up to the 45 µm wide pin bar. `vss` Metal3 shields its
   Metal2 from `TAIL_BIAS`, `reset_n`, `DAC_M`, `PFD_FB` and `v_ctrl`, which cross it on Metal4.
-* **`vss`**: the riser is Metal5 + Metal3 + Metal1 (was 3.8 µm Metal5). The chain's ground return, which was one Via4,
+* **`vss`**: the riser is 4.6 µm Metal5 + Metal1–3 beside `ANT`, then 18 µm Metal5. The chain's ground return, which was one Via4,
   now has arrays along the whole rail, and the VCO has a second ground connection.
 
 * **Decoupling capacitor** (`layout/build_decap.py`, placed and wired after routing by `layout/decap_fix5.py`, again only
-  `vdd` / `vss` metal outside its own, previously empty area): `vdd` from the regulator's Metal5 bar along its top edge;
-  `vss` through a 6 µm Metal5 strap right beside the `vdd` trunk, up to the chain's ground. Extracted wiring resistance
+  `vdd` / `vss` metal outside its own, previously empty area): `vdd` from the regulator's Metal5 bar through one 25 µm wide tie;
+  `vss` through a 6 µm Metal5 strap right beside the `vdd` trunk, up to the chain's ground. On the earlier wiring, extracted resistance
   from the transistors of the chain's last three stages to the capacitor: 1.35 Ω on `vdd`, 1.16 Ω on `vss`
-  (`verification/supply/caprnet.py`). It was added after the current checks below.
+  (`verification/supply/caprnet.py`). It was added after the table's current checks below.
 
-Currents solved on the layout's shapes, Metal1–5 and all vias (`verification/supply/solve5.py`), for an assumed worst
+**Earlier layouts** (this table and its notes are not for the current wiring). Currents solved on the layout's shapes, Metal1–5 and all vias (`verification/supply/solve5.py`), for an assumed worst
 case: 12 mA in the PA, 14 mA from `vdd`, all of it returning on `vss`. Simulated PA current on channel 37 is
 5.2–6.9 mA; at FF/−40 it is 12–13 mA while the VCO is not running. Limits: PDK tech LEF, DC average (0.18 mA per via,
 0.67 mA/µm Metal1–4, 1.5 mA/µm Metal5).
 
-| | Main 35b0bab | Now |
+| | Main 35b0bab | After the first fixes (28af651) |
 |---|---|---|
 | `ANT` pin → PA drain contacts | 4.6 Ω | 1.0 Ω |
 | Ground rise at the PA sources / highest anywhere on `vss` | 60 / 165 mV | 20 / 36 mV |
@@ -148,14 +181,19 @@ fixed now.
   redrawing the cell and re-simulating it.
 * **VCO (the team's cell, not changed):** its ground ring, 0.4 µm Metal3 / Metal4 (up to 2.8 × its limit at TT, ~4 × in
   the worst case) with single vias (up to 0.63 / 0.90 mA), and the 0.22 µm Metal1 `vdd` neck (one stack: 0.37 / 0.53 mA).
-* **`vss` pad terminals:** where the fingers nearest the PA meet the pad, three Metal2 spots (7 µm² in total, in the last
-  1.5 µm) reach 1.3 × the limit at 26 mA. The average over the pad's 60 µm of terminals is 0.43 mA/µm (limit 0.67). The
-  solver gives the pad no resistance, which sends more current to those fingers.
-* **`ANT` bar:** the Metal5 inside corner where the strap meets the bar (0.2 µm²) reaches 1.2 × its limit at 12 mA.
+* **Current layout, worst case (12 mA in the PA, 26 mA on `vss`, 14 mA on `vdd`; `sim/bars/slim_results.txt`):**
+  * **Vias:** one `vdd` Via4 is under 1 % over its limit. The others over it were already over in main 4b021ff: the PA drain stacks
+    and the stacks at the VCO's connections.
+  * **`vss` riser beside `ANT`:** 27–97 µm² areas of Metal2 and Metal3 reach 1.2–1.4 × their limit. Where the riser becomes 18 µm
+    of Metal5, 78 µm² along its inside edge reach 1.2 ×.
+  * **`ANT` Metal2:** up to 1.3 × over areas of up to 183 µm², and 1.5 × over 1.7 µm² at two pad fingers. These currents scale with
+    the PA current: at the simulated 6.9 mA (the highest on channel 37), all `ANT` metal is below its limit.
+  * **Corners:** Metal5 spots of at most 6 µm² reach 1.4 × on `vss` and `vdd` (1.7 × over 0.4 µm² at the regulator's `vdd`
+    landing).
 * **`vss` Metal4 link** between the VCO / prescaler ground and the chain, squeezed beside the `CORE_CLK` via: about
   1.6 × its limit over ~11 µm² at TT, ~2.3 × in the worst case.
-* Spots at inside corners, via rows and width changes on all three nets, mostly a few µm² and at most 36 µm²: up to 2 ×
-  in the worst case. At TT they reach 1.4 × on `vss` and `vdd`, and there are none on `ANT`.
+* Earlier wiring: spots at inside corners, via rows and width changes on all three nets, mostly a few µm² and at most 36 µm²:
+  up to 2 × in the worst case.
 
 `verification/supply/` has the checks: `solve5.py` (above; `terms.json` = simulated VCO ground currents, from
 `terms.py`), `onlynets.py` (which nets changed between two layouts), `cdiff.py` / `cdiff2.py` (extracted capacitance
@@ -234,7 +272,7 @@ off-chip tank 1.7 nH to VPA 1.5 V ∥ 0.1 pF → 100 Ω.
 | TT/125 | VCTRL 1.99 V | 2.60 V | +3.8 dBm | −27 / −34 dBc | correct from 1.76 GHz up |
 | SS/85 | VCTRL 2.83 V (top of the sweep: 2.425 GHz at 2.93 V) | 3.075 V (ceiling 3.10 V) | +3.3 dBm | −28 / −39 dBc | correct over 1.92–2.42 GHz |
 
-These are the runs on the current layout (`sim/tx_tt/l5s_rf_*.out`, `queue_l5s.sh`). The earlier runs
+These runs used an earlier layout (`sim/tx_tt/l5s_rf_*.out`, `queue_l5s.sh`). The earlier runs
 (`l5_rf_*.out`) put channel 37 at VCTRL 1.79 V (TT), 0.94 V (FF/−40) and 2.18 V (TT/125) and missed it at SS/85
 (2.349 GHz at the top). Those numbers came from a partition with a poor ground: with the digital macros cut out, the
 VCO and VTN reached the partition's ground port only through a long resistive detour, and a DC operating point shows
@@ -249,7 +287,7 @@ behavioral VCO from the extracted TT runs. The simulation copy of the loop netli
 `clk_fdbk` strap; `pex/LOOP_PART_rcpex.spice` is now the partition with `glue_b` and the pad ports
 (`FDBK_IN FDBK_OE FDBK_OUT PFD_FB` after `CLK_8M RST_N`), and its pin-open lock (`s_int` above) matches `l5_lock_tt`.
 The behavioral VCO (ring 1.19005 GHz at VDD_VCO 2.442 V, 0.611 GHz/V) was fitted to the earlier RF partition. On the
-current layout the carrier is ~6 % higher at the same VDD_VCO and the slope ~7 % steeper (0.653 GHz/V), so the loop
+layout after that the carrier is ~6 % higher at the same VDD_VCO and the slope ~7 % steeper (0.653 GHz/V), so the loop
 settles at a lower VCTRL with nearly the same dynamics.
 
 | Run (TT/27, channel 37) | Result |
@@ -285,15 +323,15 @@ settles at a lower VCTRL with nearly the same dynamics.
    1.9 V peak to peak, up to 4.3 V, even with 0.1 µF + 10 µF on the board: the bond wires sit between the board
    capacitors and the chip. `E03_DECAP_100P` stops this. With the extracted capacitor layout (resistance and
    capacitance, no inductance of the new wiring), 1.2 nH bond wires and the board capacitors, the output follows the VCO
-   over 25 ns at all four corners (TT/27, FF/−40, TT/125 and SS/85, on b195f8e; FF/−40 and SS/50 are repeated on the
-   current layout below; the VCO was still starting up at TT/27 (1.99 GHz) and TT/125 (2.17 GHz), so **these two were
+   over 25 ns at all four corners (TT/27, FF/−40, TT/125 and SS/85, on b195f8e; FF/−40 and SS/50 are repeated on
+   28af651 below; the VCO was still starting up at TT/27 (1.99 GHz) and TT/125 (2.17 GHz), so **these two were
    not at channel 37**), with 24–40 mV of supply ripple (`sim/bars/decap_real_results.txt`). Screening with
    ideal capacitors: at TT 20 pF oscillates and 30 pF does not; 50 and 100 pF also pass at FF/−40, 50 pF also with 3 nH
    bond wires or 2 Ω in series, and 100 pF at TT over 210 ns (`sim/bars/decap_ideal_results.txt`). Still open:
    * **Slow corner, half-carrier line.** On 2026-11-30 the slow corner was changed from SS/85 to **SS/50**: the chip
      will not be used that hot. At the slow corner the output also carries the VCO's own frequency, half the carrier
      (the driver chain seems to be near its speed limit there).
-     **SS/50** (`sim/bars/ss50_results.txt`; current layout with the extracted capacitor, 1.2 nH bond wires and the board
+     **SS/50** (`sim/bars/ss50_results.txt`; 28af651 with the extracted capacitor, 1.2 nH bond wires and the board
      capacitors, 20–25 ns): the output follows the VCO, with 23 mV of supply ripple. Channel 37 needs VDD_VCO about
      2.93 V, 0.17 V under the regulator's 3.10 V ceiling. The VCTRL of these runs (about 2.44 V) is not a settled value:
      the regulator needs several hundred ns. At 2.397 GHz the carrier is 368 mV
@@ -302,10 +340,10 @@ settles at a lower VCTRL with nearly the same dynamics.
      and capacitor wiring added since then costs about 1.4 dB of carrier or slightly more.
      SS/85, for comparison (25 ns, about 2.40 GHz, no supply or `ANT` wire inductance;
      `sim/bars/ss85_results.txt`): carrier / half-carrier line relative to it 618 mV / −19 dB (4ca4131), 566 / −16 dB
-     (35b0bab), 441 / −12 dB (993cc34), 434 / −12 dB (b195f8e), **471 / −13 dB now**. **The wiring added in 35b0bab
+     (35b0bab), 441 / −12 dB (993cc34), 434 / −12 dB (b195f8e), **471 / −13 dB (28af651)**. **The wiring added in 35b0bab
      and 993cc34 costs output power at SS/85.** Of the loss from 35b0bab to b195f8e, the y = 42 change recovers about
      28 %; the cause of the rest is not known. With 1.2 nH bond wires (2.416 GHz): 206 mV / −2.5 dB before this change,
-     **237 mV / −4.9 dB now**. FF/−40 with bond wires does not change (549 mV, about −32 dB).
+     **237 mV / −4.9 dB (28af651)**. FF/−40 with bond wires does not change (549 mV, about −32 dB).
    * **Output power:** about +1 dBm at TT with bond wires (ideal 100 pF) against about +5 dBm without them (earlier
      layouts); 3 nH costs about 3 dB more. Keep the bond wires short, and use several in parallel on `vss`.
    * **With the VCO stopped, the chain oscillates on its own** at 0.4–0.5 GHz (ideal 50 pF at TT, 50 and 100 pF at
@@ -342,7 +380,7 @@ python3 build_lf10.py; python3 build_reg.py; python3 build_chain_c.py; python3 b
 python3 vco_cc/build_vco_5lm.py; python3 vco_cc/ref_mcud.py   # 5LM VCO + its gf180mcuD LVS reference
 python3 ../pfd/build_pfd.py
 (cd ../glue/glue_b && librelane --manual-pdk --pdk gf180mcuD --run-tag r3 config.json)   # glue_b: strap, IE = not OE
-lm5/iter5.sh       # FLOOR=c2 PFD_VARIANT=ts LF_VARIANT=c10: route5.py, power_fix5.py, supply_fix5.py, decap_fix5.py + DRC (+ LVS with ITER_LVS=1)
+lm5/iter5.sh       # FLOOR=c2 PFD_VARIANT=ts LF_VARIANT=c10: route5.py, slim_cut5.py, power_fix5.py, supply_fix5.py, decap_fix5.py + DRC (+ LVS with ITER_LVS=1)
 lm5/export5.sh     # tapeout folder (gds/, spice/, lvs_config.json) + LVS, DRC and antenna (variant D)
 ```
 

@@ -5,11 +5,11 @@ Sized for 12 mA in the PA (6.9 mA at FF/-40 on channel 37; 12 - 13 mA while its 
 
   * PA (top-level metal over RF_CHAIN_PA, no device changes): 6 stacks Via1..3 per drain strip instead of 1; on every
     source strip Via1 / Via2 and Metal2 / Metal3 fingers in parallel with the (wider) Metal1, into a Metal1..5 landing
-  * ANT: Metal5 4.3 um + Metal2 8.4 um in parallel up the corridor and past the supply bars, ending on a 45 um wide
-    Metal2 bar over all eight asig_5p0 fingers of its pad (N12 in the v9 frame).  The signals that cross it on Metal4 (TAIL_BIAS, reset_n, DAC_M,
-    PFD_FB, v_ctrl) are shielded from its Metal2 by VSS Metal3
-  * VSS: the riser's Metal5 4.4 um + Metal3 + Metal1 (+ Metal2 / Metal4 where free), wider Metal5 to the chain, bias strap
-    and regulator, arrays along the chain's VSS (and VDD) rail, and on the router's own Metal4 / Metal5 overlaps
+  * ANT: Metal5 4.3 um + Metal2 8.4 um in parallel up the corridor, joined at the two ends; below the vss bar Metal2 alone
+    (route5.supply_slim5).  The signals that cross it on Metal4 (TAIL_BIAS, reset_n, DAC_M, PFD_FB, v_ctrl) are shielded
+    from its Metal2 by narrow VSS Metal3 fingers
+  * VSS: the riser runs beside ANT (Metal5 4.6 um + Metal3 + Metal2, + Metal1 beside the divider), all on Metal5 from y 171 on
+  * via arrays sized for their current (VIAWIN), not filled (user 2026-12-01: "way too many vias")
 Every plate is clipped to clear other nets' metal (flat connectivity extraction, pwrmetal.py), so no routed wire moves:
 shapes are only added, on ANT, VSS and VDD, in the top cell.
     python3 power_fix5.py IN.gds OUT.gds
@@ -74,39 +74,31 @@ PLATES = [
     ("ANT", "m4", -41.0, 59.4, XD1, 74.7), ("ANT", "m5", -41.2, 59.6, -30.6, 75.0),
     ("ANT", "m3", -41.0, 59.4, -34.6, 74.9), ("ANT", "m2", -41.0, 59.4, -34.6, 74.9),
     ("ANT", "m3", -34.7, 73.2, -31.0, 75.0), ("ANT", "m2", -34.7, 73.2, -29.6, 75.0),
-    # corridor
-    ("ANT", "m5", -34.9, 74.5, -30.6, 190.2), ("ANT", "m5", -35.4, 190.0, -30.6, 229.92),
-    ("ANT", "m2", -38.6, 74.8, -29.5, 84.0), ("ANT", "m2", -38.6, 83.0, -26.95, 103.0), ("ANT", "m2", -34.3, 97.2, -25.9, 135.5), ("ANT", "m2", -36.8, 106.4, -25.9, 135.5),
-    ("ANT", "m2", -38.5, 135.0, -25.9, 222.5),
-    *[("ANT", l, -34.2, ya, -31.0, yb) for l in ("m3", "m4") for ya, yb in ((83.5, 93.5), (106.0, 114.0), (128.0, 135.0), (158.0, 170.5))],
+    # corridor: Metal5 4.3 um + Metal2 8.4 um in parallel, joined only at the two ends (route5.supply_slim5 draws the top)
+    ("ANT", "m5", -34.9, 74.5, -30.6, 170.6),
+    ("ANT", "m2", -38.6, 74.8, -30.2, 103.4), ("ANT", "m2", -34.3, 99.4, -25.9, 110.6), ("ANT", "m2", -36.8, 107.0, -28.0, 143.4),
+    ("ANT", "m2", -41.0, 136.0, -30.6, 172.0), ("ANT", "m2", -45.0, 145.0, -30.6, 172.0),
     ("ANT", "m2", -34.7, 72.5, -33.1, 75.0), ("ANT", "m2", -41.0, 74.0, -38.0, 86.0),
-    # pin: Metal2 bar over the eight ASIG5V fingers of the pad (AX +- 22.2), fed from Metal3..5
-    ("ANT", "m2", AL, 222.0, AR, YTOP),
-    ("ANT", "m3", AL, 227.8, AR, 229.92), ("ANT", "m4", AL, 227.8, AR, 229.92),
-    ("ANT", "m5", AL, 227.42, AR, 229.92),
     # ---------------------------------------------------------------------------------------------- VSS
     # PA landing (Metal1..5) east of the PA
     ("VSS", "m1", -28.9, 58.34, -19.0, 75.0), ("VSS", "m2", -29.0, 58.34, -19.0, 74.0),
     ("VSS", "m3", -29.0, 58.34, -16.0, 74.7), ("VSS", "m4", -29.1, 58.34, -22.5, 74.7),
     ("VSS", "m5", -30.0, 58.6, -22.65, 73.0),
-    # riser
-    ("VSS", "m5", -30.0, 72.5, -25.4, 159.5), ("VSS", "m3", -30.4, 74.6, -16.0, 190.2),
-    ("VSS", "m1", -35.0, 72.4, -19.0, 96.5), ("VSS", "m1", -35.0, 108.0, -12.5, 226.8),
-    ("VSS", "m2", -29.05, 73.9, -19.0, 77.0), ("VSS", "m2", -29.05, 76.0, -26.4, 82.5),
-    ("VSS", "m2", -26.5, 79.6, -19.0, 96.5), ("VSS", "m2", -25.4, 108.0, -12.5, 226.8),
-    *[("VSS", l, x0, 96.0 + 3.0 * i, -19.0 + 1.6 * i, 99.5 + 3.0 * i) for l, x0 in (("m1", -35.0), ("m2", -25.4)) for i in range(4)],
-    *[("VSS", "m3", -38.9, ya, -30.0, yb) for ya, yb in ((77.4, 82.6), (94.4, 98.6), (140.9, 145.1), (152.6, 157.0))],
-    # (Metal1 / Metal2 go on under the supply bars; Metal1 also in parallel with the vss bar's underpass below ANT)
-    ("VSS", "m1", -66.0, 203.3, -34.0, 226.8), ("VSS", "m2", -66.0, 203.3, -39.0, 221.5),
-    ("VSS", "m4", -20.85, 66.3, -15.0, 86.5), ("VSS", "m4", -29.6, 155.4, -12.4, 171.4),
-    # the vss bar's Metal3 / Metal4 underpass below the ANT Metal5
-    ("VSS", "m3", -66.0, 203.3, -12.0, 227.3), ("VSS", "m4", -66.0, 203.3, -12.0, 227.3),
-    ("VSS", "m5", -66.0, 203.3, -36.0, 226.82),
-    # chain return, chain rail, strap to the bias block / regulator, regulator
+    # riser beside (not under or over) ANT's Metal2: Metal5 4.6 um + Metal1 .. 3, up to y 171;
+    # Metal5 alone (18 um) from y 159 on.  Metal3 fingers shield ANT's Metal2 from the signals that cross on Metal4.
+    ("VSS", "m5", -30.0, 72.5, -25.4, 159.5),
+    ("VSS", "m3", -29.0, 74.6, -16.0, 97.5), ("VSS", "m3", -29.0, 97.0, -12.5, 98.8), ("VSS", "m3", -25.4, 98.4, -12.5, 111.2),
+    ("VSS", "m3", -27.5, 111.0, -12.5, 144.0), ("VSS", "m3", -30.0, 143.9, -12.5, 171.4),
+    ("VSS", "m2", -29.6, 73.9, -19.0, 77.0), ("VSS", "m2", -29.6, 76.0, -26.4, 82.5), ("VSS", "m2", -29.6, 79.6, -19.0, 96.8),
+    *[("VSS", l, *b) for l in ("m1", "m2") for b in ((-29.6, 96.0, -19.0, 98.8), (-25.4, 107.5, -12.5, 111.2),
+                                                     (-27.5, 111.0, -12.5, 144.0), (-30.0, 143.9, -12.5, 171.4))],
+    ("VSS", "m1", -29.0, 72.4, -19.0, 96.8),
+    *[("VSS", l, -25.4, 96.0 + 3.0 * i, -19.0 + 1.6 * i, 99.5 + 3.0 * i) for l in ("m1", "m2") for i in range(4)],
+    *[("VSS", "m3", -39.3, ya, -28.5, yb) for ya, yb in ((79.1, 82.4), (95.7, 97.3), (142.2, 143.8), (154.0, 155.6))],
+    ("VSS", "m4", -29.6, 155.4, -12.4, 171.4),
+    # chain return and rail (Metal1..4 only next to the rail)
     ("VSS", "m5", -29.4, 24.0, -22.65, 59.0), ("VSS", "m5", -29.4, 9.0, -25.0, 24.5),
-    *[("VSS", l, -28.9, 8.0, -26.2, 24.6, "quiet") for l in ("m1", "m2", "m3", "m4")],
-    *[("VSS", l, -28.9, 24.5, -22.7, 58.5, "quiet") for l in ("m1", "m2", "m3", "m4")],
-    ("VSS", "m5", -80.0, 55.3, -24.4, 58.95), ("VSS", "m5", -77.2, -149.2, -73.15, 56.0),
+    *[("VSS", l, -28.9, 8.0, -26.2, 58.5, "quiet") for l in ("m1", "m2", "m3", "m4")],
     # prescaler / VCO / divider branches
     ("VSS", "m4", -11.9, 15.4, -4.9, 21.4), ("VSS", "m4", -16.65, 70.5, -10.0, 73.0),
     ("VSS", "m4", -15.1, 17.9, -9.3, 23.1), ("VSS", "m4", -7.2, 12.9, -4.9, 16.0),
@@ -121,23 +113,22 @@ PLATES = [
     # to the chain's internal wires, mainly the small first stages, and cost output power at SS/85
     *[("VDD", l, -43.6, 42.0, -41.6 if l != "m4" else -41.4, 57.4, "quiet") for l in ("m1", "m2", "m3", "m4")],
     ("VDD", "m5", -43.4, 43.0, -41.0, 54.6),
-    # ... and two 0.8 um Metal5 pieces: VTN / prescaler / VCO feed, feed of the blocks west of the bias block
-    ("VDD", "m5", -23.4, 4.3, -21.2, 7.0), ("VDD", "m5", -78.9, 104.0, -74.5, 110.0),
+    # ... and the 0.8 um Metal5 piece of the VTN / prescaler / VCO feed
+    ("VDD", "m5", -23.4, 4.3, -21.2, 7.0),
 ]
-# windows for via arrays: (net, levels, x0, y0, x1, y1)
+# windows for via arrays: (net, levels, x0, y0, x1, y1, most vias per level).  The count is about 2 x current / 0.18 mA, more
+# where the current enters unevenly; None = as many as fit (windows of a few um2)
 VIAWIN = [
-    ("ANT", "v2 v3 v4", -41.3, 59.3, -29.4, 75.0), ("ANT", "v2 v3 v4", -34.3, 83.0, -30.9, 171.0),
-    ("ANT", "v2 v3 v4", AL - 0.1, 221.9, AR + 0.1, 230.0),
-    ("VSS", "v1 v2 v3 v4", -29.2, 58.2, -15.9, 77.1), ("VSS", "v3 v4", -20.9, 66.2, -14.9, 87.6),
-    ("VSS", "v1 v2", -29.2, 79.5, -18.9, 96.6), ("VSS", "v1 v2", -26.3, 118.0, -12.4, 126.0),
-    ("VSS", "v1 v2 v3 v4", -30.1, 155.3, -12.3, 171.5), ("VSS", "v3 v4", -66.1, 203.2, -36.0, 227.4),
-    ("VSS", "v3 v4", -30.0, 203.2, -12.0, 227.4),
-    ("VSS", "v1 v2 v3 v4", -29.2, 4.5, -22.6, 58.6), ("VSS", "v3 v4", -15.3, 12.8, -1.8, 23.3),
-    ("VSS", "v1 v2", -26.3, 204.0, -12.4, 226.9), ("VSS", "v1 v2", -66.1, 203.2, -38.9, 221.6),
-    ("VSS", "v4", -7.6, -5.0, -2.8, 13.4), ("VSS", "v4", -4.2, -6.7, -1.3, -5.1),
-    ("VSS", "v4", -75.2, -149.3, -73.1, -13.0),
-    ("VSS", "v3 v4", -16.7, 70.4, -9.9, 73.1),
-    ("VDD", "v1 v2 v3 v4", -43.7, 4.5, -41.3, 57.5),
+    ("ANT", "v2 v3 v4", -41.3, 59.3, -29.4, 75.0, 140),                   # 12 mA from the drains
+    ("VSS", "v1 v2 v3 v4", -29.2, 58.2, -15.9, 77.1, 240),                # 26 mA shared by the layers of the riser
+    ("VSS", "v1 v2", -29.2, 79.5, -18.9, 96.9, 60),
+    ("VSS", "v1 v2", -26.5, 97.0, -12.4, 112.6, 50),
+    ("VSS", "v1", -30.1, 140.0, -12.3, 171.5, 90), ("VSS", "v2 v3 v4", -30.1, 155.3, -12.3, 171.5, 230),      # Metal1 .. 3 -> Metal5
+    ("VSS", "v1 v2 v3 v4", -29.2, 4.5, -26.0, 58.6, 110),                 # chain, 7.2 mA
+    ("VSS", "v3 v4", -15.3, 12.8, -1.8, 23.3, 70), ("VSS", "v4", -7.6, -5.0, -2.8, 13.4, None),
+    ("VSS", "v4", -4.2, -6.7, -1.3, -5.1, None), ("VSS", "v4", -75.2, -149.3, -73.1, -130.0, 12),
+    ("VSS", "v3 v4", -16.7, 70.4, -9.9, 73.1, 12),
+    ("VDD", "v1 v2 v3 v4", -43.7, 4.5, -41.3, 57.5, 110),
 ]
 
 
@@ -145,8 +136,18 @@ def rbox(x0, y0, x1, y1):
     return db.Box(*[round(v * 200) * 5 for v in (x0, y0, x1, y1)])
 
 
-def via_array(lap, taken):
-    """via squares on a 0.70 um grid inside each polygon of `lap` (already shrunk by the enclosure), clear of `taken`"""
+def via_array(lap, taken, nmax=None):
+    """vias inside each polygon of `lap` (already shrunk by the enclosure), clear of `taken`: on a 0.70 um grid, or with nmax on the
+    finest grid that gives at most nmax vias"""
+    pitch = PITCH
+    while True:
+        r = _via_array(lap, taken, pitch)
+        if nmax is None or r.count() <= nmax or pitch > 12000:
+            return r
+        pitch = (int(pitch * max(1.04, (r.count() / nmax) ** 0.4)) // 10) * 10
+
+
+def _via_array(lap, taken, PITCH):
     r = db.Region()
     for p in (lap - taken).merged().each():
         bb, inside = p.bbox(), db.Region(p)
@@ -235,19 +236,15 @@ def main(src, dst):
     tl = {k: db.Region(top.shapes(ly.layer(*LD[k]))) & old["VSS"][k] for k in ("m4", "m5")}
     for n in ("ANT", "VSS", "VDD"):
         for v, a, b in VIAS:
-            win = db.Region()
-            for w in VIAWIN:
-                if w[0] == n and v in w[1].split():
-                    win.insert(rbox(*w[2:]))
-            if n == "VSS" and v == "v4":
-                win += tl["m4"] & tl["m5"] & db.Region(rbox(-600.0, -200.0, 200.0, 160.0))      # (not the bars)
-            if win.is_empty():
-                continue
-            lap = (own[n][a] & own[n][b] & win.merged()).sized(-70)
-            r = via_array(lap, allm[v].sized(360) + (fuse.sized(2600) if v == "v4" else db.Region()))
-            add[n][v] = (add[n][v] + r).merged()
-            own[n][v] = (own[n][v] + r).merged()
-            allm[v] = (allm[v] + r).merged()
+            wins = [(db.Region(rbox(*w[2:6])), w[6]) for w in VIAWIN if w[0] == n and v in w[1].split()]
+            if n == "VSS" and v == "v4":                                 # the router's small overlaps
+                wins.append((tl["m4"] & tl["m5"] & db.Region(rbox(-600.0, -200.0, 200.0, 160.0)), None))
+            for win, nmax in wins:
+                lap = (own[n][a] & own[n][b] & win.merged()).sized(-70)
+                r = via_array(lap, allm[v].sized(360) + (fuse.sized(2600) if v == "v4" else db.Region()), nmax)
+                add[n][v] = (add[n][v] + r).merged()
+                own[n][v] = (own[n][v] + r).merged()
+                allm[v] = (allm[v] + r).merged()
     for n in nets:
         for k, r in add[n].items():
             if not r.is_empty():

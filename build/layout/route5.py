@@ -224,6 +224,8 @@ def ev_x(name, k=0):
     return round((a + b) / 2, 3)
 
 
+# SLIM (user 2026-12-01: "way too many vias", vdd must not cross ANT, less vdd / vss metal): v9 frame only, supply_slim5
+SLIM = os.environ.get("SLIM", "1") == "1" and EXACT and EVT["frame"] == "v9"
 YBAND = round(T + 4.0, 3)                                      # v_ctrl M4 run in the band
 HAND = EXACT and "v_ctrl" in EVT["hand"]                # v_ctrl by hand strap: its pin is the block's top-left corner
 VCTL_X = round(FRAME_X0 + (6.0 if not EXACT else EVT["pins"]["v_ctrl"]["rects"][0][2] / 2 if HAND
@@ -318,7 +320,9 @@ def pins8_routes5(d):
     the vdd / clk / reset_n / clk_fdbk_IN pin pads (M5) and the macros' M2 pins, all extended to FRAME_TOP"""
     YT = FRAME_TOP
     d.stack(-31.15, 74.0, "m4", "m5", "PA_DRAIN")
-    if PADGROUPS:      # ANT = asig_5p0 pad, its ASIG5V pin is Metal2: the strap ends on Metal2 (via arrays)
+    if SLIM:           # Metal5 ends below the vss bar; Metal2 goes on to the pad (supply_slim5)
+        d.rect("m5", -34.5, 73.6, -31.0, 170.0, "PA_DRAIN")
+    elif PADGROUPS:    # ANT = asig_5p0 pad, its ASIG5V pin is Metal2: the strap ends on Metal2 (via arrays)
         d.rect("m5", -34.5, 73.6, -31.0, round(YT - 0.9, 3), "PA_DRAIN")
         m5_to_m2_end(d, -34.5, -31.0, YT, "PA_DRAIN")
     else:
@@ -463,6 +467,75 @@ def supply_bars5(d):
     vias(-30.0, a, -12.0, b, "VSS")
     vias(xd - 10.0, a, xd + 10.0, b, "VSS")
     drop(xd, 20.0, b - 1.0, "VSS")
+
+
+def supply_slim5(d):
+    """SLIM supply wiring, drawn after routing (so no signal wire moves):
+      vss  24 um Metal5 bar (26 mA at 1.1 mA/um) from the PA's riser to pad N07; it crosses ANT once, above ANT's Metal2
+      ANT  Metal5 (+ Metal2, power_fix5) up the corridor, down to Metal2 alone below the vss bar, 19 um wide to its pad
+      vdd  14 um Metal5 strap (14 mA) from pad N13 down the block's empty east edge to the regulator's vdd bar: it feeds the chip
+           from the south and never comes near ANT; a Metal4 branch feeds the divider (and through it glue_b)
+    Metal3 / Metal4 only below the pad terminals; every via array is sized for its current (0.18 mA per via) x 1.6 or more."""
+    YT = FRAME_TOP
+    y1 = round(YT - 1.0, 3)                                             # the last 1 um is Metal2 on the terminals only
+
+    def grid(x0, y0, x1, y1_, px, py, net, levels):
+        nx, ny = int((x1 - x0 - 0.6) / px) + 1, int((y1_ - y0 - 0.6) / py) + 1
+        ox, oy = (x0 + x1 - (nx - 1) * px) / 2, (y0 + y1_ - (ny - 1) * py) / 2
+        for i in range(nx):
+            for k in range(ny):
+                vx, vy = round((ox + i * px) * 200) / 200, round((oy + k * py) * 200) / 200
+                for v in levels:
+                    d.rect(v, vx - 0.13, vy - 0.13, vx + 0.13, vy + 0.13, net)
+        return nx * ny
+
+    def comb(pin, h, py, y0, net):
+        """Metal5 from y0 up to y1 over all six terminals; on each terminal one Metal2..4 pad of height h with its own via array"""
+        f = ev_rects(pin)
+        d.rect("m5", f[0][0], y0, f[-1][1], y1, net)
+        n = 0
+        for a, b in f:
+            for l in ("m2", "m3", "m4"):
+                d.rect(l, a, round(y1 - h, 3), b, y1, net)
+            d.rect("m2", a, round(y1 - 0.1, 3), b, YT, net)
+            n += grid(a, y1 - h, b, y1, 0.9, py, net, ("v2", "v3", "v4"))
+        print(f"supply_slim5: {pin} pad: {n} vias per level on {len(f)} terminals", flush=True)
+
+    def chamfer(x, y, sx, sy, size, net, n=5):
+        """fills the inside corner at (x, y) towards (sx, sy) with n Metal5 steps (current crowding)"""
+        s = size / n
+        for i in range(n):
+            x2, y2 = x + sx * s * (i + 1), y + sy * s * (n - i)
+            d.rect("m5", round(min(x - sx * 0.1, x2), 3), round(min(y - sy * 0.1, y2), 3),
+                   round(max(x - sx * 0.1, x2), 3), round(max(y - sy * 0.1, y2), 3), net)
+
+    # vss
+    a, b = 200.2, 224.2
+    d.rect("m5", -30.0, T + 8.0, -12.0, a + 0.1, "VSS")
+    d.rect("m5", ev_rects("vss")[0][0], a, -12.0, b, "VSS")
+    comb("vss", 4.2, 0.9, b - 0.1, "VSS")
+    xe = ev_rects("vss")[-1][1]
+    d.rect("m5", xe - 0.1, b - 0.1, xe + 8.0, y1, "VSS")                # moves the bar's inner corner away from the first terminal
+    chamfer(-30.0, a, -1, -1, 18.0, "VSS", 9)                              # riser -> bar
+    # ANT: Metal5 -> Metal2 between the v_ctrl track and the pin tracks, then Metal2 alone, 19 um (12 mA at 0.63 mA/um), bar over
+    # the eight fingers
+    for l in ("m5", "m4", "m3", "m2"):
+        d.rect(l, -45.0, 157.4, -30.6, 170.6, "PA_DRAIN")
+    n = grid(-45.0, 157.4, -30.6, 170.6, 1.35, 1.35, "PA_DRAIN", ("v2", "v3", "v4"))
+    d.rect("m2", -49.6, 157.4, -30.6, 183.0, "PA_DRAIN")
+    print(f"supply_slim5: ANT Metal5 -> Metal2: {n} vias per level", flush=True)
+    ax = round(FRAME_X0 + EVT["pins"]["ANT"]["center"], 3)
+    d.rect("m2", round(ax - 9.5, 3), 172.4, round(ax + 9.5, 3), YT, "PA_DRAIN")
+    d.rect("m2", round(ax - 22.45, 3), 222.0, round(ax + 22.45, 3), YT, "PA_DRAIN")
+    # vdd
+    comb("vdd", 3.2, 1.0, round(y1 - 7.0, 3), "VDD")
+    d.rect("m5", 70.0, -153.4, 84.0, y1, "VDD")
+    d.rect("m5", 33.0, -153.4, 84.0, -143.0, "VDD")                     # joins the regulator's own Metal5 bar and right strip
+    chamfer(70.0, -143.0, -1, 1, 8.0, "VDD", 4)
+    chamfer(70.0, round(y1 - 7.0, 3), -1, -1, 6.0, "VDD", 4)
+    chamfer(84.0, round(y1 - 7.0, 3), 1, -1, 6.0, "VDD", 4)
+    d.rect("m4", 28.6, 89.2, 78.0, 90.8, "VDD")                         # the divider's Metal4 vdd rail, to the strap
+    grid(70.4, 89.2, 77.6, 90.8, 0.95, 0.7, "VDD", ("v4",))
 
 
 def ant_vias5(d):
@@ -794,7 +867,9 @@ def main():
         raise SystemExit("routing failed")
     pa_vss_stacks5(d)
     ant_vias5(d)
-    if PADGROUPS:
+    if SLIM:
+        supply_slim5(d)
+    elif PADGROUPS:
         supply_bars5(d)
     width_fix(ly, top)
     for name, l, x, y in ports5():
