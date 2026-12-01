@@ -2,11 +2,12 @@
 
 BLE 4.0 transmitter, SSCS Chipathon 2026, team E03 (Brown University Group 3), GF180MCU (gf180mcuD).
 
-**Status: draft.** Items marked **TBD** need information from the organizers or the team.
+**Status: ready for team review.** The tests and tools are complete. What is still needed, from the team and the
+organizers, is in [section 9](#9-still-to-do). Items marked **TBD** need information from the organizers.
 
-The expected values come from simulations, some of them on earlier layouts. Most RF runs are only 15–30 ns long, and the
-settled PLL lock has not been simulated. Use them as estimates, not guaranteed limits. Details are in
-[`build/README.md`](../build/README.md).
+The expected values come from simulations. The carrier, harmonics and PA current in T6 are from 15–45 ns runs on the
+submitted layout (commit 791335c). Some other values are from earlier layouts, and the settled PLL lock has not
+been simulated. Use them as estimates, not guaranteed limits. Details are in [`build/README.md`](../build/README.md).
 
 ## 1. What we want to show
 
@@ -50,6 +51,10 @@ Package and pin numbers: **TBD** (organizers).
 - RF frequency = 300.25 × `clk` (2402 MHz at 8 MHz)
 - Divider clock on `clk_fdbk` = RF frequency / 2402
 
+**`ANT` current:** the pad of `ANT` is rated for **10 mA** average. On channel 37 the PA is expected to draw 7–9.4 mA from the
+1.5 V supply. When the VCO is not running it can draw 12–13 mA, so **turn off 1.5 V if the current stays above 10 mA
+for more than 10 seconds**.
+
 **The carrier is always on.** There is no PA enable, so the chip can transmit whenever `vdd` and the 1.5 V `ANT` supply
 are on, even between packets or in reset. Connect `ANT` to test equipment by cable, through an attenuator. Radiated
 tests are only in a shielded box or under the local rules for 2.4 GHz.
@@ -68,6 +73,7 @@ tests are only in a shielded box or under the local rules for 2.4 GHz.
 | SDR | 2.4 GHz, ≥ 8 MS/s of IQ data |
 | BLE sniffer and a phone | nRF52840 dongle or similar, and a phone with a BLE scanner app |
 | USB-serial adapter | 3.3 V logic, 1 Mbaud |
+| Computer | Python 3 with `numpy` and `pyserial`, for the scripts in [`test/`](../test/README.md) |
 | Attenuators | 10, 20 and 30 dB, rated for 2.4 GHz |
 | Temperature chamber | −40 to +50 °C |
 
@@ -139,7 +145,7 @@ the reading should be about 1.19 V.
 ### Level 3: carrier
 
 **T6. Carrier.** Connect `ANT` to the spectrum analyzer through a 20 dB attenuator. Set the 1.5 V current limit to
-20 mA. Follow the power-on order in section 5, use normal mode, and wait 5 ms after reset. Do not send data. Correct all
+15 mA, and keep to the 10 mA rule in section 2. Follow the power-on order in section 5, use normal mode, and wait 5 ms after reset. Do not send data. Correct all
 power readings for the attenuator, cable, matching network and filter.
 
 Measure:
@@ -153,10 +159,10 @@ Measure:
 
 | | Simulated |
 |---|---|
-| Carrier power (100 Ω load, before matching and filtering) | about −2 to +2 dBm |
-| 1.5 V supply current | about 4–13 mA |
-| Second / third harmonic, without a filter | about −25 / −29 dBc |
-| Half-carrier line | −26 dBc typical (about −14 dBc at the slow corner) |
+| Carrier power (100 Ω load, before matching and filtering) | about 0 to +3 dBm |
+| 1.5 V supply current | about 7–9.4 mA (highest when cold and fast) |
+| Second / third harmonic, without a filter | −22 to −32 / −32 to −49 dBc |
+| Half-carrier line | −27 to −35 dBc (about −17 dBc at the slow corner) |
 
 *Pass:* the carrier is at 300.25 × `clk` within 1 kHz, at −10 dBm or more, and is the strongest line. Harmonics and the
 half-carrier line meet the local limits with the filter fitted.
@@ -173,36 +179,25 @@ duration. **Any unwanted line that remains 5 ms after reset is a failure.**
 
 ### Level 4: data
 
-**T8. Packets.** Run this from the repository root. It sends a BLE advertising packet named "GF180-BLE":
+**T8. Packets.** `test/send_packet.py` sends BLE advertising packets to `Tx` over the USB-serial adapter:
 
-```python
-import sys, time, serial
-sys.path.insert(0, "model")
-from ble_adv import adv_nonconn_pdu, complete_local_name
-
-PORT = "COM5"                    # the USB-serial adapter wired to the chip's Tx pin
-pdu = adv_nonconn_pdu(bytes.fromhex("C0FFEE000001"),
-                      bytes([2, 1, 6]) + complete_local_name("GF180-BLE"))
-with serial.Serial(PORT, 1_000_000) as s:
-    for _ in range(1000):
-        for burst in (bytes([0x00]) + pdu,   # write the packet, starting at address 0
-                      bytes([0x40 | 37]),    # channel 37
-                      bytes([0x81])):        # send
-            s.write(burst)
-            s.flush()
-            time.sleep(0.002)                # at least 20 us of idle line between commands
-        time.sleep(0.1)
+```sh
+python test/send_packet.py --port COM5 --count 1000                     # named "GF180-BLE"
+python test/send_packet.py --port COM5 --count 1000 --data=              # no advertising data
+python test/send_packet.py --port COM5 --count 1000 --pattern 10101010  # 31 bytes
 ```
 
-1. Record the packets with the SDR through an attenuator. Find each preamble, recover the bits, and pass the 240 bits of
-   this packet to `decode(bits, 37)` from [`model/ble_adv.py`](../model/ble_adv.py). It checks the CRC and returns the
-   packet to compare with `pdu`.
+It prints the PDU it sends. First check `test/sdr_decode.py` on a recording of a known BLE transmitter.
+
+1. Record the packets with the SDR through an attenuator, at 8 MS/s and centred near 2402 MHz. Then run
+   `python test/sdr_decode.py capture.cf32 --rate 8e6 --pdu <PDU>`. It finds the packets, checks their contents and
+   CRC, and prints the percentage that are right. If packets were missed, compare the count with the number sent.
 2. Receive the same packets with the BLE sniffer by cable, through enough attenuation to protect it.
 3. Receive them with a phone in a shielded box. "GF180-BLE" should appear in the scanner app.
-4. Repeat steps 1 and 2 with packets with 0 and 31 bytes of advertising data.
+4. Repeat steps 1 and 2 with no advertising data and with 31 bytes (the second and third commands above).
 
-*Pass:* at least 99 % of 1000 packets recorded by the SDR at a strong signal level have the right contents and CRC, for
-each packet length. The sniffer decodes the packet, and the phone lists "GF180-BLE".
+*Pass:* out of 1000 packets sent, the SDR recording at a strong signal level has at least 990 with the right contents
+and CRC, for each packet length. The sniffer decodes the packet, and the phone lists "GF180-BLE".
 
 **T9. Phase detector test mode.** This test checks the phase detector, charge pump, loop filter and VCO without the
 on-chip divider.
@@ -219,8 +214,17 @@ so record both. At the upper limit the output stage may stop following the VCO (
 ### Level 5: BLE limits, supply and temperature
 
 **T10. BLE signal quality.** Use packets with a `11110000` pattern and with a `10101010` pattern. The chip whitens the
-data, so choose payloads that give these patterns **after** whitening. Check them first with `air_bits(pdu, 37)` from
-`model/ble_adv.py`. Measure at least 100 packets of each at 3.3 V and 25 °C.
+data, so the advertising data must give these patterns **after** whitening. For channel 37 use:
+
+| Pattern on air | Advertising data (31 bytes, hex) |
+|---|---|
+| `11110000` | `7a3e1e479978f7ec49e6a4df915c3cd7b597072bc434f37eacfb5a67c0a616` |
+| `10101010` | `2064441dc322adb613bcfe85cb06668defcd5d719e6ea924f6a1003d9afc4c` |
+
+`test/t10_payloads.py` makes these and checks them with `air_bits`: all 248 data bits of each are right.
+`test/send_packet.py --pattern 11110000` (or `10101010`) sends them. Measure the data part of each packet, not the
+header, address or CRC. `test/sdr_decode.py` gives the carrier offset, deviation and drift as a quick check; use a
+BLE analyzer for the limits below. Measure at least 100 packets of each at 3.3 V and 25 °C.
 
 | Measurement | Limit for BLE LE 1M |
 |---|---|
@@ -276,9 +280,21 @@ equipment, settings, supply voltages and currents, temperature, raw data and pas
 
 ## 9. Still to do
 
-- [ ] Package, pin numbers, and the number of chips (organizers)
+Done:
+
+- [x] Packet sender (`test/send_packet.py`), tested in `--dry-run` mode against the UART protocol
+- [x] SDR decoder (`test/sdr_decode.py`), tested on signals made with `model/ble_adv.py`: every packet length, carrier
+  offsets up to ±150 kHz, drift, noise, wrong bits and pure noise
+- [x] T10 advertising data, checked with `air_bits` on channels 37, 38 and 39
+
+Team:
+
+- [ ] Review this plan
 - [ ] Design and review the test board, including the matching network and low-pass filter
 - [ ] Assign test owners and dates, and check that the equipment is available
-- [ ] Write the SDR demodulation script and try it on a signal generated from `model/ble_adv.py`
-- [ ] Find the T10 payloads and check them with `air_bits`
+- [ ] Try `sdr_decode.py` on a real recording of a known BLE transmitter
 - [ ] Update the expected values when the sign-off simulations finish
+
+Organizers:
+
+- [ ] Package, pin numbers, and the number of chips

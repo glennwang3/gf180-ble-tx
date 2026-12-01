@@ -1,0 +1,39 @@
+--- a/gf180mcuD/libs.tech/magic/gf180mcuD.tech
++++ b/gf180mcuD/libs.tech/magic/gf180mcuD.tech
+@@ -1375,7 +1375,7 @@
+  bloat-all alldiffmv,schottky dnwell
+ 
+  templayer bad_dnwell
+- bloat-all alldifflv dnwell
++ bloat-all *ndif,*ndiode,*nndiode,ndiffres,nfet,nnfet,ncap,*sramndiff,sramnfet,*pdif,*pdiode,pdiffres,pfet,pcap,*srampdiff,srampfet dnwell
+  and mv_dnwell
+ 
+  # Check pwell in dnwell
+@@ -1597,10 +1597,6 @@
+  and DIFF
+  and-not NPLUS
+  and-not PPLUS
+- or sccathode
+- grow 140
+- shrink 140
+- and-not sccathode
+ 
+  # Schottky contact
+  layer schottkyc SCHOTTKY
+@@ -1991,6 +1987,7 @@
+  and-not POLY
+  and nwelldef
+  and-not DUALGATE
++ and-not SCHOTTKY
+  and nsdexpand
+ 
+  layer mvpsd DIFF
+@@ -4174,7 +4171,7 @@
+  device pdiode diode_pd2nw_06v0     *mvpdiode allnwell a=area p=pj
+  device ndiode diode_nd2ps_06v0     *mvndiode allpsub a=area p=pj
+  device ndiode diode_nd2ps_06v0_nvt *mvnndiode allpsub a=area p=pj
+- device pdiode sc_diode		    *schottky *nsd a=area p=pj
++ device pdiode sc_diode		    *schottky allnwell,dnwell a=area p=pj
+ 
+  device csubcircuit cap_mim_2f0_m4m5_noshield *mimcap  *m4   l=c_length w=c_width
+ 

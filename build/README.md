@@ -157,8 +157,8 @@ layer, is identical to 4b021ff (`layout/signalxor.py`).
   (`verification/supply/caprnet.py`). It was added after the table's current checks below.
 
 **Earlier layouts** (this table and its notes are not for the current wiring). Currents solved on the layout's shapes, Metal1–5 and all vias (`verification/supply/solve5.py`), for an assumed worst
-case: 12 mA in the PA, 14 mA from `vdd`, all of it returning on `vss`. Simulated PA current on channel 37 is
-5.2–6.9 mA; at FF/−40 it is 12–13 mA while the VCO is not running. Limits: PDK tech LEF, DC average (0.18 mA per via,
+case: 12 mA in the PA, 14 mA from `vdd`, all of it returning on `vss`. On those layouts the simulated PA current on channel 37 was
+5.2–6.9 mA (it is **7–9.4 mA** on the current layout); at FF/−40 it is 12–13 mA while the VCO is not running. Limits: PDK tech LEF, DC average (0.18 mA per via,
 0.67 mA/µm Metal1–4, 1.5 mA/µm Metal5).
 
 | | Main 35b0bab | After the first fixes (28af651) |
@@ -187,10 +187,13 @@ fixed now.
 * **VCO (the team's cell, not changed):** its ground ring, 0.4 µm Metal3 / Metal4 (up to 2.8 × its limit at TT, ~4 × in
   the worst case) with single vias (up to 0.63 / 0.90 mA), and the 0.22 µm Metal1 `vdd` neck (one stack: 0.37 / 0.53 mA).
 * **Current layout, worst case (12 mA in the PA, 26 mA on `vss`, 14 mA on `vdd`; `sim/bars/slim_results.txt`):**
-  * **`ANT` was narrowed on purpose (6 µm).** At the simulated 6.9 mA (the highest on channel 37), all its metal and vias are within
-    their limits, except one 4 µm² spot of Metal2 at a pad finger, which is right at its limit (0.4 % over). At 12 mA the strap is
-    1.3 × over on Metal5 and 1.5 × on Metal2 / Metal3, that pad finger 1.75 ×, and six Via4 1.06 ×. The PA draws 12–13 mA
-    at FF/−40 only while the VCO is not running.
+  * **`ANT` (narrowed to 6 µm) is slightly over some limits on channel 37.** In 45 ns runs with the real regulator the PA draws
+    about 7.6 mA at TT/27, 7.5 mA at TT/50, 7.0 mA at SS/50 and 9.4 mA at FF/−40. At FF/−40: Metal5 1.03 ×, Metal2 + Metal3 under
+    the `vss` bar 1.2 ×, the Metal2 of one pad finger (4 µm²) 1.4 ×, and the PA drain stacks 1.1 ×. At 8 mA, which is
+    above the other corners: one pad finger 1.2 ×, Metal2 + Metal3 at the limit, the rest within it. The PA draws
+    12–13 mA at FF/−40 while the VCO is not running. At 12 mA: Metal5 1.3 ×, Metal2 / Metal3 1.5 ×, that finger 1.75 ×,
+    and six Via4 1.06 ×. **The `ANT` pad itself is rated for 10 mA.** Commit 791335c's message and its version of this README
+    said 6.9 mA was the highest PA current on channel 37. That came from earlier layouts and was wrong.
   * **Other vias:** one `vdd` Via4 is under 1 % over its limit. The rest were already over in main 4b021ff: the PA drain
     stacks and the stacks at the VCO's connections.
   * **`vss` riser beside `ANT`:** 14–28 µm² areas of Metal2 and Metal3 reach 1.1–1.5 × their limit. Where the riser becomes 18 µm
@@ -240,7 +243,8 @@ connections at the block's pins) for new RF runs.
 |---|---|
 | DRC, KLayout gf180mcuD deck, variant D, deep | 0 |
 | Antenna, variant D | 0 |
-| LVS: flat magic extraction (gf180mcuD 5LM tech) vs `spice/`, netgen | Circuits match uniquely, 23,375 devices, 12,825 nets |
+| LVS: flat magic extraction (`layout/lm5/tech/gf180mcuD_sk.tech`) vs `spice/`, netgen | Circuits match uniquely, 23,375 devices, 12,825 nets. **With the PDK's own magic tech file LVS fails on the two Schottky diodes** ([why, and the patch](../docs/integration_notes.md#lvs-schottky-diodes)) |
+| Salicide shorts (touching n+ / p+ diffusion; `verification/buttedchk.py`) | None. `verification/buttedtest.py` tests the check on five layouts with known answers |
 | 6LM-only layers (MetalTop 53/0, Via5 82/0) | 0 shapes |
 | Blocks (VCO, regulator, loop filter, chain + PA, TS_PFD, DAC cells) | DRC 0 (variant D) and LVS unique each |
 | `ble_tx_uart` static timing at the chip's 3.3 V (`sim/sta_uart/sta33.sh`; signed off at 4.5–5.5 V) | setup ≥ +88.6 ns, hold ≥ +0.40 ns at SS/125 3.0 V, SS/−40 3.0 V, TT 3.3 V, FF/−40 3.6 V, FF/125 3.6 V; only 3 ns-limit slew flags at SS/125 3.0 V (worst 4.66 ns, library limit 15.6 ns) |

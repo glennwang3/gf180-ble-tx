@@ -16,21 +16,34 @@ as `build/gds/A01_topcell.gds`, on **gf180mcuD** with the shuttle's 5-metal stac
 the 705 × 1110 µm block `CV7` of the Chip 13 padring floorplan v9 (pads N07–N13, and N06 by a hand strap), with eight pins. It holds the PLL with the low-cap Schottky-doubler VCO,
 the VCO supply regulator, on-chip bias, the loop filter, the on-chip 1 MHz reference and channel select, the VTUNE
 DAC, an RF buffer chain with the PA device, and the UART/modulator. The PLL block layouts are in
-[analog/pll_blocks/](analog/pll_blocks/README.md). See [docs/plan.md](docs/plan.md) for the original project plan and [docs/test_plan.md](docs/test_plan.md) for the
-chip test plan (draft).
+[analog/pll_blocks/](analog/pll_blocks/README.md). See [docs/plan.md](docs/plan.md) for the original project plan.
+
+## Tapeout documents
+
+| Document | Contents |
+|---|---|
+| [docs/signoff_record.md](docs/signoff_record.md) | Checksums, versions, check results, device list and open items. **E03 is not signed off yet** |
+| [docs/integration_notes.md](docs/integration_notes.md) | For the Chip 13 integrator: block `CV7`, pads, the `v_ctrl` strap, the LVS fix and currents |
+| [docs/reproduce.md](docs/reproduce.md) | How to repeat the chip checks from a clone (`scripts/verify_e03.sh`) |
+| [docs/test_plan.md](docs/test_plan.md) | Chip test plan. Its tools are in [test/](test/README.md) |
+| [build/README.md](build/README.md) | Design, pins, results and known issues |
+| `info.yaml`, `lvs_config.json` | Submission files |
 
 ## Layout
 
 | Folder     | Contents |
 |------------|----------|
 | `model/`   | Python golden model: packet build, CRC24, whitening, GFSK trajectory, decode |
-| `em/`      | Inductor and passive EM models (OpenEMS, FastHenry2, gdsfactory) |
+| `em/`      | Empty. Planned for inductor and passive EM models |
 | `analog/`  | xschem schematics, ngspice/Xyce testbenches, layouts for DCO, PA, dividers |
-| `digital/` | Verilog modulator, FLL calibration, SPI; cocotb tests; LibreLane config |
+| `digital/` | Verilog modulator and UART; cocotb tests; synthesis, timing and LibreLane config |
 | `analog/pll_blocks/` | Current PLL block layouts, extracted netlists and Xschem sheets |
 | `build/`   | `E03` tapeout integration: GDS, LVS reference, build and export scripts, verification, post-PEX sims |
-| `tapeout/` | Chip top-level in the shuttle template, DRC/LVS runs |
-| `board/`   | KiCad bring-up board: crystal, RF match, antenna |
+| `tapeout/` | Place-and-route results of the UART / modulator block. The chip's tapeout files are in `build/` |
+| `test/`    | Bench tools for the test plan, and the test results |
+| `docs/`    | Sign-off record, integration notes, test plan and project plan |
+| `scripts/` | `verify_e03.sh` (chip checks) and the CI result check |
+| `board/`   | Empty. The test board has not been designed yet |
 
 ## PLL analog blocks (`analog/pll_blocks/`)
 
@@ -74,9 +87,12 @@ block has a GDS and an extracted SPICE netlist. Details are in
   control ties, all on the top edge. `v_ctrl` carries VTUNE through 100 kΩ. `clk_fdbk` selects the phase
   detector's feedback when `reset_n` rises: low or open = the on-chip divider (the pin then outputs the 1 MHz
   divider clock), held high = the pin itself drives the feedback input.
-- **Checks:** DRC 0 and antenna 0 (variant D). LVS against `build/spice/` matches uniquely (23,375 devices,
-  12,825 nets). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/A01_topcell.gds`.
-- **After PEX:** BLE channel 37 is reached at TT/27 (+3.7 dBm), FF/−40 (+0.2 dBm), TT/125 (+3.8 dBm) and SS/85
+- **Checks:** DRC 0 and antenna 0 (variant D, October 2025 rules; the current rules have not been run). With this
+  repository's magic tech file, LVS against `build/spice/` matches uniquely (23,375 devices, 12,825 nets). The PDK's
+  own file does not read the two Schottky diodes correctly ([details](docs/integration_notes.md#lvs-schottky-diodes)). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/A01_topcell.gds`.
+- **Channel 37 on the submitted layout:** +0.2 to +3.2 dBm into 100 Ω at TT/27, FF/−40, TT/50 and SS/50, with bond wires
+  (15 ns runs with the VCO supply held).
+- **After PEX (earlier layouts):** BLE channel 37 is reached at TT/27 (+3.7 dBm), FF/−40 (+0.2 dBm), TT/125 (+3.8 dBm) and SS/85
   (+3.3 dBm). A pins-only DC run of the whole extracted chip gives VTUNE 1.20 V. With the on-chip 1 MHz reference
   the TT loop locks onto channel 37 without lost cycles, within 3.2 MHz at 160 µs (±50 kHz projected at ~365 µs),
   in both the original layout and the `clk_fdbk`-strap layout.
