@@ -36,8 +36,11 @@ ICHAIN = 7.2 * KLOAD
 # chain stage -> share of the chain current (0.6 x own width + next stage's width)
 SHARE = {"S1": 6.6, "S2": 10.4, "S3": 16.5, "S4": 28.2, "S5": 48.6, "S6": 81.6, "S7": 86.0}
 j = json.load(open(os.environ.get("PINS", f"{L5}/pins_c5.json")))          # PINS: pin table of another layout
-# EV2 frame (1005 um wide): vdd / vss leave at the six Metal2 terminals of their pads (layout/ev2pads.py)
-EVJ = json.load(open(f"{L5}/ev2pads.json")) if abs(j["frame"][2] - j["frame"][0] - 1005.0) < 0.5 else None
+# vdd / vss / ANT leave at the Metal2 terminals of their pads (layout/padpins.py).  PADTAB=0: layouts before the pins sat
+# on the terminals (the old v9 frame, main 28af651)
+import padpins  # noqa: E402
+EVJ = (None if os.environ.get("PADTAB") == "0" else
+       padpins.table({705: "v9", 1005: "ev2"}[round(j["frame"][2] - j["frame"][0])]))
 e = {n: (l, x, y) for n, l, x, y in j["p8_labels"]}
 PIN = {"VDD": "vdd", "VSS": "vss", "ANT": "ANT"}
 keep = pwrmetal.power_metal(GDS, "PLL_C5", {k: e[v] for k, v in PIN.items()})
@@ -144,8 +147,9 @@ kt = int(np.searchsorted(yc, ytop)) - 1
 if NET == "ANT":
     fing = [(s * a, s * b) for s in (1, -1) for a, b in ((2.58, 5.12), (8.26, 10.80), (13.94, 16.48), (19.62, 22.16))]
     sel = np.zeros(len(xc), bool)
+    ax = j["frame"][0] + EVJ["pins"]["ANT"]["center"] if EVJ else e["ANT"][1]
     for a, b in fing:
-        sel |= (xc > e["ANT"][1] + min(a, b)) & (xc < e["ANT"][1] + max(a, b))
+        sel |= (xc > ax + min(a, b)) & (xc < ax + max(a, b))
     on = idx[1][:, kt] >= 0
     print(f"ANT: {dx[sel & on].sum():.1f} of the pad fingers' 20.3 um land on the ANT Metal2; Metal2 is {dx[on].sum():.1f} um wide at the edge")
     pin = idx[1][sel & on, kt] if (sel & on).any() else idx[1][on, kt]

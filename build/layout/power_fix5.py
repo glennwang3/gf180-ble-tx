@@ -6,7 +6,7 @@ Sized for 12 mA in the PA (6.9 mA at FF/-40 on channel 37; 12 - 13 mA while its 
   * PA (top-level metal over RF_CHAIN_PA, no device changes): 6 stacks Via1..3 per drain strip instead of 1; on every
     source strip Via1 / Via2 and Metal2 / Metal3 fingers in parallel with the (wider) Metal1, into a Metal1..5 landing
   * ANT: Metal5 4.3 um + Metal2 8.4 um in parallel up the corridor and past the supply bars, ending on a 45 um wide
-    Metal2 bar over all eight asig_5p0 fingers (N12).  The signals that cross it on Metal4 (TAIL_BIAS, reset_n, DAC_M,
+    Metal2 bar over all eight asig_5p0 fingers of its pad (N12 in the v9 frame).  The signals that cross it on Metal4 (TAIL_BIAS, reset_n, DAC_M,
     PFD_FB, v_ctrl) are shielded from its Metal2 by VSS Metal3
   * VSS: the riser's Metal5 4.4 um + Metal3 + Metal1 (+ Metal2 / Metal4 where free), wider Metal5 to the chain, bias strap
     and regulator, arrays along the chain's VSS (and VDD) rail, and on the router's own Metal4 / Metal5 overlaps
@@ -18,6 +18,7 @@ import json
 import os
 import sys
 import klayout.db as db
+import padpins
 import pwrmetal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,6 +31,10 @@ CLOSE = {"m1": 160, "m2": 160, "m3": 160, "m4": 160, "m5": 310}        # fills s
 MIMSP = {"m4": 2600, "m5": 1200}                                        # nm to FuseTop
 PITCH, VIA = 700, 260
 YTOP = 230.82                                                           # frame top edge (route5.FRAME_TOP)
+# centre of the ANT pad's eight terminals (N12 in the v9 frame, N13 in EV2; padpins.py), PLL frame
+_J = json.load(open(os.path.join(HERE, "lm5", "pins_c5.json")))
+AX = round(_J["frame"][0] + padpins.table({705.0: "v9", 1005.0: "ev2"}[round(_J["frame"][2] - _J["frame"][0], 1)])["pins"]["ANT"]["center"], 3)
+AL, AR = round(AX - 22.45, 3), round(AX + 22.45, 3)                     # the 44.9 um Metal2 bar over the eight terminals
 
 # PA device (PLL frame): strips along x, rows along y
 DRAIN_Y = [round(60.30 + 1.6 * k, 3) for k in range(8)]
@@ -75,10 +80,10 @@ PLATES = [
     ("ANT", "m2", -38.5, 135.0, -25.9, 222.5),
     *[("ANT", l, -34.2, ya, -31.0, yb) for l in ("m3", "m4") for ya, yb in ((83.5, 93.5), (106.0, 114.0), (128.0, 135.0), (158.0, 170.5))],
     ("ANT", "m2", -34.7, 72.5, -33.1, 75.0), ("ANT", "m2", -41.0, 74.0, -38.0, 86.0),
-    # pin: Metal2 bar over the eight ASIG5V fingers of the pad (x -32.75 +- 22.2), fed from Metal3..5
-    ("ANT", "m2", -55.2, 222.0, -10.3, YTOP),
-    ("ANT", "m3", -55.2, 227.8, -10.3, 229.92), ("ANT", "m4", -55.2, 227.8, -10.3, 229.92),
-    ("ANT", "m5", -55.2, 227.42, -10.3, 229.92),
+    # pin: Metal2 bar over the eight ASIG5V fingers of the pad (AX +- 22.2), fed from Metal3..5
+    ("ANT", "m2", AL, 222.0, AR, YTOP),
+    ("ANT", "m3", AL, 227.8, AR, 229.92), ("ANT", "m4", AL, 227.8, AR, 229.92),
+    ("ANT", "m5", AL, 227.42, AR, 229.92),
     # ---------------------------------------------------------------------------------------------- VSS
     # PA landing (Metal1..5) east of the PA
     ("VSS", "m1", -28.9, 58.34, -19.0, 75.0), ("VSS", "m2", -29.0, 58.34, -19.0, 74.0),
@@ -122,7 +127,7 @@ PLATES = [
 # windows for via arrays: (net, levels, x0, y0, x1, y1)
 VIAWIN = [
     ("ANT", "v2 v3 v4", -41.3, 59.3, -29.4, 75.0), ("ANT", "v2 v3 v4", -34.3, 83.0, -30.9, 171.0),
-    ("ANT", "v2 v3 v4", -55.3, 221.9, -10.2, 230.0),
+    ("ANT", "v2 v3 v4", AL - 0.1, 221.9, AR + 0.1, 230.0),
     ("VSS", "v1 v2 v3 v4", -29.2, 58.2, -15.9, 77.1), ("VSS", "v3 v4", -20.9, 66.2, -14.9, 87.6),
     ("VSS", "v1 v2", -29.2, 79.5, -18.9, 96.6), ("VSS", "v1 v2", -26.3, 118.0, -12.4, 126.0),
     ("VSS", "v1 v2 v3 v4", -30.1, 155.3, -12.3, 171.5), ("VSS", "v3 v4", -66.1, 203.2, -36.0, 227.4),

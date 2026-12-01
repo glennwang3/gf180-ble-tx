@@ -1,6 +1,6 @@
 # E03: integrated BLE PLL / TX block (gf180mcuD, 5-metal stack)
 
-Final chip block for the Chipathon 2026 GF180MCU shuttle, team E03: block **`EV2`** (1005 × 605 µm, pads N07–N14) of the 2026 padframe.
+Final chip block for the Chipathon 2026 GF180MCU shuttle, team E03: block **`CV7`** (705 × 1110 µm) of the Chip 13 padring floorplan **v9**, pads N07–N13, with `v_ctrl` on the borrowed pad N06.
 
 | Item | Value |
 |---|---|
@@ -11,64 +11,73 @@ Final chip block for the Chipathon 2026 GF180MCU shuttle, team E03: block **`EV2
 | Device models | gf180mcuD ngspice models (`sm141064.ngspice`, `design.ngspice`) |
 | Standard cells | `gf180mcu_fd_sc_mcu7t5v0` (LibreLane, PDK gf180mcuD) |
 | GDS / top cell | `gds/A01_topcell.gds` / top cell `E03`; every other non-standard cell carries the `E03_` prefix |
-| Block frame | layer **0/0**: (0, 0) .. (1005, 605) µm, origin at its lower-left corner. The design (307 µm tall) sits below an 80 µm pin band at the top, with the decoupling capacitor under it. |
+| Block frame | layer **0/0**: (0, 0) .. (705, 1110) µm, origin at its lower-left corner. The design (307 µm tall) sits below an 80 µm pin band at the top, with the decoupling capacitor under it. |
 | LVS reference | `spice/E03_lvs.spice` + `spice/macros/E03_<cell>.spice`; root `lvs_config.json` (`TOP_SOURCE` = `TOP_LAYOUT` = `E03`, `LAYOUT_FILE` `$UPRJ_ROOT/build/gds/A01_topcell.gds`) |
 
 ![E03 block](doc/E03_5LM.png)
 
-## Pins (all on the frame's top edge, y = 605 µm; x from its west edge)
+## Pins (on the frame's top edge, y = 1110 µm; x from its west edge)
 
 The eight `info.yaml` pins (`vss`, `reset_n`, `clk`, `clk_fdbk`, `v_ctrl`, `Tx`, `ANT`, `vdd`) and the pad-control
 pins. The organizers' rules make every pad control the project's job (`info.yaml`: "all control signals must be connected").
 Nothing but these pins is driven from outside: every bias, the reference, the channel and the tuning DAC are generated
 on chip.
 
-**The pins meet the 2026 padframe directly, with no extra routing.** The padframe gives block `EV2` pads N07–N16 and
-assigns them in `info.yaml` order. Every pin is Metal2 on its pad cell's own terminal, at the same x and the same width (`ANT`'s
-bar also spans the gaps between its eight terminals). The pin names are the ones the padframe generates (`clk_fdbk_IN` / `clk_fdbk_OUT` for the bidirectional pad's Y / A).
-`layout/ev2pads.py` works out the positions from the padframe rules
-([d-m-bailey/padring_chipathon2026](https://github.com/d-m-bailey/padring_chipathon2026), branch
-`agent/project-padframe-makefile`, read 2026-11-30), the PDK's pad LEFs, and the pad positions in two 2025 chips.
-`layout/ev2fit.py` places the PDK pad cells above the block and checks the names, the terminals and the connections.
+**The block is drawn for the Chip 13 padring floorplan v9.** Its lower-left corner is at chip (965, 1475) µm. Every pin
+on N07–N13 is Metal2 on its pad cell's own terminal, at the same x and the same width (`ANT`'s bar also spans the gaps
+between its eight terminals), so these pins need no extra routing. The pads sit on a 100 µm pitch and are rotated by
+180°. That was measured on two 2025 chips with the same die and template, and it agrees with the v9 picture to about
+2 µm. The terminal shapes come from the PDK's pad LEFs. The pin names are the ones the organizers' padframe tool
+generates (`clk_fdbk_IN` / `clk_fdbk_OUT` for the bidirectional pad's Y / A). `layout/padpins.py` works out the
+positions. `layout/padfit.py` places the PDK pad cells above the block and checks the names, the terminals and the
+connections.
 
 | Pad (cell) | Pins (centre x in µm) | Net / level |
 |---|---|---|
+| N06 (`asig_5p0`), **hand strap** | `v_ctrl`: Metal2, 3 × 3 µm in the block's top-left corner (x 0–3, y 1107–1110) | **VTUNE** (VCO tuning node, DAC output) through 100 kΩ |
 | N07 (`dvss`) | `vss` (6 × Metal2, 16.36–88.64) | ground: from the PA ground strap over a Metal3+4+5 bar, mostly 30 µm wide |
 | N08 (`in_c`) | `reset_n` 118.95, `reset_n_PD` 179.48, `reset_n_PU` 183.84 | reset in (pad Y); PU 1, PD 0 |
 | N09 (`in_s`) | `clk` 218.95, `clk_PD` 279.48, `clk_PU` 283.85 | 8 MHz clock in (pad Y); PU 0, PD 0 |
 | N10 (`bi_t`) | `clk_fdbk_IN` 318.95, `clk_fdbk_OE` 319.68, `clk_fdbk_OUT` 320.41, `clk_fdbk_SL` 321.14, `clk_fdbk_IE` 378.43, `clk_fdbk_PD` 379.48, `clk_fdbk_PDRV1` 381.99, `clk_fdbk_PDRV0` 382.70, `clk_fdbk_PU` 383.85, `clk_fdbk_CS` 386.45 | `IN` = pad Y: PFD feedback input in external mode, strap level during reset. `OUT` = pad A: the 1 MHz divider clock. `OE` is 0 during reset and in external mode, 1 in divider mode; **`IE` = not `OE`**. PU 0, PD 1, CS 1 (Schmitt), SL 1 (slow), PDRV 00 (4 mA) |
-| N11 (`asig_5p0`) | `v_ctrl` (8 × Metal2, 430.34–474.66) | **VTUNE** (VCO tuning node, DAC output) through 100 kΩ |
-| N12 (`in_c`) | `Tx` 518.95, `Tx_PD` 579.48, `Tx_PU` 583.85 | UART RX in (pad Y); PU 1, PD 0 |
-| N13 (`asig_5p0`) | `ANT` (8 × Metal2, 630.34–674.66) | PA drain (external choke / matching): a 45 µm wide Metal2 bar meets all eight terminals |
-| N14 (`dvdd`) | `vdd` (6 × Metal2, 716.36–788.64) | 3.3 V supply: 12 µm wide Metal3+4+5 bar |
+| N11 (`in_c`) | `Tx` 418.95, `Tx_PD` 479.48, `Tx_PU` 483.85 | UART RX in (pad Y); PU 1, PD 0 |
+| N12 (`asig_5p0`) | `ANT` (8 × Metal2, 530.34–574.66) | PA drain (external choke / matching): a 45 µm wide Metal2 bar meets all eight terminals |
+| N13 (`dvdd`) | `vdd` (6 × Metal2, 616.36–688.64) | 3.3 V supply: 12 µm wide Metal3+4+5 bar |
 
-The circuit did not move inside the design when the frame changed: below the pin band, the routing changed only inside
-`glue_b`, and `ANT` still runs straight up, now to N13. An 80 µm band above the design carries the other pins: one
-Metal4 track per net and a Metal2 stub up to the pad terminal, with a short Metal5 jumper at each Metal2 source so the
-long tracks see no gate before Metal5 (antenna). `vss` and `vdd` run above the tracks. At their pads, Metal3+4+5 plates
-feed all six terminals through via arrays. Except for `ANT`, only Metal2 on the terminals reaches the last 1 µm of the block.
-The `ANT` strap (Metal5 + Metal2) and the `vss` riser (Metal5 + Metal3 + Metal1, Metal2 where free) run side by side
-from the PA; the bars pass under their Metal5 on Metal3+4. The simulations in this README, except the paths and
-the channel-37 runs below, predate the `EV2` pin band.
+**Integration must draw the `v_ctrl` strap by hand.** N06's nearest terminal ends 25.3 µm west of the block. A Metal2 strap
+that works in `padfit.py`, in chip coordinates (µm): (937.12, 2582.5)–(939.66, 2586.0) over the end of the terminal,
+and (937.12, 2582.5)–(968.0, 2584.5) into the corner pin. With it, `v_ctrl` connects to N06 and nothing else. East
+of x = 955 it runs through the gap between the blocks. West of that it crosses the top edge of A13's area, so that
+area must be free of Metal2 there, with spacing.
 
-**Compared with the previous layout** (28af651, 705 × 1110 µm frame; `sim/bars/ev2_results.txt`):
+**`CV7` is not in the organizers' block table (`blocks.data`).** Their tools pick another block for this frame, so
+`CV7` must be added there, or the block placed by hand at (965, 1475).
 
-| | 28af651 | `EV2` |
+The circuit does not move between frames: below the pin band, the routing changed only inside `glue_b`. N12's centre
+is 3.25 µm west of the `ANT` strap, so only the wide `ANT` bar at the top edge is centred on the pad. An 80 µm band
+above the design carries the other pins: one Metal4 track per net and a Metal2 stub up to the pad terminal, with a
+short Metal5 jumper at each Metal2 source so the long tracks see no gate before Metal5 (antenna). `vss` and `vdd` run
+above the tracks. At their pads, Metal3+4+5 plates feed all six terminals through via arrays. Except for `ANT` and
+`v_ctrl`, only Metal2 on the terminals reaches the last 1 µm of the block. The `ANT` strap (Metal5 + Metal2) and the
+`vss` riser (Metal5 + Metal3 + Metal1, Metal2 where free) run side by side from the PA; the bars pass under their
+Metal5 on Metal3+4. The simulations in this README, except the paths and the channel-37 runs below, predate these pins.
+
+**Compared with the previous layout in this frame** (28af651; `sim/bars/v9_results.txt`):
+
+| | 28af651 | now |
 |---|---|---|
-| PA ground to `vss` pin | 0.77 Ω | **0.68 Ω** |
-| Highest `vss` drop (26 mA) / `vdd` drop (14 mA) | 36 / 25 mV | 34 / 24 mV |
+| PA ground to `vss` pin | 0.77 Ω | **0.61 Ω** |
+| Highest `vss` drop (26 mA) / `vdd` drop (14 mA) | 36 / 25 mV | 32 / 23 mV |
 | PA drain to `ANT` pin | 0.98 Ω | 0.98 Ω |
-| Carrier at TT/27 (2.40 GHz), FF/−40 (2.43), TT/50 (2.43), SS/50 (2.40) | 468 / 551 / 434 / 344 mV | 468 / 553 / 435 / 343 mV |
-| Half-carrier line, same corners | −26 / −32 / −25 / −13 dB | −27 / −33 / −25 / −13 dB |
+| Carrier at TT/27 (2.40 GHz), FF/−40 (2.43), TT/50 (2.43), SS/50 (2.40) | 468 / 551 / 434 / 344 mV | 468 / 552 / 435 / 343 mV |
+| Half-carrier line, same corners | −26 / −32 / −25 / −13 dB | −26 / −32 / −25 / −13 dB |
 
-The N07 ground bar is longer than before, but mostly 30 µm wide instead of 20 µm. The carrier comparison uses 15 ns runs
-with VDD_VCO held at the same value, 1.2 nH bond wires on `vdd` and `vss` (and on `ANT`), and the board capacitors. The
-output follows the VCO at all four corners. These runs do not test the regulator or settled operation. In the new
-extraction, `ANT`, the PA gate, the chain input, `CORE_CLK`, `VTUNE` and the VCO nodes listed in that file have the same
-capacitance as before (to 0.001 fF).
+The carrier comparison uses 15 ns runs with VDD_VCO held at the same value, 1.2 nH bond wires on `vdd`, `vss` and `ANT`,
+and the board capacitors. The output follows the VCO at all four corners. These runs do not test the regulator or
+settled operation. In the new extraction, `ANT` gains 1.6 fF (of 388 fF). The PA gate, the chain input, `CORE_CLK`,
+`VTUNE` and the VCO nodes do not change.
 
-The layout before this change used a 705 × 1110 µm frame (`CV7`) from an early Chip 13 sketch. That block is not in the
-organizers' table, and four of its pins were under other pads. `PADFRAME=v9` still selects that frame.
+Main 608c2a3 was drawn for another block (`EV2`, 1005 × 605 µm, pads N07–N14). **Do not use that version.**
+`PADFRAME=ev2` still builds it.
 
 ### `clk_fdbk`: PFD feedback select (strapped at reset)
 
@@ -139,9 +148,10 @@ fixed now.
   redrawing the cell and re-simulating it.
 * **VCO (the team's cell, not changed):** its ground ring, 0.4 µm Metal3 / Metal4 (up to 2.8 × its limit at TT, ~4 × in
   the worst case) with single vias (up to 0.63 / 0.90 mA), and the 0.22 µm Metal1 `vdd` neck (one stack: 0.37 / 0.53 mA).
-* **`vss` pad terminals (`EV2`):** where the fingers nearest the PA meet the pad, three Metal2 spots (7 µm² in total,
-  in the last 1.5 µm) reach 1.3 × the limit at 26 mA. The average over the pad's 60 µm of terminals is 0.43 mA/µm
-  (limit 0.67). The solver gives the pad no resistance, which sends more current to those fingers.
+* **`vss` pad terminals:** where the fingers nearest the PA meet the pad, three Metal2 spots (7 µm² in total, in the last
+  1.5 µm) reach 1.3 × the limit at 26 mA. The average over the pad's 60 µm of terminals is 0.43 mA/µm (limit 0.67). The
+  solver gives the pad no resistance, which sends more current to those fingers.
+* **`ANT` bar:** the Metal5 inside corner where the strap meets the bar (0.2 µm²) reaches 1.2 × its limit at 12 mA.
 * **`vss` Metal4 link** between the VCO / prescaler ground and the chain, squeezed beside the `CORE_CLK` via: about
   1.6 × its limit over ~11 µm² at TT, ~2.3 × in the worst case.
 * Spots at inside corners, via rows and width changes on all three nets, mostly a few µm² and at most 36 µm²: up to 2 ×
@@ -261,9 +271,10 @@ settles at a lower VCTRL with nearly the same dynamics.
 4. **FF cycle slip** seen once in the earlier 6-metal FF closed loop. It has not been re-run on this layout.
 5. **Lock time.** With the on-chip reference the TT loop settles on a ~50 µs tail (±50 kHz projected at ~365 µs
    from a 1.60 V precharge). A cold start is limited by the 0.47 µA pump current, so expect roughly 0.5–0.7 ms.
-6. **Integration:** this block is built for `EV2` (pads N07–N14) in the organizers' public floorplan. Confirm that
-   assignment before tape-out. Pad routing drawn for earlier pin layouts (e.g. `E03_PAD_ROUTES` in `CHIP13_E03`) is
-   not needed and must not be reused. Chip-level DRC, antenna and LVS still need to run. The block has no metal fill.
+6. **Integration:** this block is drawn for the Chip 13 padring floorplan v9 (`CV7`, pads N07–N13). Add `CV7` to the
+   organizers' block table or place it by hand, and draw the `v_ctrl` strap to N06 (see "Pins"). Pad routing drawn for
+   earlier pin layouts (e.g. `E03_PAD_ROUTES` in `CHIP13_E03`) is not needed and must not be reused. Chip-level DRC,
+   antenna and LVS still need to run. The block has no metal fill.
 7. **Current limits:** what is still over the tech-LEF limits is listed under "Power, ground and PA wiring".
 8. **The RF table's channel-37 VCTRL values are too high** (the sweeps ran faster than the regulator settles), and its
    SS/85 and FF/−40 VCTRL margins are not valid. Settled steps on the same layout (3d9ad43, `sim/signoff/`) put

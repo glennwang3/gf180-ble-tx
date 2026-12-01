@@ -1,6 +1,6 @@
 * E03 top-level LVS reference (PLL_C5 renamed for the tapeout; pads: VDD->vdd, VSS->vss, RST_N->reset_n, CLK_8M->clk, UART_RX->Tx, PA_DRAIN->ANT, V_CTRL_PAD->v_ctrl).
 * Macro subckts: macros/*.spice, all listed in lvs_config.json LVS_SPICE_FILES.
-.subckt E03 clk Tx Tx_PU Tx_PD clk_PU clk_PD reset_n reset_n_PU reset_n_PD clk_fdbk_IN clk_fdbk_OUT clk_fdbk_OE clk_fdbk_IE clk_fdbk_PU clk_fdbk_PD clk_fdbk_CS clk_fdbk_SL clk_fdbk_PDRV0 clk_fdbk_PDRV1 vss v_ctrl vdd ANT
+.subckt E03 clk Tx Tx_PU Tx_PD clk_PU clk_PD reset_n reset_n_PU reset_n_PD clk_fdbk_IN clk_fdbk_OUT clk_fdbk_OE clk_fdbk_IE clk_fdbk_PU clk_fdbk_PD clk_fdbk_CS clk_fdbk_SL clk_fdbk_PDRV0 clk_fdbk_PDRV1 vss vdd v_ctrl ANT
 Xprescaler CORE_CLK prescaler_Q2 prescaler_X1_N1 prescaler_X2_N1 prescaler_Q3 prescaler_X3_N1 prescaler_X5_N1 prescaler_X4_N1 MC prescaler_NOR_OUT prescaler_Q4b prescaler_Q3n prescaler_Q5b PRESCALED prescaler_X1_N2 prescaler_X2_N2 prescaler_X3_N2 prescaler_Q1 prescaler_X6_DYN prescaler_NOR_PSTACK prescaler_X5_N2 prescaler_X4_N2 vdd vss E03_32_33_Complete_Prescaler
 Xdivider vdd vss CFG[0] CFG[3] CFG[4] CFG[5] FB_1M PRESCALED_N MC CFG[1] CFG[2] reset_n E03_ble_feedback_divider
 Xpump vdd vss UPB DN CP_IBIAS VCTRL pump_P_BIAS E03_Charge_Pump_FE

@@ -141,15 +141,15 @@ Class E03 (1):  Merged 109 series devices.
 Subcircuit summary:
 Circuit 1: E03                             |Circuit 2: E03                             
 -------------------------------------------|-------------------------------------------
-pfet_05v0 (12277->11518)                   |pfet_05v0 (12277->11518)                   
 nfet_05v0 (12149->11514)                   |nfet_05v0 (12149->11514)                   
-cap_nmos_03v3 (344->14)                    |cap_nmos_03v3 (344->14)                    
-ppolyf_u_1k (145->41)                      |ppolyf_u_1k (145->41)                      
-pfet_03v3 (177->112)                       |pfet_03v3 (177->112)                       
+pfet_05v0 (12277->11518)                   |pfet_05v0 (12277->11518)                   
 nfet_03v3 (166->135)                       |nfet_03v3 (166->135)                       
+cap_nmos_03v3 (344->14)                    |cap_nmos_03v3 (344->14)                    
+pfet_03v3 (177->112)                       |pfet_03v3 (177->112)                       
+ppolyf_u_1k (145->41)                      |ppolyf_u_1k (145->41)                      
+diode_pd2nw_06v0 (21->14)                  |diode_pd2nw_06v0 (21->14)                  
 diode_nd2ps_06v0 (21->14)                  |diode_nd2ps_06v0 (21->14)                  
 cap_mim_2f0_m4m5_noshield (39->9)          |cap_mim_2f0_m4m5_noshield (39->9)          
-diode_pd2nw_06v0 (21->14)                  |diode_pd2nw_06v0 (21->14)                  
 ppolyf_u (8->2)                            |ppolyf_u (8->2)                            
 sc_diode (2)                               |sc_diode (2)                               
 Number of devices: 23375                   |Number of devices: 23375                   
@@ -163,28 +163,28 @@ Netlists match with 68 symmetries.
 Subcircuit pins:
 Circuit 1: E03                             |Circuit 2: E03                             
 -------------------------------------------|-------------------------------------------
+clk_fdbk_PU                                |clk_fdbk_PU                                
+clk_PU                                     |clk_PU                                     
 clk_fdbk_PDRV1                             |clk_fdbk_PDRV1                             
 Tx_PD                                      |Tx_PD                                      
-clk_PU                                     |clk_PU                                     
+clk_fdbk_PDRV0                             |clk_fdbk_PDRV0                             
 clk_PD                                     |clk_PD                                     
 reset_n_PD                                 |reset_n_PD                                 
-clk_fdbk_PDRV0                             |clk_fdbk_PDRV0                             
-clk_fdbk_PU                                |clk_fdbk_PU                                
 clk_fdbk_PD                                |clk_fdbk_PD                                
-Tx_PU                                      |Tx_PU                                      
-clk_fdbk_CS                                |clk_fdbk_CS                                
 reset_n_PU                                 |reset_n_PU                                 
+Tx_PU                                      |Tx_PU                                      
 clk_fdbk_SL                                |clk_fdbk_SL                                
+clk_fdbk_CS                                |clk_fdbk_CS                                
 ANT                                        |ANT                                        
 v_ctrl                                     |v_ctrl                                     
 reset_n                                    |reset_n                                    
 clk                                        |clk                                        
+vdd                                        |vdd                                        
+vss                                        |vss                                        
 Tx                                         |Tx                                         
 clk_fdbk_IE                                |clk_fdbk_IE                                
 clk_fdbk_OE                                |clk_fdbk_OE                                
 clk_fdbk_OUT                               |clk_fdbk_OUT                               
-vss                                        |vss                                        
-vdd                                        |vdd                                        
 clk_fdbk_IN                                |clk_fdbk_IN                                
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.

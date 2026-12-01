@@ -44,12 +44,12 @@ How to read these results:
 | Data on channel 37 | No finished run at any corner |
 | Data, TT/125 | Not finished |
 
-## Checks of the current layout (`EV2` frame)
+## Checks of the current layout (v9 frame, `CV7`)
 
 * `strap_pad.py`, `strap_pad_results.txt`: `clk_fdbk` with the real pad cell, both modes at TT/27, FF/−40, TT/50 and SS/50
   (8 of 8 pass)
-* `ev2_rf.sh`, `ev2_paths.sh`: channel 37 and the ground, supply and `ANT` paths compared with 28af651; results in
-  `../bars/ev2_results.txt`
+* `v9_checks.sh`: the pad fit tests, channel 37, and the ground, supply and `ANT` paths compared with 28af651; results
+  in `../bars/v9_results.txt`
 
 These are short checks, not the full sign-off. `slotrun.sh` limits the number of simulations that run at once, and
 `rreduce.py` (used by `../bars/bars.py`) removes resistor-only nodes exactly, for speed.

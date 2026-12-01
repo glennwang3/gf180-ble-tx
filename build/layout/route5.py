@@ -201,14 +201,16 @@ FRAME_TOP = round(T + BAND, 3)
 FRAME_X0 = -588.5
 FRAME = (FRAME_X0, round(FRAME_TOP - 1110.0, 3), FRAME_X0 + 705.0, FRAME_TOP)
 RFRAME = FRAME                                                 # area of the grid router (kept, so its routes do not change)
-# PADFRAME=ev2 (default, user 2026-11-30: the metal must meet the 2026 padframe's connections): the organizers' block EV2,
-# 1005 x 605 um, pads N07 .. N14 in info.yaml order; every pin ends on Metal2 exactly on its pad terminal (ev2pads.py).  The
-# circuit, PA and ANT do not move: ANT stays at x -32.75, now under N13.  PADFRAME=v9: the earlier 705 x 1110 um frame (CV7)
-EV2 = PADGROUPS and os.environ.get("PADFRAME", "ev2") == "ev2"
-if EV2:
-    import ev2pads
-    EVT = ev2pads.table()
-    FRAME_X0 = round(-32.75 - EVT["pins"]["ANT"]["center"], 3)
+# the padframe's connections (padpins.py): every pin ends on Metal2 exactly on its pad terminal.  PADFRAME=v9 (default, user
+# 2026-12-01): the Chip 13 floorplan v9, block CV7, 705 x 1110 um, N07 .. N13, and v_ctrl in the top-left corner for the hand
+# strap to N06.  PADFRAME=ev2: the organizers' public floorplan (EV2, 1005 x 605 um, N07 .. N14).  Neither moves the circuit:
+# the v9 frame keeps its place (x -588.5: the design's left edge is at -587.55), so N12's centre is 3.25 um left of the ANT
+# strap and only the ANT bar at the top edge moves there (power_fix5.py); in the EV2 frame ANT is centred on N13
+EXACT = PADGROUPS
+if EXACT:
+    import padpins
+    EVT = padpins.table()
+    FRAME_X0 = {"v9": -588.5, "ev2": -685.25}[EVT["frame"]]
     FRAME = (FRAME_X0, round(FRAME_TOP - EVT["block"]["h"], 3), round(FRAME_X0 + EVT["block"]["w"], 3), FRAME_TOP)
 
 
@@ -223,7 +225,9 @@ def ev_x(name, k=0):
 
 
 YBAND = round(T + 4.0, 3)                                      # v_ctrl M4 run in the band
-VCTL_X = round(FRAME_X0 + (EVT["pins"]["v_ctrl"]["center"] if EV2 else 6.0), 3)     # v_ctrl pin: pad N11 (v9: the corner, N06)
+HAND = EXACT and "v_ctrl" in EVT["hand"]                # v_ctrl by hand strap: its pin is the block's top-left corner
+VCTL_X = round(FRAME_X0 + (6.0 if not EXACT else EVT["pins"]["v_ctrl"]["rects"][0][2] / 2 if HAND
+                           else EVT["pins"]["v_ctrl"]["center"]), 3)
 # v_ctrl now exposes VTUNE (user, final chip): VCR's input landing is a VTUNE landing (was VCTRL); VTUNE also lands on
 # VTN's VTUNE Metal5 link (east end, x 32.03, y 3.6)
 P8_LAND = ([(("VTUNE",) + t[1:]) if (t[1] == "vcr" and t[0] == "VCTRL") else t for t in RT.P8_LAND if t[1] != "pin"]
@@ -238,7 +242,7 @@ PAD_PITCH = 99.5
 PAD_X = {f"N{k:02d}": round(RFRAME[0] + 555.75 + (k - 12) * PAD_PITCH, 3) for k in range(6, 14)}          # v9 frame only
 PAD_GROUPS = [("N09", ["clk", "clk_PU", "clk_PD"]), ("N08", ["reset_n", "reset_n_PU", "reset_n_PD"]),
               ("N11", ["Tx", "Tx_PU", "Tx_PD"]),
-              ("N10", ["clk_fdbk_IN" if EV2 else "clk_fdbk", "clk_fdbk_OUT", "clk_fdbk_OE", "clk_fdbk_IE", "clk_fdbk_PU", "clk_fdbk_PD",
+              ("N10", ["clk_fdbk_IN", "clk_fdbk_OUT", "clk_fdbk_OE", "clk_fdbk_IE", "clk_fdbk_PU", "clk_fdbk_PD",
                        "clk_fdbk_CS", "clk_fdbk_SL", "clk_fdbk_PDRV0", "clk_fdbk_PDRV1"])]
 
 
@@ -255,8 +259,8 @@ def pad_groups5(d, YT):
         for k, n in enumerate(names):
             tgt[n] = round(PAD_X[pad] + (k - (len(names) - 1) / 2) * 3.0, 3)
     order = ["clk", "reset_n"] + [n for _, ns in PAD_GROUPS for n in ns if n not in ("clk", "reset_n")]
-    if EV2:
-        # Tx below reset_n: reset_n's terminal (x -566.30) is next to the Tx riser (x -566.94), so its stub must start above
+    if EXACT:
+        # Tx below reset_n (needed in the EV2 frame): reset_n's terminal (x -566.30) is next to the Tx riser (x -566.94), so its stub must start above
         # it.  The ten clk_fdbk nets keep their tracks (they cross the ANT corridor)
         fb = [n for n in order if n.startswith("clk_fdbk")]
         order = ["clk", "Tx", "Tx_PU", "Tx_PD", "clk_PU", "clk_PD", "reset_n", "reset_n_PU", "reset_n_PD"] + fb
@@ -287,7 +291,7 @@ def pad_groups5(d, YT):
         # the pad cells' core-side signal pins (A, Y, OE, IE, PU, PD, CS, SL, PDRV*, ASIG5V) and the chipathon pad routes
         # are Metal2: the pin ends on a 1 um Metal2 stub at the frame edge
         stack4(d, xt, y, "m2", "m4", tag)
-        if EV2:
+        if EXACT:
             a, b = ev_rects(n)[0]                             # exactly the pad terminal (0.38 um)
             d.rect("m2", a, y - 0.2, b, YT, tag)
         else:
@@ -327,9 +331,14 @@ def pins8_routes5(d):
     d.rect("m5", x - 0.4, y - 0.4, x + 0.4, YBAND + 0.4, "V_CTRL_PAD")
     stack4(d, x, YBAND, "m4", "m5", "V_CTRL_PAD")
     d.wire("m4", (VCTL_X, YBAND), (x, YBAND), 0.60, "V_CTRL_PAD")
-    if not EV2:
+    if not EXACT:
         stack4(d, VCTL_X, YBAND, "m4", "m5", "V_CTRL_PAD")
-    if EV2:            # v_ctrl on N11: Metal2 up under the vss bar, a bar below the pad's eight fingers, then the fingers
+    if HAND:           # v_ctrl by hand strap: a Metal2 riser in the corner, ending in the pin (touches the left and top edges)
+        w, h = EVT["pins"]["v_ctrl"]["rects"][0][2], EVT["pins"]["v_ctrl"]["height"]
+        stack4(d, VCTL_X, YBAND, "m2", "m4", "V_CTRL_PAD")
+        d.rect("m2", VCTL_X - 0.5, YBAND - 0.2, VCTL_X + 0.5, round(YT - h + 0.1, 3), "V_CTRL_PAD")
+        d.rect("m2", FRAME_X0, round(YT - h, 3), round(FRAME_X0 + w, 3), YT, "V_CTRL_PAD")
+    elif EXACT:        # v_ctrl on its own pad: Metal2 up under the vss bar, a bar below the eight fingers, then the fingers
         stack4(d, VCTL_X, YBAND, "m2", "m4", "V_CTRL_PAD")
         d.rect("m2", VCTL_X - 0.5, YBAND - 0.2, VCTL_X + 0.5, round(YT - 1.0, 3), "V_CTRL_PAD")
         f = ev_rects("v_ctrl")
@@ -358,9 +367,10 @@ def pins8_routes5(d):
             d.shapes.append((RH, (x - 0.4, y - 0.4, x + 0.4, y + 0.4), n))
             d.shapes.append((RL, (x - 0.2, y - 0.2, x + 0.2, y + 0.2), n))
     yl = round(YT - 0.3, 3)
-    if EV2:
+    if EXACT:
         P8_LABELS[:] = ([(n, "m2", x, yl) for n, x in grouped.items()] +
-                        [(n, "m2", ev_x(n, 3), yl) for n in ("vss", "v_ctrl", "vdd")] +
+                        [(n, "m2", ev_x(n, 3), yl) for n in ("vss", "vdd")] +
+                        [("v_ctrl", "m2", VCTL_X if HAND else ev_x("v_ctrl", 3), yl)] +
                         [("ANT", "m2", -32.75, yl)])          # on the strap itself (power_fix5 probes the net there)
         return
     if PADGROUPS:
@@ -397,7 +407,7 @@ def supply_bars5(d):
         vias(xc - w / 2, YT - 3.0, xc + w / 2, YT, net, ("v2", "v3", "v4"))
 
     def pad_plate(pin, y0, net):
-        """EV2: Metal3 + 4 + 5 over the pad's six terminals, Metal2 below them (via arrays), up to 1 um from the block edge;
+        """Metal3 + 4 + 5 over the pad's six terminals, Metal2 below them (via arrays), up to 1 um from the block edge;
         the last 1 um is Metal2 on the terminals only (the padframe's pin shapes)"""
         f = ev_rects(pin)
         x0, x1, y1 = f[0][0], f[-1][1], round(YT - 1.0, 3)
@@ -408,8 +418,8 @@ def supply_bars5(d):
         for p, q in f:
             d.rect("m2", p, round(y1 - 0.1, 3), q, YT, net)
 
-    if EV2:
-        # vdd: riser 10 um, bar y T+40 .. T+52, plate under the six DVDD terminals of N14
+    if EXACT:
+        # vdd: riser 10 um, bar y T+40 .. T+52, plate under the pad's six DVDD terminals
         a, b = T + 40.0, T + 52.0
         x1 = ev_rects("vdd")[-1][1]
         d.rect("m5", -65.0, T + 8.0, -55.0, b, "VDD")
@@ -420,7 +430,7 @@ def supply_bars5(d):
             vias(p, a, q, b, "VDD")
         pad_plate("vdd", b - 1.0, "VDD")
         # vss: riser 18 um; bar y T+56 .. T+76 as before up to x -68; west of it (no vdd bar there) y T+48 .. T+78, 30 um
-        # wide instead of 20, because N07 is 100 um further away than in the v9 frame; plate under the six DVSS terminals
+        # wide instead of 20; plate under the pad's six DVSS terminals
         a, b, xw = T + 56.0, T + 76.0, -68.0
         x0 = ev_rects("vss")[0][0]
         d.rect("m5", -30.0, T + 8.0, -12.0, b, "VSS")

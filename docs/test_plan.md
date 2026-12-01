@@ -33,7 +33,7 @@ The chip transmits only, on **BLE advertising channel 37 (2402 MHz)**. The RF ch
 | `reset_n` | input, pull-up | Reset, active low. **Hold low and release after every power-up** |
 | `Tx` | input, pull-up | UART data **into** the chip: 1 Mbaud, 8N1, idle high |
 | `clk_fdbk` | bidirectional | Read as `reset_n` rises to select one of the two modes below |
-| `v_ctrl` | analog | Monitor for the internal tuning voltage `VTUNE`, through 100 kΩ. **This is not the PLL's loop voltage** |
+| `v_ctrl` | analog | Monitor for the internal tuning voltage `VTUNE`, through 100 kΩ. **This is not the PLL's loop voltage.** Its pad (N06) is connected by a strap drawn by hand during integration |
 | `ANT` | analog | Open-drain RF output. It needs an external choke to 1.5 V |
 
 Package and pin numbers: **TBD** (organizers).

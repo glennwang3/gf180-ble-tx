@@ -1,0 +1,83 @@
+v9 frame (CV7, 705 x 1110 um), E03.gds md5 bed46098d1b8ee3ce151c6f7fad5e775, against the last layout in this frame (main 28af651).
+Build and fit check (layout/lm5/pad_build.sh), then v9_checks.sh.  Channel-37 runs: VDD_VCO held, 15 ns, RC extraction at the pins with
+the 100 pF capacitor, 1.2 nH bond wires on vdd, vss and ANT, board capacitors, 100 ohm load; they do not test the regulator or settled
+operation.  Paths: worst case, PA 12 mA, 26 mA on vss, 14 mA on vdd.  Vias over their limit are in the cells listed in the README.
+
+##### build
+01:27:37 DRC: TOTAL violations: 0  (drc_c5/PLL_C5_main.lyrdb)
+01:30:28 LVS: Final result: Circuits match uniquely.
+ITERDONE
+Number of devices: 23375                   |Number of devices: 23375                   
+Number of nets: 12825                      |Number of nets: 12825                      
+Final result: Circuits match uniquely.
+01:30:28 === E03 export checks
+Number of devices: 23375                   |Number of devices: 23375                   
+Number of nets: 12825                      |Number of nets: 12825                      
+Final result: Circuits match uniquely.
+DRC: TOTAL violations: 0  (drc/E03_main.lyrdb)
+antenna: TOTAL violations: 0  (drc_ant/E03_antenna.lyrdb)
+PADCHECKSDONE
+property errors in the report: 0
+122434 01:34:07 /foss/designs/pll_compact/tapeout_e03_c5/drc/E03_main.lyrdb
+163364 01:30:30 /foss/designs/pll_compact/tapeout_e03_c5/gds/E03.gds
+bed46098d1b8ee3ce151c6f7fad5e775  /foss/designs/pll_compact/tapeout_e03_c5/gds/E03.gds
+01:34:15 === fit with the pad cells
+padframe v9: block CV7 at (965, 1475)
+PR boundary: ['(0,0;705000,1110000)'] cell box: (0,0;705,1110)
+pin labels: 23; missing none; not expected none; more than once none
+pin shapes covered by the block's Metal2: 40 rectangles on 23 pins, not fully covered: none
+without a hand strap: 22 of 23 pins joined to their pads (expected 22); wrong: none; pins shorted together: none
+with the hand strap: 23 of 23 pins joined to their pads (expected 23); wrong: none; pins shorted together: none
+trial strap v_ctrl (Metal2, chip um): 937.12, 2582.50, 939.66, 2586.00
+trial strap v_ctrl (Metal2, chip um): 937.12, 2582.50, 968.00, 2584.50
+PADFIT: ALL OK
+DRC of block + pad cells:
+CUP.3                         580  CUP.3 : Minimum space of the metal (#{metal_name}) line used for bond 
+TOTAL violations: 580  (drc_fit/padfit_main.lyrdb)
+01:38:24
+PADBUILDDONE
+
+
+##### v9_checks.sh
+E03.gds bed46098d1b8ee3ce151c6f7fad5e775, PLL_C5.gds 6176fa64f5516c1bf420e79567089b3d
+=== fit tests that must fail
+PADFIT: PROBLEMS: ['connectivity without a hand strap', 'connectivity with the hand strap']
+with the hand strap: 23 of 23 pins joined to their pads (expected 23); wrong: none; pins shorted together: [['vss', 'vdd']]
+PADFIT: PROBLEMS: ['connectivity without a hand strap', 'connectivity with the hand strap']
+=== routing below the pin band, 28af651 -> v9 (routed layouts)
+changed area below the band outside glue_b (um2): {'M1': 0.0, 'M2': 0.0, 'M3': 0.0, 'M4': 0.0, 'M5': 0.0, 'Poly': 0.0, 'COMP': 0.0, 'FuseTop': 0.0}
+=== CUP.3 locations (block + pads)
+{('CUP.3', 'PADFIT'): 145, ('CUP.3', 'gf180mcu_fd_io__in_c'): 29, ('CUP.3', 'gf180mcu_fd_io__in_s'): 29, ('CUP.3', 'gf180mcu_fd_io__bi_t'): 29, ('CUP.3', 'Bondpad_5LM'): 58, ('CUP.3', 'Bondpad_5LM$1'): 58, ('CUP.3', 'Bondpad_5LM$2'): 58, ('CUP.3', 'Bondpad_5LM$3'): 58, ('CUP.3', 'Bondpad_5LM$4'): 58, ('CUP.3', 'Bondpad_5LM$5'): 58}
+items in the top cell below y 2860 (block edge 2585): 0
+=== paths
+VSS old: highest 36 mV average 20.0 mV -> 0.77 ohm to the pin (total current 26.0 mA)  | over limit: via1 5 via2 5 via3 10 via4 2  M1 22 M2 5 M3 11 M4 5 M5 7 
+VSS v9: highest 32 mV average 15.9 mV -> 0.61 ohm to the pin (total current 26.1 mA)  | over limit: via1 5 via2 5 via3 10 via4 2  M1 22 M2 8 M3 11 M4 4 M5 6 
+VSS: 60.0 of the pad terminals' 60.0 um land on the block's Metal2
+VDD old: highest 25 mV  | over limit: via1 2 via2 2 via3 2 via4 0  M1 12 M2 0 M3 1 M4 10 M5 5 
+VDD v9: highest 23 mV  | over limit: via1 2 via2 2 via3 2 via4 0  M1 12 M2 0 M3 0 M4 9 M5 4 
+VDD: 60.0 of the pad terminals' 60.0 um land on the block's Metal2
+ANT old: highest 12 mV average 11.8 mV -> 0.98 ohm to the pin (total current 12.0 mA)  | over limit: via1 48 via2 48 via3 48 via4 0  M1 0 M2 12 M3 0 M4 8 M5 0 
+ANT v9: highest 12 mV average 11.8 mV -> 0.98 ohm to the pin (total current 12.0 mA)  | over limit: via1 48 via2 48 via3 48 via4 0  M1 0 M2 11 M3 0 M4 8 M5 1 
+ANT: 20.2 of the pad fingers' 20.3 um land on the ANT Metal2; Metal2 is 45.0 um wide at the edge
+=== metal over its limit on the VSS / VDD pad connection (x < -480 or x > 25, y > 225)
+VSS    M2 (limit 0.67): 0.89  (-513.8,229.3)-(-512.0,230.6)  1.6
+VSS    M2 (limit 0.67): 0.85  (-509.5,229.1)-(-505.0,230.6)  5.0
+VSS    M2 (limit 0.67): 0.69  (-503.8,229.1)-(-503.0,229.8)  0.5
+=== RF extraction
+devices X: 499  R: 21664  C: 4876
+capacitance change 28af651 -> v9 (fF): {'PA_DRAIN': 1.634, 'D1': 0.0, 'RF_DRV1': 0.0, 'CORE_CLK': -0.0, 'VTUNE': 0.0, 'TAIL_BIAS': -0.0, 'VDD_VCO': 0.0, 'O1P': 0.0, 'O2P': 0.0, 'DOUBLER_K': 0.0, 'PRESCALED': 0.0, 'VCTRL': 0.0, 'DAC_M': 0.0, 'CP_IBIAS': 0.0, 'VDD': 31.646, 'VSS': 29.931} PA_DRAIN total 389.58
+v_tt50: VDD_VCO 2.42 V, chain supply 3.28 .. 3.30 V; ripple 19 19 18 19 mVpp; PA ground 543 mVpp; 2xCORE_CLK 2.434, output 2.431 GHz -> output FOLLOWS the VCO
+v_tt27: VDD_VCO 2.34 V, chain supply 3.28 .. 3.30 V; ripple 20 20 19 19 mVpp; PA ground 583 mVpp; 2xCORE_CLK 2.407, output 2.407 GHz -> output FOLLOWS the VCO
+v_ff-40: VDD_VCO 1.82 V, chain supply 3.27 .. 3.30 V; ripple 24 23 23 22 mVpp; PA ground 647 mVpp; 2xCORE_CLK 2.437, output 2.432 GHz -> output FOLLOWS the VCO
+v_ss50: VDD_VCO 2.93 V, chain supply 3.27 .. 3.30 V; ripple 31 24 25 23 mVpp; PA ground 552 mVpp; 2xCORE_CLK 2.407, output 2.414 GHz -> output FOLLOWS the VCO
+=== same VDD_VCO: 28af651 (f_*) and v9 (v_*)
+f_tt27_2.34: 2 x CORE_CLK 2.4028 GHz, output 2.4041 GHz (difference +1.2 MHz), carrier 468 mV; strongest other line 22.6 mV at 1.20 GHz (-26 dB)
+v_tt27: 2 x CORE_CLK 2.4024 GHz, output 2.4037 GHz (difference +1.2 MHz), carrier 468 mV; strongest other line 22.4 mV at 1.20 GHz (-26 dB)
+f_ff-40_1.82: 2 x CORE_CLK 2.4329 GHz, output 2.4325 GHz (difference -0.4 MHz), carrier 551 mV; strongest other line 13.5 mV at 1.22 GHz (-32 dB)
+v_ff-40: 2 x CORE_CLK 2.4327 GHz, output 2.4323 GHz (difference -0.4 MHz), carrier 552 mV; strongest other line 13.6 mV at 1.22 GHz (-32 dB)
+f_tt50_2.42: 2 x CORE_CLK 2.4299 GHz, output 2.4311 GHz (difference +1.3 MHz), carrier 434 mV; strongest other line 25.2 mV at 1.22 GHz (-25 dB)
+v_tt50: 2 x CORE_CLK 2.4295 GHz, output 2.4308 GHz (difference +1.3 MHz), carrier 435 mV; strongest other line 25.1 mV at 1.22 GHz (-25 dB)
+f_ss50_2.93: 2 x CORE_CLK 2.3993 GHz, output 2.4024 GHz (difference +3.1 MHz), carrier 344 mV; strongest other line 80.5 mV at 1.21 GHz (-13 dB)
+v_ss50: 2 x CORE_CLK 2.3993 GHz, output 2.4024 GHz (difference +3.2 MHz), carrier 343 mV; strongest other line 80.8 mV at 1.21 GHz (-13 dB)
+V9CHECKSDONE
+
