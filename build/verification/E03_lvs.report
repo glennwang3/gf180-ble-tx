@@ -129,31 +129,33 @@ Flattening unmatched subcell E03_VCO_REG_L in circuit E03 (1)(1 instance)
 Flattening unmatched subcell E03_PLL_LF_L10 in circuit E03 (1)(1 instance)
 Flattening unmatched subcell E03_RF_CHAIN_PA in circuit E03 (1)(1 instance)
 Flattening unmatched subcell E03_PLL_BIAS in circuit E03 (1)(1 instance)
-Flattening unmatched subcell E03_DACR in circuit E03 (1)(1 instance)
+Flattening unmatched subcell E03_DACR2 in circuit E03 (1)(1 instance)
 Flattening unmatched subcell E03_VTN in circuit E03 (1)(1 instance)
 Flattening unmatched subcell E03_VCR in circuit E03 (1)(1 instance)
 Flattening unmatched subcell E03_DECAP_100P in circuit E03 (1)(1 instance)
+Flattening unmatched subcell E03_TRKDAC in circuit E03 (1)(1 instance)
+Flattening unmatched subcell E03_TRKSEN in circuit E03 (1)(1 instance)
 
-Class E03 (0):  Merged 1865 parallel devices.
-Class E03 (0):  Merged 109 series devices.
-Class E03 (1):  Merged 1865 parallel devices.
-Class E03 (1):  Merged 109 series devices.
+Class E03 (0):  Merged 1910 parallel devices.
+Class E03 (0):  Merged 123 series devices.
+Class E03 (1):  Merged 1910 parallel devices.
+Class E03 (1):  Merged 123 series devices.
 Subcircuit summary:
 Circuit 1: E03                             |Circuit 2: E03                             
 -------------------------------------------|-------------------------------------------
 nfet_05v0 (12149->11514)                   |nfet_05v0 (12149->11514)                   
 pfet_05v0 (12277->11518)                   |pfet_05v0 (12277->11518)                   
-nfet_03v3 (166->135)                       |nfet_03v3 (166->135)                       
-cap_nmos_03v3 (344->14)                    |cap_nmos_03v3 (344->14)                    
-pfet_03v3 (177->112)                       |pfet_03v3 (177->112)                       
-ppolyf_u_1k (145->41)                      |ppolyf_u_1k (145->41)                      
+nfet_03v3 (198->158)                       |nfet_03v3 (198->158)                       
+cap_nmos_03v3 (346->16)                    |cap_nmos_03v3 (346->16)                    
+pfet_03v3 (234->133)                       |pfet_03v3 (234->133)                       
+ppolyf_u_1k (162->44)                      |ppolyf_u_1k (162->44)                      
 diode_pd2nw_06v0 (21->14)                  |diode_pd2nw_06v0 (21->14)                  
 diode_nd2ps_06v0 (21->14)                  |diode_nd2ps_06v0 (21->14)                  
-cap_mim_2f0_m4m5_noshield (39->9)          |cap_mim_2f0_m4m5_noshield (39->9)          
+cap_mim_2f0_m4m5_noshield (40->10)         |cap_mim_2f0_m4m5_noshield (40->10)         
 ppolyf_u (8->2)                            |ppolyf_u (8->2)                            
 sc_diode (2)                               |sc_diode (2)                               
-Number of devices: 23375                   |Number of devices: 23375                   
-Number of nets: 12825                      |Number of nets: 12825                      
+Number of devices: 23425                   |Number of devices: 23425                   
+Number of nets: 12850                      |Number of nets: 12850                      
 ---------------------------------------------------------------------------------------
 Resolving symmetries by property value.
 Resolving symmetries by pin name.

@@ -2,6 +2,10 @@
 
 Final chip block for the Chipathon 2026 GF180MCU shuttle, team E03: block **`CV7`** (705 × 1110 µm) of the Chip 13 padring floorplan **v9**, pads N07–N13, with `v_ctrl` on the borrowed pad N06.
 
+**2026-12-02: the VTUNE DAC's full scale now follows VDD_VCO** (`E03_TRKDAC`, `E03_TRKSEN`, `E03_DACR2`; open issue 3).
+The layout is the previous one (791335c) with only this change; the checks below were repeated on it. **The corner
+sign-off in `sim/signoff/` and `docs/signoff_record.md` was run on 791335c and has not been repeated on this layout.**
+
 | Item | Value |
 |---|---|
 | Process / PDK | **gf180mcuD** (open_pdks 1.0.575-2-g7b70722) |
@@ -231,9 +235,11 @@ connections at the block's pins) for new RF runs.
 | `E03_PLL_BIAS` | Charge-pump current and TAIL_BIAS |
 | `E03_PLL_LF_L10` | Stacked loop filter, Rz 440 kΩ, C2 143.6 pF, C1 10 pF |
 | `E03_ble_tx_uart` | BLE modulator with the one-pin UART (8 MHz clock) |
-| `E03_e03_glue_a` | 1 MHz reference (clk / 8), VTUNE DAC drivers, pad ties |
+| `E03_e03_glue_a` | 1 MHz reference (clk / 8), VTUNE DAC data buffers (into `E03_TRKDAC`), pad ties |
 | `E03_e03_glue_b` | Divider channel (cfg = 17: 2402 MHz, BLE channel 37), prescaler-output inverter, `clk_fdbk` buffer, ties and `IE` = not `OE`, PFD feedback mux with the reset strap latch |
-| `E03_DACR`, `E03_VTN` | VTUNE DAC resistor network and VTUNE node |
+| `E03_DACR2`, `E03_VTN` | VTUNE DAC: R-2R ladder and attenuator (RM 3.2 ∥ 3.2 µm), VTUNE node |
+| `E03_TRKDAC` | The 9 ladder drivers (3.3 V inverter, then an inverter supplied from VREF) and the buffer that makes VREF follow VDD_VCO: NMOS-input amplifier, 5 × 8 µm PMOS output, Miller 22 × 22 µm MIM-B + 5 µm resistor, 32 × 32 µm output capacitor. 161 × 39 µm, east of `glue_a` |
+| `E03_TRKSEN` | The buffer's input filter (10 × 20 µm `ppolyf_u_1k`, 22 × 22 µm `cap_nmos_03v3`) beside the VDD_VCO strap, so the long wire to `E03_TRKDAC` carries the filtered node, not VDD_VCO |
 | `E03_VCR` | 100 kΩ from VTUNE to the `v_ctrl` pin |
 | `E03_DECAP_100P` | `vdd`–`vss` decoupling for the PA driver chain: 101.8 pF at 3.3 V (38.4 pF MIM-B on top of 63.4 pF `cap_nmos_03v3`), 191 × 122 µm, below the regulator (open issue 9) |
 
@@ -243,10 +249,11 @@ connections at the block's pins) for new RF runs.
 |---|---|
 | DRC, KLayout, variant D, deep: October 2025 rules and current rules (`0df548b2`) | 0 layout errors with both. Fill and density are left to the organizers |
 | Antenna, variant D, both rule versions | 0 |
-| LVS: flat magic extraction (`layout/lm5/tech/gf180mcuD_sk.tech`) vs `spice/`, netgen | Circuits match uniquely, 23,375 devices, 12,825 nets. **With the PDK's own magic tech file LVS fails on the two Schottky diodes** ([why, and the patch](../docs/integration_notes.md#lvs-schottky-diodes)) |
+| LVS: flat magic extraction (`layout/lm5/tech/gf180mcuD_sk.tech`) vs `spice/`, netgen | Circuits match uniquely, 23,425 devices, 12,850 nets, no property errors. **With the PDK's own magic tech file LVS fails on the two Schottky diodes** ([why, and the patch](../docs/integration_notes.md#lvs-schottky-diodes)) |
 | Salicide shorts (touching n+ / p+ diffusion; `verification/buttedchk.py`) | None. `verification/buttedtest.py` tests the check on five layouts with known answers |
 | 6LM-only layers (MetalTop 53/0, Via5 82/0) | 0 shapes |
-| Blocks (VCO, regulator, loop filter, chain + PA, TS_PFD, DAC cells) | DRC 0 (variant D) and LVS unique each |
+| Blocks (VCO, regulator, loop filter, chain + PA, TS_PFD, DAC cells incl. `E03_TRKDAC`, `E03_TRKSEN`, `E03_DACR2`) | DRC 0 (variant D) and LVS unique each |
+| Tracking-DAC change against 791335c (`layout/trk/xor_check.py`) | Every changed shape lies in the new cells, the DAC data-wire channel, the two attenuator strips and the new routes; pad-fit check OK |
 | `ble_tx_uart` static timing at the chip's 3.3 V (`sim/sta_uart/sta33.sh`; signed off at 4.5–5.5 V) | setup ≥ +88.6 ns, hold ≥ +0.40 ns at SS/125 3.0 V, SS/−40 3.0 V, TT 3.3 V, FF/−40 3.6 V, FF/125 3.6 V; only 3 ns-limit slew flags at SS/125 3.0 V (worst 4.66 ns, library limit 15.6 ns) |
 | Density | Metal2..Metal5 < 30 % of the block; chip-level fill is expected from the integration flow |
 
@@ -316,7 +323,13 @@ settles at a lower VCTRL with nearly the same dynamics.
    TT/50 replaces TT/125 as well, so no corner is hotter than 50 °C; the new runs are not done yet.
    Outside issue 9, the SS/85 results in this README are older and use earlier layouts.
 2. **Harmonics need an off-chip low-pass** (H2 about −26 dBc, H3 −30 to −36 dBc without one).
-3. **GFSK deviation depends on the corner.** The DAC full scale needs a per-chip calibration.
+3. **GFSK deviation depends on the corner.** On 791335c the modulation index was 0.597 at FF/−40 and 0.366 at SS/50
+   (limits 0.45–0.55), mostly because the VCO's MHz/V falls as VDD_VCO rises; no fixed-step DAC fits both. This layout
+   makes the DAC full scale follow VDD_VCO (`E03_TRKDAC`). With the extracted DAC partition, the data runs' codes and
+   VDD_VCO held at each corner's channel-37 value (`sim/signoff/trkpex.py`): **0.480 at FF/−40, 0.507 at SS/50**,
+   TT/27 and TT/50 about 0.50–0.52 (rough: their RF response is not an accepted value), df2/df1 0.92, all bits decoded.
+   VTUNE before the packet is unchanged (within 0.8 mV). **Not yet confirmed by a full RF data run or the corner sign-off
+   on this layout.**
 4. **FF cycle slip** seen once in the earlier 6-metal FF closed loop. It has not been re-run on this layout.
 5. **Lock time.** With the on-chip reference the TT loop settles on a ~50 µs tail (±50 kHz projected at ~365 µs
    from a 1.60 V precharge). A cold start takes longer, because the
@@ -375,7 +388,7 @@ settles at a lower VCTRL with nearly the same dynamics.
 |---|---|
 | `gds/A01_topcell.gds` | Tapeout GDS (self-contained, 0/0 frame) |
 | `spice/` | LVS reference used by the root `lvs_config.json` |
-| `layout/` | Build, route, check and export scripts. `lm.py` holds the stack settings (gf180mcuD, 5LM, variant D, magic tech); `route5.py` is the 5LM top-level router; `export_e03.py` writes the tapeout folder; `lm5/` holds the 5LM tech, check scripts, block netlists and pin table |
+| `layout/` | Build, route, check and export scripts. `lm.py` holds the stack settings (gf180mcuD, 5LM, variant D, magic tech); `route5.py` is the 5LM top-level router; `export_e03.py` writes the tapeout folder; `lm5/` holds the 5LM tech, check scripts, block netlists and pin table; `trk/` holds the tracking-DAC cells and the edit of the 791335c layout |
 | `pex/` | gf180mcuD RC extractions of the 5LM layout: `RF_PART` (VCO, chain + PA, prescaler, regulator, bias + routing) and `LOOP_PART` (TS_PFD, charge pump, bias, regulator, loop filter, glue_a, glue_b + routing) |
 | `macros/glue/` | glue_a / glue_b RTL, LibreLane configs and hardened GDS / LEF / netlists |
 | `sim/` | `chip5/` pins-only full chip, `tx_tt/` RF corners, `lock/` lock and cold start, `sta_uart/` UART timing at 3.3 V, `bars/` RF runs with the board at the pins: inductance and bond wires (`tt27_*`, layout 4ca4131), decoupling capacitor (`decap_*_results.txt`), `signoff/` corner tests that passed on the earlier layout 3d9ad43 (Monte Carlo, settled tuning, data, DC), and what did not |
@@ -397,6 +410,10 @@ python3 ../pfd/build_pfd.py
 (cd ../glue/glue_b && librelane --manual-pdk --pdk gf180mcuD --run-tag r3 config.json)   # glue_b: strap, IE = not OE
 lm5/iter5.sh       # FLOOR=c2 PFD_VARIANT=ts LF_VARIANT=c10: route5.py, slim_cut5.py, power_fix5.py, supply_fix5.py, decap_fix5.py + DRC (+ LVS with ITER_LVS=1)
 lm5/export5.sh     # tapeout folder (gds/, spice/, lvs_config.json) + LVS, DRC and antenna (variant D)
+# tracking DAC (2026-12-02), an edit of that layout (eco_trk.py reads it from lm5/backup_main_791335c):
+python3 trk/build_trk.py; python3 trk/build_dacr2.py    # TRKDAC + TRKSEN, DACR2 (+ trk/check_cell.sh <cell>: DRC + LVS)
+python3 trk/eco_trk.py; bash trk/check_full.sh          # trk/out/PLL_C5.gds + full DRC / LVS (trk/lvs_trk.py)
+bash trk/export_trk.sh                                  # tapeout_e03_trk: E03 + LVS, DRC, antenna, pad fit
 ```
 
 Earlier integrations on the 6-metal stack (superseded, not for this shuttle) are in the git history: commits

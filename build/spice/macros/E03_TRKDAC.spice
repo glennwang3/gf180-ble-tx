@@ -1,0 +1,101 @@
+* E03_TRKDAC: LVS reference of GDS cell E03_TRKDAC (from TRKDAC.spice, subckt TRKDAC)
+.subckt E03_TRKDAC DIN0 DIN1 DIN2 DIN3 DIN4 DIN5 DIN6 DIN7 DIN8 DOUT0 DOUT1 DOUT2 DOUT3 DOUT4 DOUT5 DOUT6 DOUT7 DOUT8 INF VDD VSS
+XN1_0 A0 DIN0 VSS VSS nfet_03v3 w=0.5u l=0.28u
+XP1_0 A0 DIN0 VDD VDD pfet_03v3 w=1.5u l=0.28u
+XN2_0_0 DOUT0 A0 VSS VSS nfet_03v3 w=2u l=0.28u
+XN2_0_1 DOUT0 A0 VSS VSS nfet_03v3 w=2u l=0.28u
+XP2_0_0 DOUT0 A0 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_0_1 DOUT0 A0 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_0_2 DOUT0 A0 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_0_3 DOUT0 A0 VREF VREF pfet_03v3 w=4u l=0.28u
+XN1_1 A1 DIN1 VSS VSS nfet_03v3 w=0.5u l=0.28u
+XP1_1 A1 DIN1 VDD VDD pfet_03v3 w=1.5u l=0.28u
+XN2_1_0 DOUT1 A1 VSS VSS nfet_03v3 w=2u l=0.28u
+XN2_1_1 DOUT1 A1 VSS VSS nfet_03v3 w=2u l=0.28u
+XP2_1_0 DOUT1 A1 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_1_1 DOUT1 A1 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_1_2 DOUT1 A1 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_1_3 DOUT1 A1 VREF VREF pfet_03v3 w=4u l=0.28u
+XN1_2 A2 DIN2 VSS VSS nfet_03v3 w=0.5u l=0.28u
+XP1_2 A2 DIN2 VDD VDD pfet_03v3 w=1.5u l=0.28u
+XN2_2_0 DOUT2 A2 VSS VSS nfet_03v3 w=2u l=0.28u
+XN2_2_1 DOUT2 A2 VSS VSS nfet_03v3 w=2u l=0.28u
+XP2_2_0 DOUT2 A2 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_2_1 DOUT2 A2 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_2_2 DOUT2 A2 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_2_3 DOUT2 A2 VREF VREF pfet_03v3 w=4u l=0.28u
+XN1_3 A3 DIN3 VSS VSS nfet_03v3 w=0.5u l=0.28u
+XP1_3 A3 DIN3 VDD VDD pfet_03v3 w=1.5u l=0.28u
+XN2_3_0 DOUT3 A3 VSS VSS nfet_03v3 w=2u l=0.28u
+XN2_3_1 DOUT3 A3 VSS VSS nfet_03v3 w=2u l=0.28u
+XP2_3_0 DOUT3 A3 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_3_1 DOUT3 A3 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_3_2 DOUT3 A3 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_3_3 DOUT3 A3 VREF VREF pfet_03v3 w=4u l=0.28u
+XN1_4 A4 DIN4 VSS VSS nfet_03v3 w=0.5u l=0.28u
+XP1_4 A4 DIN4 VDD VDD pfet_03v3 w=1.5u l=0.28u
+XN2_4_0 DOUT4 A4 VSS VSS nfet_03v3 w=2u l=0.28u
+XN2_4_1 DOUT4 A4 VSS VSS nfet_03v3 w=2u l=0.28u
+XP2_4_0 DOUT4 A4 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_4_1 DOUT4 A4 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_4_2 DOUT4 A4 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_4_3 DOUT4 A4 VREF VREF pfet_03v3 w=4u l=0.28u
+XN1_5 A5 DIN5 VSS VSS nfet_03v3 w=0.5u l=0.28u
+XP1_5 A5 DIN5 VDD VDD pfet_03v3 w=1.5u l=0.28u
+XN2_5_0 DOUT5 A5 VSS VSS nfet_03v3 w=2u l=0.28u
+XN2_5_1 DOUT5 A5 VSS VSS nfet_03v3 w=2u l=0.28u
+XP2_5_0 DOUT5 A5 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_5_1 DOUT5 A5 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_5_2 DOUT5 A5 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_5_3 DOUT5 A5 VREF VREF pfet_03v3 w=4u l=0.28u
+XN1_6 A6 DIN6 VSS VSS nfet_03v3 w=0.5u l=0.28u
+XP1_6 A6 DIN6 VDD VDD pfet_03v3 w=1.5u l=0.28u
+XN2_6_0 DOUT6 A6 VSS VSS nfet_03v3 w=2u l=0.28u
+XN2_6_1 DOUT6 A6 VSS VSS nfet_03v3 w=2u l=0.28u
+XP2_6_0 DOUT6 A6 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_6_1 DOUT6 A6 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_6_2 DOUT6 A6 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_6_3 DOUT6 A6 VREF VREF pfet_03v3 w=4u l=0.28u
+XN1_7 A7 DIN7 VSS VSS nfet_03v3 w=0.5u l=0.28u
+XP1_7 A7 DIN7 VDD VDD pfet_03v3 w=1.5u l=0.28u
+XN2_7_0 DOUT7 A7 VSS VSS nfet_03v3 w=2u l=0.28u
+XN2_7_1 DOUT7 A7 VSS VSS nfet_03v3 w=2u l=0.28u
+XP2_7_0 DOUT7 A7 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_7_1 DOUT7 A7 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_7_2 DOUT7 A7 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_7_3 DOUT7 A7 VREF VREF pfet_03v3 w=4u l=0.28u
+XN1_8 A8 DIN8 VSS VSS nfet_03v3 w=0.5u l=0.28u
+XP1_8 A8 DIN8 VDD VDD pfet_03v3 w=1.5u l=0.28u
+XN2_8_0 DOUT8 A8 VSS VSS nfet_03v3 w=2u l=0.28u
+XN2_8_1 DOUT8 A8 VSS VSS nfet_03v3 w=2u l=0.28u
+XP2_8_0 DOUT8 A8 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_8_1 DOUT8 A8 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_8_2 DOUT8 A8 VREF VREF pfet_03v3 w=4u l=0.28u
+XP2_8_3 DOUT8 A8 VREF VREF pfet_03v3 w=4u l=0.28u
+XMB_0 NB NB VSS VSS nfet_03v3 w=2u l=1u
+XMT_0 T NB VSS VSS nfet_03v3 w=4u l=1u
+XM1_0 G INF T VSS nfet_03v3 w=4u l=0.5u
+XM2_0 X VREF T VSS nfet_03v3 w=4u l=0.5u
+XMS_0 VREF NB VSS VSS nfet_03v3 w=4u l=1u
+XM3_0 X X VDD VDD pfet_03v3 w=4u l=0.5u
+XM4_0 G X VDD VDD pfet_03v3 w=4u l=0.5u
+XMP_0 VREF G VDD VDD pfet_03v3 w=4u l=0.28u
+XMP_1 VREF G VDD VDD pfet_03v3 w=4u l=0.28u
+XMP_2 VREF G VDD VDD pfet_03v3 w=4u l=0.28u
+XMP_3 VREF G VDD VDD pfet_03v3 w=4u l=0.28u
+XMP_4 VREF G VDD VDD pfet_03v3 w=4u l=0.28u
+XMP_5 VREF G VDD VDD pfet_03v3 w=4u l=0.28u
+XMP_6 VREF G VDD VDD pfet_03v3 w=4u l=0.28u
+XMP_7 VREF G VDD VDD pfet_03v3 w=4u l=0.28u
+XMP_8 VREF G VDD VDD pfet_03v3 w=4u l=0.28u
+XMP_9 VREF G VDD VDD pfet_03v3 w=4u l=0.28u
+XRBA_0 VDD RBA_n1 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRBA_1 RBA_n1 RBA_n2 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRBA_2 RBA_n2 B3 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRBB_0 B3 RBB_n1 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRBB_1 RBB_n1 RBB_n2 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRBB_2 RBB_n2 NB VSS ppolyf_u_1k r_width=1u r_length=20u
+XRZ_0 Z G VSS ppolyf_u_1k r_width=1u r_length=5u
+XCL VREF VSS cap_nmos_03v3 c_width=32u c_length=32u
+XCC_0 Z VREF cap_mim_2f0_m4m5_noshield c_width=22u c_length=22u
+.ends E03_TRKDAC

@@ -1,0 +1,14 @@
+* E03_TRKSEN: LVS reference of GDS cell E03_TRKSEN (from TRKSEN.spice, subckt TRKSEN)
+.subckt E03_TRKSEN VSEN INF VSS
+XRF_0 VSEN RF_n1 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRF_1 RF_n1 RF_n2 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRF_2 RF_n2 RF_n3 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRF_3 RF_n3 RF_n4 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRF_4 RF_n4 RF_n5 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRF_5 RF_n5 RF_n6 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRF_6 RF_n6 RF_n7 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRF_7 RF_n7 RF_n8 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRF_8 RF_n8 RF_n9 VSS ppolyf_u_1k r_width=1u r_length=20u
+XRF_9 RF_n9 INF VSS ppolyf_u_1k r_width=1u r_length=20u
+XCF INF VSS cap_nmos_03v3 c_width=22u c_length=22u
+.ends E03_TRKSEN

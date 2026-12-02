@@ -1,0 +1,22 @@
+Tracking DAC, post-layout DAC partition (layout/trk/extract_trk.py dac: glue_a, E03_TRKDAC, E03_TRKSEN, E03_DACR2,
+E03_VTN + all top-level routing), data codes of bits 01010011, VDD_VCO held at each corner's channel-37 value, 3.3 V
+ideal; MOS capacitors as moscap_series.py's cap_nmos_s (same C(V) as the PDK model, which stalls on this deck).
+NOT sign-off: no full RF data run on this layout yet.  python3 trkpex.py <corner>; trkcur.py for the VDD_VCO current.
+Limits set before the runs: index 0.45 .. 0.55, df2/df1 >= 0.8, all 8 bits decoded.
+RF response at DAC_M (MHz/V): FF/-40 9.854 and SS/50 6.764 from their finished data runs on 791335c; TT/27 and TT/50
+only rough values (their RF check missed its limit), shown with and without the 2.6 % they read high.
+
+ff-40  9.854 MHz/V: index 0.480, df2/df1 0.92, 2.016 kHz per code, bits OK  inside the limits
+ff-40  DAC_M 204.6 uV per code (as built 253.8); VTUNE before the packet 1.2155 V (as built 1.2156)
+ss50   6.764 MHz/V: index 0.507, df2/df1 0.92, 2.130 kHz per code, bits OK  inside the limits
+ss50   DAC_M 314.9 uV per code (as built 230.2); VTUNE before the packet 1.2017 V (as built 1.2009)
+tt27   8.508 MHz/V: index 0.515, df2/df1 0.92, 2.165 kHz per code, bits OK  inside the limits   ROUGH
+tt27   8.292 MHz/V: index 0.502, df2/df1 0.92, 2.110 kHz per code, bits OK  inside the limits   ROUGH
+tt27   DAC_M 254.5 uV per code (as built 236.3); VTUNE before the packet 1.2050 V (as built 1.2046)
+tt50   8.294 MHz/V: index 0.513, df2/df1 0.92, 2.155 kHz per code, bits OK  inside the limits   ROUGH
+tt50   8.084 MHz/V: index 0.500, df2/df1 0.92, 2.100 kHz per code, bits OK  inside the limits   ROUGH
+tt50   DAC_M 259.7 uV per code; VTUNE before the packet 1.2036 V
+
+Current from VDD_VCO (trkcur.py): slow part (mean per 125 ns code slot) changes by 0.52 / 0.43 / 0.49 / 0.51 nA at
+FF/-40 / SS/50 / TT/27 / TT/50 (buffer design limit 2.4 nA); fast spikes up to 184 nA but at most 0.03 fC per slot
+(under 7 uV on the regulator's 4.3 pF output capacitor alone).
