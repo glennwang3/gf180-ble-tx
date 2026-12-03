@@ -10,11 +10,11 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 |---|---|
 | Project | BLE 4.0 LE Transmitter, team E03 (Brown University Group 3) |
 | Tapeout / shuttle | SSCS Chipathon 2026, Chip 13 (GF180MCU) |
-| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (5,967,860 bytes). Layout: commit 791335c |
-| SHA-256 | `aa8a655e771ed303b0deba5869298803f08778f35f3ebcc4de9c022520147506` |
-| MD5 | `95239193888e19b2ca8b9eadff6df4c5` |
+| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (6,233,210 bytes). Layout: tracking DAC in the `EV2` frame (2026-12-03) |
+| SHA-256 | `22419e5058a59a9522e3531798120e3432a94b4eaaae54824fe8de54e4d89e63` |
+| MD5 | `8bb40adaf0a98991864d1acec3598d51` |
 | Top cell | `E03` (236 cells, database unit 0.001 µm, no undefined cells) |
-| Size | 705 × 1110 µm (`CV7`), PR boundary on 0/0 |
+| Size | 1005 × 605 µm (`EV2`), PR boundary on 0/0 |
 | GF180MCU option | `gf180mcuD`, KLayout DRC variant D |
 | Metal stack / top metal | 5 metals / 11 kÅ Metal5 |
 | MIM option | B (between Metal4 and Metal5) |
@@ -37,7 +37,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Antenna clean | Done: 0 errors with both rule versions |
 | Density and fill | **Organizers.** The block has no fill, so these rules are not met by the block alone |
 | Appendix B (rules not coded) | **Not reviewed** |
-| ESD for every pad | **Not reviewed as a whole.** All pads are GF I/O cells. `v_ctrl` has 100 kΩ in series. N06's supply rails depend on how [its pad is integrated](integration_notes.md#block-table-entry) |
+| ESD for every pad | **Not reviewed as a whole.** All pads are GF I/O cells. `v_ctrl` has 100 kΩ in series |
 | Electromigration and current | Checked with average-current limits. **Some metal is over them**, including `ANT` ([details](../build/README.md#power-ground-and-pa-wiring)) |
 | Post-layout simulation | **Not finished.** Only 15 ns channel-37 runs at four corners on this layout. Settled RF, power-up, mismatch, lock and data transmission are still to come |
 | Package, pad and bond map | **Organizers** (package) |
@@ -106,7 +106,6 @@ The extracted layout has these devices, counted before parallel ones are merged.
 
 **Organizers / Chip 13 integrator** (see [`integration_notes.md`](integration_notes.md))
 
-1. Use `CV7`, not `EV2`, for E03.
-2. Draw the `v_ctrl` strap to N06, and decide which supply N06's rails use.
-3. Add fill, then run DRC, antenna, density and LVS on the whole chip.
-4. Package and pin numbers.
+1. Place E03 as `EV2` (pads N07–N14, `info.yaml` order).
+2. Add fill, then run DRC, antenna, density and LVS on the whole chip.
+3. Package and pin numbers.

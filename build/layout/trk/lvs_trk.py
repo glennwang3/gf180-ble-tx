@@ -12,7 +12,7 @@ import shutil
 import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 L = os.path.dirname(HERE)
-OUTD = os.path.join(HERE, "out")
+OUTD = os.environ.get("TRK_OUT", os.path.join(HERE, "out"))
 sys.path.insert(0, L)
 sys.path.insert(0, HERE)
 for _k, _v in (("FLOOR", "c2"), ("PFD_VARIANT", "ts"), ("LF_VARIANT", "c10"), ("PADFRAME", "v9")):
@@ -23,7 +23,7 @@ import eco_trk as E  # noqa: E402
 BT = LT.BT
 
 # pins json: the 791335c one without the old DAC data landings (their M5 points no longer carry those nets)
-pj = json.load(open(os.path.join(L, "lm5", "backup_main_791335c", "pins_c5.json")))
+pj = json.load(open(os.path.join(os.environ.get("TRK_BASE", os.path.join(L, "lm5", "backup_main_791335c")), "pins_c5.json")))
 pj["land"] = [t for t in pj["land"] if not t[0].startswith("DAC_D")]
 json.dump(pj, open(os.path.join(OUTD, BT.PINS_JSON), "w"), indent=1)
 LT.DIRJ = OUTD

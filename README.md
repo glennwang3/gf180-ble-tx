@@ -13,7 +13,7 @@ UART and produces a signed GFSK modulation word for the DAC.
 
 The tapeout top cell, `E03` (Chipathon 2026 team E03), is in [build/](build/README.md)
 as `build/gds/A01_topcell.gds`, on **gf180mcuD** with the shuttle's 5-metal stack (MIM-B on Metal4/Metal5). It is
-the 705 × 1110 µm block `CV7` of the Chip 13 padring floorplan v9 (pads N07–N13, and N06 by a hand strap), with eight pins. It holds the PLL with the low-cap Schottky-doubler VCO,
+the 1005 × 605 µm block `EV2` of the organizers' padframe template (pads N07–N14), with eight pins. It holds the PLL with the low-cap Schottky-doubler VCO,
 the VCO supply regulator, on-chip bias, the loop filter, the on-chip 1 MHz reference and channel select, the VTUNE
 DAC, an RF buffer chain with the PA device, and the UART/modulator. The PLL block layouts are in
 [analog/pll_blocks/](analog/pll_blocks/README.md). See [docs/plan.md](docs/plan.md) for the original project plan.
@@ -23,7 +23,7 @@ DAC, an RF buffer chain with the PA device, and the UART/modulator. The PLL bloc
 | Document | Contents |
 |---|---|
 | [docs/signoff_record.md](docs/signoff_record.md) | Checksums, versions, check results, device list and open items. **E03 is not signed off yet** |
-| [docs/integration_notes.md](docs/integration_notes.md) | For the Chip 13 integrator: block `CV7`, pads, the `v_ctrl` strap, the LVS fix and currents |
+| [docs/integration_notes.md](docs/integration_notes.md) | For the Chip 13 integrator: block `EV2`, pads, the LVS fix and currents |
 | [docs/reproduce.md](docs/reproduce.md) | How to repeat the chip checks from a clone (`scripts/verify_e03.sh`) |
 | [docs/test_plan.md](docs/test_plan.md) | Chip test plan. Its tools are in [test/](test/README.md) |
 | [build/README.md](build/README.md) | Design, pins, results and known issues |
@@ -81,8 +81,8 @@ block has a GDS and an extracted SPICE netlist. Details are in
 
 - **Process:** gf180mcuD, five metals (Metal1..Metal5, 11 kÅ top metal), MIM-B between Metal4 and Metal5, KLayout DRC
   variant D. There is no MetalTop or Via5.
-- **Frame:** a 0/0 layer rectangle covers (0, 0)..(705, 1110) µm (`CV7`). Every pin on N07–N13 sits on its pad cell's
-  Metal2 terminal. `v_ctrl` needs a hand-drawn strap to N06. All other cells carry the `E03_` prefix.
+- **Frame:** a 0/0 layer rectangle covers (0, 0)..(1005, 605) µm (`EV2`). Every pin on N07–N14 sits on its pad cell's
+  Metal2 terminal. All other cells carry the `E03_` prefix.
 - **Pins:** the `info.yaml` pins (`vdd`, `vss`, `reset_n`, `clk`, `clk_fdbk`, `v_ctrl`, `Tx`, `ANT`) and the pad
   control ties, all on the top edge. `v_ctrl` carries VTUNE through 100 kΩ. `clk_fdbk` selects the phase
   detector's feedback when `reset_n` rises: low or open = the on-chip divider (the pin then outputs the 1 MHz

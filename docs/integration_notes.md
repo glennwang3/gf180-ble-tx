@@ -5,66 +5,32 @@ For the people who integrate Chip 13. The chip file is `build/gds/A01_topcell.gd
 
 ## Needs action
 
-1. **The block is `CV7`, not `EV2`.** E03 is drawn for the Chip 13 padring floorplan v9: 705 × 1110 µm, lower-left corner at
-   chip (965, 1475) µm, with pads N07–N13 and `v_ctrl` on N06. `blocks.data` has no `CV7`, and the public floorplan
-   (`floorplan-chipathon2026.json`, 2026-11-30) still places E03 as `EV2` (1005 × 605 µm, pads N07–N14). In `EV2`,
-   `v_ctrl`, `Tx`, `ANT` and `vdd` would be on the wrong pads, and the block would not fit.
-2. **`v_ctrl` needs a strap** from the block's top-left corner to pad N06, drawn by hand ([below](#v_ctrl-strap)).
-3. **LVS needs a magic tech fix for the two Schottky diodes** ([below](#lvs-schottky-diodes)). With the PDK's own tech file
+1. **The block is `EV2`** (changed on 2026-12-03 to follow the organizers' DEF template and floorplan): 1005 × 605 µm,
+   lower-left corner at chip (965, 1980) µm, pads N07–N14 in `info.yaml` order. The organizers' tools pick `EV2` for
+   this PR boundary automatically, and every pin sits on its pad terminal, so no hand routing is needed. Earlier
+   versions drawn for the v9 floorplan (`CV7`, `v_ctrl` strapped to N06) are superseded.
+2. **LVS needs a magic tech fix for the two Schottky diodes** ([below](#lvs-schottky-diodes)). With the PDK's own tech file
    (open_pdks 7b70722e), LVS fails on these diodes only.
-
-## Block-table entry
-
-These follow the rules in `block_data.py` and `ChatGPT_spec.md` (branch `agent/project-padframe-makefile`, commit bdabf48).
-They were checked by hand, not with the integration tools. Columns are separated by tabs.
-
-| | Option A | Option B |
-|---|---|---|
-| Blocks | `CV7` | `CV7` |
-| Pin order | `N07-N10,N06-N06,N11-N13` | `N06-N13` |
-| Placement | `965, 1475` | `965, 1475` |
-| Pin count | 8 | 8 |
-| width / height / Area | 705 / 1110 / 782,550 | 705 / 1110 / 782,550 |
-| `info.yaml` | as it is now | `v_ctrl` moved to the first place |
-| Break cell west of the project | between N06 and N07 | between N05 and N06 |
-| N06's supply rails | not E03's | E03's `vdd` / `vss` |
-
-- The PR boundary is exactly 705 × 1110 µm, so the tools would pick `CV7` automatically.
-- Both options put every signal on its v9 pad.
-- **With option A, check N06's ESD rails.** A13 uses W12–N03, so its break is between N03 and N04. N04–N06 would then
-  be a section with no `dvdd` pad, and the `DVDD` rail of N06 (`v_ctrl`) would float.
-- **Option B avoids that**, but it changes `info.yaml`, so the DEF has to be generated again. Agree on it with the
-  team first.
-- A13 does not use N04–N06 (14 of its 17 pads are used), but the `v_ctrl` strap crosses the top edge of its area.
 
 ## Pins
 
-All pins are on the block's top edge (y = 1110 µm), on Metal2, directly on the pad cells' terminals. x is the pin centre
+All pins are on the block's top edge (y = 605 µm), on Metal2, directly on the pad cells' terminals. x is the pin centre
 in block coordinates; add 965 for chip coordinates.
 
 | Pad | Cell | Pin (x in µm) |
 |---|---|---|
-| N06 | `asig_5p0` | `v_ctrl` (1.5): 3 × 3 µm in the block's top-left corner, joined by the strap |
 | N07 | `dvss` | `vss` (6 terminals, 16.36–88.64) |
 | N08 | `in_c` | `reset_n` (118.95), `reset_n_PD` (179.48), `reset_n_PU` (183.84) |
 | N09 | `in_s` | `clk` (218.95), `clk_PD` (279.48), `clk_PU` (283.85) |
-| N10 | `bi_t` | `clk_fdbk_IN`, `_OUT`, `_OE`, `_IE`, `_PU`, `_PD`, `_CS`, `_SL`, `_PDRV0`, `_PDRV1` ([positions](../build/README.md#pins-on-the-frames-top-edge-y--1110-µm-x-from-its-west-edge)) |
-| N11 | `in_c` | `Tx` (418.95), `Tx_PD` (479.48), `Tx_PU` (483.85) |
-| N12 | `asig_5p0` | `ANT` (8 terminals, 530.34–574.66) |
-| N13 | `dvdd` | `vdd` (6 terminals, 616.36–688.64) |
+| N10 | `bi_t` | `clk_fdbk_IN` (318.95), `_OE` (319.68), `_OUT` (320.41), `_SL` (321.14), `_IE` (378.43), `_PD` (379.48), `_PDRV1` (381.99), `_PDRV0` (382.70), `_PU` (383.85), `_CS` (386.45) |
+| N11 | `asig_5p0` | `v_ctrl` (8 terminals, 430.34–474.66) |
+| N12 | `in_c` | `Tx` (518.95), `Tx_PD` (579.48), `Tx_PU` (583.84) |
+| N13 | `asig_5p0` | `ANT` (8 terminals, 630.34–674.66) |
+| N14 | `dvdd` | `vdd` (6 terminals, 716.36–788.64) |
 
 Each input's PD and PU pins are about 60 and 65 µm from its signal pin, because that is where the pad cell has them. The
-block drives every pad control input. Nothing inside the block needs any other connection.
-
-### `v_ctrl` strap
-
-Two Metal2 rectangles, in chip µm:
-
-- (937.12, 2582.5) to (939.66, 2586.0)
-- (937.12, 2582.5) to (968.0, 2584.5)
-
-`build/layout/padfit.py` tests this with the PDK pad cells: without the strap `v_ctrl` is open, and with it `v_ctrl`
-connects to N06 and nothing else.
+block drives every pad control input. Nothing inside the block needs any other connection. `build/layout/ev2fit.py`
+places the PDK pad cells above the block and checks that each of the 23 pins joins its own pad and nothing else.
 
 ## LVS: Schottky diodes
 
@@ -105,5 +71,4 @@ LVS_TECH=stock STEPS=lvs scripts/verify_e03.sh out     # stock tech: fails on th
 
 ## After integration
 
-Run DRC, antenna, density and LVS on the whole chip. Check that `v_ctrl` connects only to N06, and that nothing else
-crosses the `v_ctrl` strap.
+Run DRC, antenna, density and LVS on the whole chip.

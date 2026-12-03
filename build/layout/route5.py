@@ -224,8 +224,8 @@ def ev_x(name, k=0):
     return round((a + b) / 2, 3)
 
 
-# SLIM (user 2026-12-01: "way too many vias", vdd must not cross ANT, less vdd / vss metal): v9 frame only, supply_slim5
-SLIM = os.environ.get("SLIM", "1") == "1" and EXACT and EVT["frame"] == "v9"
+# SLIM (user 2026-12-01: "way too many vias", vdd must not cross ANT, less vdd / vss metal): supply_slim5, both frames
+SLIM = os.environ.get("SLIM", "1") == "1" and EXACT           # v9 and (user 2026-12-03) EV2
 YBAND = round(T + 4.0, 3)                                      # v_ctrl M4 run in the band
 HAND = EXACT and "v_ctrl" in EVT["hand"]                # v_ctrl by hand strap: its pin is the block's top-left corner
 VCTL_X = round(FRAME_X0 + (6.0 if not EXACT else EVT["pins"]["v_ctrl"]["rects"][0][2] / 2 if HAND
@@ -375,7 +375,9 @@ def pins8_routes5(d):
         P8_LABELS[:] = ([(n, "m2", x, yl) for n, x in grouped.items()] +
                         [(n, "m2", ev_x(n, 3), yl) for n in ("vss", "vdd")] +
                         [("v_ctrl", "m2", VCTL_X if HAND else ev_x("v_ctrl", 3), yl)] +
-                        [("ANT", "m2", -32.75, yl)])          # on the strap itself (power_fix5 probes the net there)
+                        [("ANT", "m2", -32.75 if EVT["frame"] == "v9" else ev_x("ANT", 3), yl)])
+        # v9: on the strap itself (power_fix5 probes the net there); EV2: the pad centre (-32.75) falls between two
+        # terminals above the slim bar, so the label sits on terminal 4
         return
     if PADGROUPS:
         P8_LABELS[:] = ([(n, "m2", x, yl) for n, x in grouped.items()] +

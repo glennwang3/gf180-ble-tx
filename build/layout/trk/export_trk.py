@@ -6,7 +6,7 @@ import os
 import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 L = os.path.dirname(HERE)
-OUTD = os.path.join(HERE, "out")
+OUTD = os.environ.get("TRK_OUT", os.path.join(HERE, "out"))
 sys.path.insert(0, L)
 for _k, _v in (("FLOOR", "c2"), ("PFD_VARIANT", "ts"), ("LF_VARIANT", "c10"), ("PADFRAME", "v9")):
     os.environ.setdefault(_k, _v)
@@ -16,7 +16,7 @@ LT.DIRJ = OUTD                                     # PLL_C5.gds + pins json of t
 LT.OUT = os.path.join(OUTD, "lvs_top")             # lvs_trk.py's output (macro self-extractions, top reference)
 import export_e03 as X  # noqa: E402
 
-X.OUT = os.path.join(L, "..", "tapeout_e03_trk")
+X.OUT = os.environ.get("TRK_TAPEOUT", os.path.join(L, "..", "tapeout_e03_trk"))
 X.SRC_REF = os.path.join(LT.OUT, f"{X.SRC_TOP}_ref.spice")
 X.REFS = [r for r in X.REFS if r[2] != "DACR"] + [(os.path.join(OUTD, "DACR2.spice"), "DACR2", "DACR2"),
                                                    (os.path.join(OUTD, "TRKDAC.spice"), "TRKDAC", "TRKDAC"),

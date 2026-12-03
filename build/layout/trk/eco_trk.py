@@ -29,8 +29,9 @@ from route_top import Grid, RL, RH  # noqa: E402
 import pwrmetal  # noqa: E402
 import build_trk as BTK  # noqa: E402
 
-SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(L, "lm5", "backup_main_791335c", "PLL_C5.gds")
-OUT = os.path.join(HERE, "out")
+BASE = os.environ.get("TRK_BASE", os.path.join(L, "lm5", "backup_main_791335c"))     # base layout dir (EV2: user 2026-12-03)
+SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BASE, "PLL_C5.gds")
+OUT = os.environ.get("TRK_OUT", os.path.join(HERE, "out"))
 TRK_ORG = (-242.0, 110.5)
 TRS_ORG = (39.6, 14.6)            # TRKSEN (input filter) in the free area east of the divider, beside the VDD_VCO strap
 DACR_ORG = (-292.58, 62.4)
@@ -92,7 +93,7 @@ def main():
     ly = db.Layout(); ly.read(SRC)
     top = ly.cell("PLL_C5")
     # ---- 3a: the data wires' top-level shapes (found on the source layout) --------------------------------------
-    pins = json.load(open(os.path.join(L, "lm5", "backup_main_791335c", "pins_c5.json")))
+    pins = json.load(open(os.path.join(BASE, "pins_c5.json")))
     glue = {n: (x, y) for n, b, x, y in pins["land"] if b == "glue_a" and n.startswith("DAC_D")}
     dland = {n: (x, y) for n, b, x, y in pins["land"] if b == "dacr" and n.startswith("DAC_D")}
     probes = {n: ("m5", *dland["DAC_" + n]) for n in NETS}
