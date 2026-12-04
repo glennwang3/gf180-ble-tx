@@ -6,7 +6,7 @@ The selected reroute changes the O2P and O3P paths on Metal2 through Metal4. Can
 
 ## Physical checks
 
-- The GF180 six-metal variant E main DRC deck reported zero markers for the stand-alone VCO and integrated A01 layout.
+- The GF180 six-metal variant D main DRC deck reported zero markers for the stand-alone VCO and integrated A01 layout.
 - The extracted RF partition matched the existing A01 device reference uniquely in Netgen, with zero device property errors.
 - The sum of explicit extracted node capacitances, including coupling incident on each node, fell from 88.659 to 86.280 fF. This sum counts each mutual phase-to-phase capacitor at both of its endpoints. The worst P/N difference fell from 1.929 to 1.028 fF. The O1P change is +0.010 fF. See `node_capacitance.csv` for each node.
 

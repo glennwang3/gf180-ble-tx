@@ -19,6 +19,6 @@ short-clock Schottky-doubler VCO (`source_A01.gds`, `source_assembly.json`, `sou
 `screen_low_cap_vco.py` / `check_low_cap_vco.py` / `test_low_cap_vco.py` screen the candidates (extracted capacitance,
 P/N mismatch, DRC, doubler pulses), `ranked.json` is the ranking and `delivery/` the selected layout
 (`Differential_VCO_low_cap.gds`) with its checks (`LOW_CAP_VCO_README.md`, `delivery/README.md`).  The delivery's DRC
-was run on the earlier 6-metal variant E deck; the chip uses it after the 5-metal conversion in
+was run on the earlier 6-metal variant D deck; the chip uses it after the 5-metal conversion in
 `build/layout/vco_cc/build_vco_5lm.py` (doubler MIM re-made as MIM-B), whose result is `e03_5lm/vco/`.  The
 candidate trial folders of the flow (~540 MB) are not included.

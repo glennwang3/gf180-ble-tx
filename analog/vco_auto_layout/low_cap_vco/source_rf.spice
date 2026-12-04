@@ -1,4 +1,4 @@
-* NGSPICE file created from PLL_PEX.ext - technology: gf180mcuE
+* NGSPICE file created from PLL_PEX.ext - technology: gf180mcuD
 
 .subckt PLL_PEX RF_OUT TAIL_BIAS VTUNE VDD_VCO VSS VDD CORE_CLK PRESCALED MC O1P O1N
 + O2P O2N O3P O3N O4P O4N DOUBLER_K MIM_TOP

@@ -1,4 +1,4 @@
-* NGSPICE file created from VCO_PEX.ext - technology: gf180mcuE
+* NGSPICE file created from VCO_PEX.ext - technology: gf180mcuD
 
 .subckt VCO_PEX VDD VBUF VSS O1P O1N O2P O2N O3P O3N O4P O4N DOUBLE_OUT VTUNE TAIL_BIAS
 + PRESCALER_CLK
