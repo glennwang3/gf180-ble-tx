@@ -32,6 +32,11 @@ import build_trk as BTK  # noqa: E402
 BASE = os.environ.get("TRK_BASE", os.path.join(L, "lm5", "backup_main_791335c"))     # base layout dir (EV2: user 2026-12-03)
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BASE, "PLL_C5.gds")
 OUT = os.environ.get("TRK_OUT", os.path.join(HERE, "out"))
+# TRK_RES3=1 (user 2026-12-04, DAC mismatch fix): DACR3 instead of DACR2 and VTN3 instead of VTN (build_res3.py: the
+# DAC gain resistors wider and longer, same values, same landings)
+RES3 = os.environ.get("TRK_RES3", "0") == "1"
+DNAME = os.environ.get("TRK_DNAME", "DACR3") if RES3 else "DACR2"   # TRK_DNAME / TRK_VNAME: DACR4 / VTN4 (build_res4.py)
+VNAME = os.environ.get("TRK_VNAME", "VTN3")
 TRK_ORG = (-242.0, 110.5)
 TRS_ORG = (39.6, 14.6)            # TRKSEN (input filter) in the free area east of the divider, beside the VDD_VCO strap
 DACR_ORG = (-292.58, 62.4)
@@ -128,7 +133,21 @@ def main():
         assert got == ["m2", "v2", "m3", "v3"], (n, got)
     print(f"data wires: {rip} top-level shapes removed, {kept} pin-stack shapes kept")
     # ---- 1 / 2: cells -------------------------------------------------------------------------------------------
-    d2 = load_cell(ly, os.path.join(OUT, "DACR2.gds"), "DACR2", True)
+    d2 = load_cell(ly, os.path.join(OUT, f"{DNAME}.gds"), DNAME, True)
+    if RES3:                                                # VTN -> VTN3 (drawn in top-level coordinates, at 0, 0)
+        v3 = load_cell(ly, os.path.join(OUT, f"{VNAME}.gds"), VNAME, True)
+        n_vtn = 0
+        for inst in list(top.each_inst()):
+            if inst.cell.name == "VTN":
+                t = inst.trans
+                assert t.disp.x == 0 and t.disp.y == 0 and t.rot == 0 and not t.is_mirror()
+                inst.delete()
+                n_vtn += 1
+        assert n_vtn == 1
+        old = ly.cell("VTN")
+        if old is not None and old.parent_cells() == 0:
+            ly.delete_cell(old.cell_index())
+        top.insert(db.CellInstArray(v3.cell_index(), db.Trans(0, 0)))
     tk = load_cell(ly, os.path.join(OUT, "TRKDAC.gds"), "TRKDAC", True)
     n_dacr = 0
     for inst in list(top.each_inst()):

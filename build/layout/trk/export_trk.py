@@ -18,7 +18,11 @@ import export_e03 as X  # noqa: E402
 
 X.OUT = os.environ.get("TRK_TAPEOUT", os.path.join(L, "..", "tapeout_e03_trk"))
 X.SRC_REF = os.path.join(LT.OUT, f"{X.SRC_TOP}_ref.spice")
-X.REFS = [r for r in X.REFS if r[2] != "DACR"] + [(os.path.join(OUTD, "DACR2.spice"), "DACR2", "DACR2"),
+RES3 = os.environ.get("TRK_RES3", "0") == "1"           # DACR3 / VTN3 (build_res3.py, user 2026-12-04)
+DNAME = os.environ.get("TRK_DNAME", "DACR3") if RES3 else "DACR2"   # TRK_DNAME / TRK_VNAME: DACR4 / VTN4 (build_res4.py)
+VNAME = os.environ.get("TRK_VNAME", "VTN3")
+X.REFS = [r for r in X.REFS if r[2] != "DACR" and not (RES3 and r[2] == "VTN")] + (
+    [(os.path.join(OUTD, f"{VNAME}.spice"), VNAME, VNAME)] if RES3 else []) + [(os.path.join(OUTD, f"{DNAME}.spice"), DNAME, DNAME),
                                                    (os.path.join(OUTD, "TRKDAC.spice"), "TRKDAC", "TRKDAC"),
                                                    (os.path.join(OUTD, "TRKSEN.spice"), "TRKSEN", "TRKSEN")]
 for f, n, c in X.REFS:

@@ -2,6 +2,13 @@
 
 Final chip block for the Chipathon 2026 GF180MCU shuttle, team E03: block **`EV2`** (1005 × 605 µm) of the organizers' padframe template, pads N07–N14 in `info.yaml` order.
 
+**2026-12-04: DAC mismatch fix.** `E03_DACR4` / `E03_VTN4` replace `E03_DACR2` / `E03_VTN`. A mismatch Monte Carlo of the
+extracted DAC put about 80 % of the gain spread on three small poly resistors: RM (DAC_M to VSS, two 1 × 3.2 µm in
+parallel) and RVT_0 (VTUNE to VSS, 1 × 4 µm). They are now chains of segments of the original length with the same
+resistance (RM 3 × 5.85 × 3.2 µm in series, RVT_0 2 × 1.97 × 4 µm), so the corner and temperature behaviour stays the same
+and the area grows 8.8× and 3.9×. The gain spread drops from about 3.0 % to 1.8–2.0 % (σ, at a pessimistic 6 %·µm poly
+matching). Nothing else in the layout moved (`layout/trk/build_res4.py`, `layout/trk/export_trk_res4.sh`).
+
 **2026-12-03: moved from the v9 frame (`CV7`, 705 × 1110 µm, `v_ctrl` on N06 by hand strap) to `EV2`**, the block the organizers' DEF template and floorplan use for E03. The circuit is unchanged; only the pin band and the supply / `ANT` / pin straps above the design were redrawn for the new pad positions.
 
 **2026-12-02: the VTUNE DAC's full scale now follows VDD_VCO** (`E03_TRKDAC`, `E03_TRKSEN`, `E03_DACR2`; open issue 3).
@@ -227,7 +234,7 @@ connections at the block's pins) for new RF runs.
 | `E03_ble_tx_uart` | BLE modulator with the one-pin UART (8 MHz clock) |
 | `E03_e03_glue_a` | 1 MHz reference (clk / 8), VTUNE DAC data buffers (into `E03_TRKDAC`), pad ties |
 | `E03_e03_glue_b` | Divider channel (cfg = 17: 2402 MHz, BLE channel 37), prescaler-output inverter, `clk_fdbk` buffer, ties and `IE` = not `OE`, PFD feedback mux with the reset strap latch |
-| `E03_DACR2`, `E03_VTN` | VTUNE DAC: R-2R ladder and attenuator (RM 3.2 ∥ 3.2 µm), VTUNE node |
+| `E03_DACR4`, `E03_VTN4` | VTUNE DAC: R-2R ladder and attenuator (RM = 3 × 5.85 × 3.2 µm in series), VTUNE node (RVT_0 = 2 × 1.97 × 4 µm in series) |
 | `E03_TRKDAC` | The 9 ladder drivers (3.3 V inverter, then an inverter supplied from VREF) and the buffer that makes VREF follow VDD_VCO: NMOS-input amplifier, 5 × 8 µm PMOS output, Miller 22 × 22 µm MIM-B + 5 µm resistor, 32 × 32 µm output capacitor. 161 × 39 µm, east of `glue_a` |
 | `E03_TRKSEN` | The buffer's input filter (10 × 20 µm `ppolyf_u_1k`, 22 × 22 µm `cap_nmos_03v3`) beside the VDD_VCO strap, so the long wire to `E03_TRKDAC` carries the filtered node, not VDD_VCO |
 | `E03_VCR` | 100 kΩ from VTUNE to the `v_ctrl` pin |
@@ -242,7 +249,7 @@ connections at the block's pins) for new RF runs.
 | LVS: flat magic extraction (`layout/lm5/tech/gf180mcuD_sk.tech`) vs `spice/`, netgen | Circuits match uniquely, 23,425 devices, 12,850 nets, no property errors. **With the PDK's own magic tech file LVS fails on the two Schottky diodes** ([why, and the patch](../docs/integration_notes.md#lvs-schottky-diodes)) |
 | Salicide shorts (touching n+ / p+ diffusion; `verification/buttedchk.py`) | None. `verification/buttedtest.py` tests the check on five layouts with known answers |
 | 6LM-only layers (MetalTop 53/0, Via5 82/0) | 0 shapes |
-| Blocks (VCO, regulator, loop filter, chain + PA, TS_PFD, DAC cells incl. `E03_TRKDAC`, `E03_TRKSEN`, `E03_DACR2`) | DRC 0 (variant D) and LVS unique each |
+| Blocks (VCO, regulator, loop filter, chain + PA, TS_PFD, DAC cells incl. `E03_TRKDAC`, `E03_TRKSEN`, `E03_DACR4`, `E03_VTN4`) | DRC 0 (variant D) and LVS unique each |
 | Tracking-DAC change against 791335c (`layout/trk/xor_check.py`) | Every changed shape lies in the new cells, the DAC data-wire channel, the two attenuator strips and the new routes; pad-fit check OK |
 | `ble_tx_uart` static timing at the chip's 3.3 V (`sim/sta_uart/sta33.sh`; signed off at 4.5–5.5 V) | setup ≥ +88.6 ns, hold ≥ +0.40 ns at SS/125 3.0 V, SS/−40 3.0 V, TT 3.3 V, FF/−40 3.6 V, FF/125 3.6 V; only 3 ns-limit slew flags at SS/125 3.0 V (worst 4.66 ns, library limit 15.6 ns) |
 | Density | Metal2..Metal5 < 30 % of the block; chip-level fill is expected from the integration flow |
@@ -403,6 +410,8 @@ lm5/export5.sh     # tapeout folder (gds/, spice/, lvs_config.json) + LVS, DRC a
 python3 trk/build_trk.py; python3 trk/build_dacr2.py    # TRKDAC + TRKSEN, DACR2 (+ trk/check_cell.sh <cell>: DRC + LVS)
 python3 trk/eco_trk.py; bash trk/check_full.sh          # trk/out/PLL_C5.gds + full DRC / LVS (trk/lvs_trk.py)
 bash trk/export_trk.sh                                  # tapeout_e03_trk: E03 + LVS, DRC, antenna, pad fit
+bash trk/export_trk_ev2.sh                              # the same in the EV2 frame (lm5/base_ev2)
+bash trk/export_trk_res4.sh                             # DAC mismatch fix: trk/build_res4.py cells DACR4 / VTN4 on the EV2 layout
 ```
 
 Earlier integrations on the 6-metal stack (superseded, not for this shuttle) are in the git history: commits

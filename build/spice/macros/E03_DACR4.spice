@@ -1,6 +1,6 @@
-* E03_DACR2: LVS reference of GDS cell E03_DACR2 (from DACR2.spice, subckt DACR2)
-* DACR2 (layout/trk/build_dacr2.py): DACR with RM 3.2 + 3.2 um
-.subckt E03_DACR2 DT D0 D1 D2 D3 D4 D5 D6 D7 M VSS
+* E03_DACR4: LVS reference of GDS cell E03_DACR4 (from DACR4.spice, subckt DACR4)
+* DACR4 (layout/trk/build_res4.py)
+.subckt E03_DACR4 DT D0 D1 D2 D3 D4 D5 D6 D7 M VSS
 XRDA_0 DT XT VSS ppolyf_u_1k r_width=1u r_length=20u
 XRDA_1 N0 XT VSS ppolyf_u_1k r_width=1u r_length=19u
 XRDA_2 N0 X0 VSS ppolyf_u_1k r_width=1u r_length=19u
@@ -28,6 +28,7 @@ XRDB_9 X7 N7 VSS ppolyf_u_1k r_width=1u r_length=19u
 XRDB_10 X7 D7 VSS ppolyf_u_1k r_width=1u r_length=20u
 XRDB_11 RA N7 VSS ppolyf_u_1k r_width=1u r_length=19u
 XRDB_12 RA M VSS ppolyf_u_1k r_width=1u r_length=19u
-XRDB_13 VSS M VSS ppolyf_u_1k r_width=1u r_length=3.2u
-XRDB_14 VSS M VSS ppolyf_u_1k r_width=1u r_length=3.2u
-.ends E03_DACR2
+XRDB_13_0 VSS RDB_13_j1 VSS ppolyf_u_1k r_width=5.85u r_length=3.2u
+XRDB_13_1 RDB_13_j1 RDB_13_j2 VSS ppolyf_u_1k r_width=5.85u r_length=3.2u
+XRDB_13_2 RDB_13_j2 M VSS ppolyf_u_1k r_width=5.85u r_length=3.2u
+.ends E03_DACR4

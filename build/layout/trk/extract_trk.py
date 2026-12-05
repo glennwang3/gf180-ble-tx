@@ -10,7 +10,10 @@ import os
 import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 L = os.path.dirname(HERE)
-OUTD = os.path.join(HERE, "out")
+OUTD = os.environ.get("TRK_OUT", os.path.join(HERE, "out"))
+RES3 = os.environ.get("TRK_RES3", "0") == "1"           # DACR3 / VTN3 (build_res3.py, user 2026-12-04)
+DNAME = os.environ.get("TRK_DNAME", "DACR3") if RES3 else "DACR2"   # TRK_DNAME / TRK_VNAME: DACR4 / VTN4 (build_res4.py)
+VNAME = os.environ.get("TRK_VNAME", "VTN3")
 sys.path.insert(0, L)
 MODE = sys.argv[1]
 ENV = {"rf": {"PEX_PADS": "1", "PEX_KEEP": "vco,chain,prescaler,reg,bias,vtn,trs", "PEX_OUT": "pex_rf"},
@@ -23,7 +26,9 @@ os.environ["PEX_GDS"] = os.path.join(OUTD, "PLL_C5.gds")
 os.environ["PEX_OUT"] = os.path.join(OUTD, ENV["PEX_OUT"])
 os.chdir(L)
 import build_top as BT  # noqa: E402
-BT.PLACE["dacr"] = (os.path.join(OUTD, "DACR2.gds"), "DACR2") + tuple(BT.PLACE["dacr"][2:])
+BT.PLACE["dacr"] = (os.path.join(OUTD, f"{DNAME}.gds"), DNAME) + tuple(BT.PLACE["dacr"][2:])
+if RES3:
+    BT.PLACE["vtn"] = (os.path.join(OUTD, f"{VNAME}.gds"), VNAME) + tuple(BT.PLACE["vtn"][2:])
 BT.PLACE["trk"] = (os.path.join(OUTD, "TRKDAC.gds"), "TRKDAC", 0, False, -242.0, 110.5)
 BT.PLACE["trs"] = (os.path.join(OUTD, "TRKSEN.gds"), "TRKSEN", 0, False, 39.6, 14.6)
 import extract_rf as X  # noqa: E402

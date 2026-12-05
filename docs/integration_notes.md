@@ -35,8 +35,8 @@ places the PDK pad cells above the block and checks that each of the 23 pins joi
 ## LVS: Schottky diodes
 
 The VCO has two `sc_diode` devices. The stock `gf180mcuD.tech` (open_pdks 7b70722e) extracts them as six fragments. Netgen
-merges those into three devices, one with an unconnected anode. LVS then finds 23,376 devices against 23,375 and
-12,826 nets against 12,825, and the top-level pins do not match either. Every other device count is the same.
+merges those into three devices, one with an unconnected anode. LVS then finds 23,426 devices against 23,425 and
+12,851 nets against 12,850, and the top-level pins do not match either. Every other device count is the same.
 
 [`schottky_import.patch`](../build/layout/lm5/tech/schottky_import.patch) changes four places in the stock file. The
 result is exactly `build/layout/lm5/tech/gf180mcuD_sk.tech`. With it, LVS matches uniquely, with no property errors.

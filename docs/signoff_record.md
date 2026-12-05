@@ -10,10 +10,10 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 |---|---|
 | Project | BLE 4.0 LE Transmitter, team E03 (Brown University Group 3) |
 | Tapeout / shuttle | SSCS Chipathon 2026, Chip 13 (GF180MCU) |
-| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (6,233,210 bytes). Layout: tracking DAC in the `EV2` frame (2026-12-03) |
-| SHA-256 | `22419e5058a59a9522e3531798120e3432a94b4eaaae54824fe8de54e4d89e63` |
-| MD5 | `8bb40adaf0a98991864d1acec3598d51` |
-| Top cell | `E03` (236 cells, database unit 0.001 µm, no undefined cells) |
+| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (6,241,978 bytes). Layout: tracking DAC in the `EV2` frame with the DAC mismatch fix (`E03_DACR4` / `E03_VTN4`, 2026-12-04) |
+| SHA-256 | `457158c7d6f93bafb1d9fdc298a73bfcfe6e0687ab5ef9982f7a6c81951d3260` |
+| MD5 | `8cf84dbb3dd0e099210e8f1a608e2a5d` |
+| Top cell | `E03` (238 cells including `E03`, database unit 0.001 µm, no undefined cells) |
 | Size | 1005 × 605 µm (`EV2`), PR boundary on 0/0 |
 | GF180MCU option | `gf180mcuD`, KLayout DRC variant D |
 | Metal stack / top metal | 5 metals / 11 kÅ Metal5 |
@@ -32,7 +32,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Gate | Status |
 |---|---|
 | Final GDS DRC clean | Done: 0 layout errors with the current rules (`0df548b2`) and with the October 2025 rules. Fill and density are in their own row |
-| Final GDS LVS clean | **Clean with our tech file, fails with the PDK's own.** Ours matches uniquely (23,375 devices, 12,825 nets, no property errors). The PDK's differs only in the Schottky diodes |
+| Final GDS LVS clean | **Clean with our tech file, fails with the PDK's own.** Ours matches uniquely (23,425 devices, 12,850 nets, no property errors). The PDK's differs only in the Schottky diodes |
 | ERC / latch-up | **Not run** as a separate check. The DRC's connectivity rules are in the result above |
 | Antenna clean | Done: 0 errors with both rule versions |
 | Density and fill | **Organizers.** The block has no fill, so these rules are not met by the block alone |
@@ -49,16 +49,16 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 
 | Check | Result |
 |---|---|
-| DRC and antenna, current rules (`0df548b2`, all 777 rules, [steps](reproduce.md#current-drc-rules)) | 0 layout errors and 0 antenna errors. The only violations are 32 for fill and density: 24 of DCF.1a and one each of DCF.1b, PL.8, M1.4–M5.4 and MT.3. Two control layouts contain three planted errors, and the rules found all three |
+| DRC and antenna, current rules (`0df548b2`, all 777 rules, [steps](reproduce.md#current-drc-rules)) | 0 layout errors and 0 antenna errors. The only violations are 36 for fill and density: 28 of DCF.1a and one each of DCF.1b, PL.8, M1.4–M5.4 and MT.3. Two control layouts contain three planted errors, and the rules found all three |
 | DRC, October 2025 rules | 0 errors |
 | Antenna, October 2025 rules | 0 errors |
-| Density, October 2025 rules | 8 whole-chip rules not met: DCF.1b, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4, MT.3. Block coverage: COMP 9.1 %, Poly2 8.8 %, Metal1 10.1 %, Metal2 2.5 %, Metal3 5.3 %, Metal4 9.8 %, Metal5 13.3 % |
+| Density, October 2025 rules | 8 whole-chip rules not met: DCF.1b, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4, MT.3. Block coverage: COMP 12.0 %, Poly2 11.6 %, Metal1 13.4 %, Metal2 3.2 %, Metal3 6.9 %, Metal4 12.9 %, Metal5 17.5 % |
 | LVS (Magic + Netgen), fresh clone, our tech file | Matches uniquely, and the pin lists are equivalent |
 | LVS, fresh clone, the PDK's tech file | **Fails** on the Schottky diodes only |
-| Fit with the PDK pad cells (`build/layout/padfit.py`) | 22 of 23 pins connect directly. `v_ctrl` connects once its strap is drawn. DRC of the block with its pads: 580 errors, all CUP.3 in the pads (y ≥ 2873 µm, at least 288 µm above the block) |
+| Fit with the PDK pad cells (`build/layout/ev2fit.py`) | 23 of 23 pins join their own pad; nothing open or shorted. DRC of the block with its pads: 609 errors, all CUP.3 inside the pad cells |
 | Salicide shorts (`build/verification/buttedchk.py`) | None. No n+ and p+ diffusion touch, and none of the 11,354 diffusion shapes contains both. The check's five control layouts give the right answers |
-| Signal wires compared with commit 0e308ce (`build/layout/signalxor.py`) | Outside `vdd`, `vss` and `ANT`, only the four Metal5-to-Metal4 changes beside `ANT` differ. All other layers are identical |
-| Digital tests (GitHub Actions) | The `model` and `sim` workflows passed on commit 791335c |
+| Shapes compared with the `EV2` chip of commit a93fc7e (`build/layout/trk/xor_res4.py`, every drawn layer, flat) | Two areas differ, both inside `E03_DACR4` and `E03_VTN4`. Everything else is identical |
+| Digital tests (GitHub Actions) | The `model` and `sim` workflows passed on every commit from 791335c to 3988876 |
 
 [`reproduce.md`](reproduce.md) has the commands to repeat them.
 
@@ -69,15 +69,15 @@ to check them when they build the full chip.
 
 ## Devices
 
-The extracted layout has these devices, counted before parallel ones are merged. LVS counts 23,375 after merging.
+The extracted layout has these devices, counted before parallel and series ones are merged. LVS counts 23,425 after merging.
 
 | Device | Count | Used in |
 |---|---|---|
 | `nfet_05v0` / `pfet_05v0` | 12,149 / 12,277 | Digital standard cells (7-track, 5 V devices) |
-| `nfet_03v3` / `pfet_03v3` | 166 / 177 | Analog and RF circuits |
-| `cap_nmos_03v3` | 344 | Loop filter and supply capacitor |
-| `cap_mim_2f0_m4m5_noshield` | 39 | MIM-B capacitors |
-| `ppolyf_u_1k` / `ppolyf_u` | 145 / 8 | Resistors |
+| `nfet_03v3` / `pfet_03v3` | 198 / 234 | Analog and RF circuits, tracking-DAC buffer and drivers |
+| `cap_nmos_03v3` | 346 | Loop filter, supply capacitor, tracking DAC |
+| `cap_mim_2f0_m4m5_noshield` | 40 | MIM-B capacitors |
+| `ppolyf_u_1k` / `ppolyf_u` | 164 / 8 | Resistors |
 | `diode_nd2ps_06v0` / `diode_pd2nw_06v0` | 21 / 21 | Antenna diodes |
 | `sc_diode` | 2 | Frequency doubler in the VCO |
 

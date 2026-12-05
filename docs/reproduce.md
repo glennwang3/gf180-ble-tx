@@ -25,15 +25,15 @@ scripts/verify_e03.sh e03_check
 The script reads `lvs_config.json`, so it checks the GDS, top cell and netlists that are submitted. It does not change the
 repository. Results and logs go to `e03_check/`. It takes about 10 minutes.
 
-Expected result for the layout in commit 791335c:
+Expected result for the submitted layout (tracking DAC in `EV2` with the DAC mismatch fix):
 
 ```
 GDS        build/gds/A01_topcell.gds, top cell E03
-           md5 95239193888e19b2ca8b9eadff6df4c5
-           sha256 aa8a655e771ed303b0deba5869298803f08778f35f3ebcc4de9c022520147506
+           md5 8cf84dbb3dd0e099210e8f1a608e2a5d
+           sha256 457158c7d6f93bafb1d9fdc298a73bfcfe6e0687ab5ef9982f7a6c81951d3260
 drc       PASS  0 errors (variant D: 5LM, MIM-B, 11 kA top metal)
 antenna   PASS  0 errors (variant D: 5LM, MIM-B, 11 kA top metal)
-lvs       PASS  circuits match uniquely, 23375 devices, no property errors (magic tech: gf180mcuD_sk.tech)
+lvs       PASS  circuits match uniquely, 23425 devices, no property errors (magic tech: gf180mcuD_sk.tech)
 butted    PASS  no n+ / p+ diffusion shorted by salicide; the check's own 5 test cases are right
 density   INFO  8 density rules not met by the block alone (no fill; the organizers add it after assembly)
 RESULT    all steps passed
@@ -85,7 +85,7 @@ run e03_check/control_ant.gds CONTROL_ANT control_ant
 
 **KLayout exits with code 0 even when it finds violations, so check the report.** Expected results:
 
-- **`e03`:** 32 violations, all for fill and density, which the organizers handle: 24 of DCF.1a, and one each of
+- **`e03`:** 36 violations, all for fill and density, which the organizers handle: 28 of DCF.1a, and one each of
   DCF.1b, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4 and MT.3. There are no layout or antenna errors.
 - **`control`:** M1.1 and M2.2a, the two planted errors, plus nine fill and density violations.
 - **`control_ant`:** 13 violations. ANT.16_i_ANT.2 is reported twice, once for the gate and once for the metal of the

@@ -29,7 +29,12 @@ json.dump(pj, open(os.path.join(OUTD, BT.PINS_JSON), "w"), indent=1)
 LT.DIRJ = OUTD
 LT.OUT = os.path.join(OUTD, "lvs_top")
 BIT = {"DT": "DT", **{f"D{i}": str(i) for i in range(8)}}
-LT.OWN_REF["dacr"] = (os.path.join(OUTD, "DACR2.spice"), "DACR2")
+RES3 = os.environ.get("TRK_RES3", "0") == "1"           # DACR3 / VTN3 (build_res3.py, user 2026-12-04)
+DNAME = os.environ.get("TRK_DNAME", "DACR3") if RES3 else "DACR2"   # TRK_DNAME / TRK_VNAME: DACR4 / VTN4 (build_res4.py)
+VNAME = os.environ.get("TRK_VNAME", "VTN3")
+LT.OWN_REF["dacr"] = (os.path.join(OUTD, f"{DNAME}.spice"), DNAME)
+if RES3:
+    LT.OWN_REF["vtn"] = (os.path.join(OUTD, f"{VNAME}.spice"), VNAME)
 LT.OWN_REF["trk"] = (os.path.join(OUTD, "TRKDAC.spice"), "TRKDAC")
 LT.OWN_REF["trs"] = (os.path.join(OUTD, "TRKSEN.spice"), "TRKSEN")
 LT.MAP["dacr"] = {"DT": "DAC_LDT", **{f"D{i}": f"DAC_L{i}" for i in range(8)}, "M": "DAC_M", "VSS": "VSS"}
