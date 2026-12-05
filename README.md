@@ -23,6 +23,7 @@ DAC, an RF buffer chain with the PA device, and the UART/modulator. The PLL bloc
 | Document | Contents |
 |---|---|
 | [docs/signoff_record.md](docs/signoff_record.md) | Checksums, versions, check results, device list and open items. **E03 is not signed off yet** |
+| [docs/signoff_tests.md](docs/signoff_tests.md) | Every sign-off test (layout, PLL and RF, data transmission, DAC mismatch, pad to pad, supply current), the layout it ran on and its result |
 | [docs/integration_notes.md](docs/integration_notes.md) | For the Chip 13 integrator: block `EV2`, pads, the LVS fix and currents |
 | [docs/reproduce.md](docs/reproduce.md) | How to repeat the chip checks from a clone (`scripts/verify_e03.sh`) |
 | [docs/test_plan.md](docs/test_plan.md) | Chip test plan. Its tools are in [test/](test/README.md) |
@@ -90,8 +91,9 @@ block has a GDS and an extracted SPICE netlist. Details are in
 - **Checks:** DRC (variant D) finds no layout or antenna errors with the October 2025 rules or with the current ones
   (`0df548b2`, 2026-11-17). Fill and density are left to the organizers. With this repository's magic tech file, LVS against `build/spice/` matches uniquely (23,425 devices, 12,850 nets). The PDK's
   own file does not read the two Schottky diodes correctly ([details](docs/integration_notes.md#lvs-schottky-diodes)). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/A01_topcell.gds`.
-- **Channel 37 on the submitted layout:** +0.2 to +3.2 dBm into 100 Ω at TT/27, FF/−40, TT/50 and SS/50, with bond wires
-  (15 ns runs with the VCO supply held).
+- **Sign-off simulations:** [docs/signoff_tests.md](docs/signoff_tests.md). The loop locks on channel 37 at all four
+  corners, the output is +0.5 to +3.4 dBm into 100 Ω, and the data runs pass at TT/27 and SS/50 (FF/−40 and TT/50
+  not finished). A pad-to-pad run at TT/27 sends a whole packet from the pins with the right bits and CRC.
 - **After PEX (earlier layouts):** BLE channel 37 is reached at TT/27 (+3.7 dBm), FF/−40 (+0.2 dBm), TT/125 (+3.8 dBm) and SS/85
   (+3.3 dBm). A pins-only DC run of the whole extracted chip gives VTUNE 1.20 V. With the on-chip 1 MHz reference
   the TT loop locks onto channel 37 without lost cycles, within 3.2 MHz at 160 µs (±50 kHz projected at ~365 µs),

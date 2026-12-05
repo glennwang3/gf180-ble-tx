@@ -14,6 +14,8 @@ import subprocess
 import sys
 
 case, T = sys.argv[1], float(sys.argv[2])
+if case.startswith("lock3_"):                # 2026-12-01: VCTRL preset and a divider that runs during reset
+    sys.exit(f"{case}: not run, replaced by the cold-start runs (cold3_*, cold.sh)")
 v0 = sys.argv[3] if len(sys.argv) > 3 else "1.30"
 N0 = int(sys.argv[4]) if len(sys.argv) > 4 else 1201
 N1 = int(sys.argv[5]) if len(sys.argv) > 5 else N0
@@ -53,6 +55,18 @@ C2PRE = os.environ.get("C2IC", "1") == "1" and not COLD
 # REFCHIP=1 (5LM pins-only runs, layout/lm5/pex_loop5: LOOP_PART + glue_a): no ideal 1 MHz source - the chip's clk / 8
 # counter (glue_a) makes REF_1M from the 8 MHz clk pin; reset_n (RST_N) is released TRST us after t = 0
 REFCHIP = os.environ.get("REFCHIP") == "1"
+# RSTDIV=1 (needs REFCHIP=1): the divider is held in reset by reset_n like the real one (ble_feedback_divider.v: FB low,
+# two synchronizer edges, reload, then FB rises after P - 1 - half more): the first FB edge is prescaler edge 22 after the
+# release for N = 1201, i.e. 22 x 32 = 704 CORE_CLK periods.  FBTAB=file (VDD_VCO_V factor per line): PRESCALED rate divided by
+# the ideal CORE_CLK / 33, from the transistor-level prescaler at the same corner (1 = divides correctly, 0 = no output)
+RSTDIV = os.environ.get("RSTDIV") == "1"
+assert REFCHIP or not RSTDIV, "RSTDIV needs REFCHIP"
+FBTAB = os.environ.get("FBTAB")
+if FBTAB:
+    import numpy as _np2
+    FBX = "*pwl(v(vdd_vco), " + ", ".join(f"{a:.4f}, {b:.4f}" for a, b in _np2.loadtxt(FBTAB, ndmin=2)) + ")"
+else:
+    FBX = ""
 TRST = float(os.environ.get("TRST", "12" if COLD else "2"))
 if REFCHIP:
     REF_SRC = ("Vclk CLKP 0 PULSE(0 3.3 31n 1n 1n 61.5n 125n)" + chr(10) +
@@ -69,11 +83,11 @@ if FDBK:
     LOOP_EXTRA += " FDIN FDOE FDOUT PFDFB"
     _h, _c = float(os.environ.get("FDHOLD", "0")), os.environ.get("FDCLK")
     REF_SRC = REF_SRC + chr(10) + chr(10).join([
-        "* clk_fdbk pad model: PAD = OE ? A : pin (smooth select), Y = PAD (IE = 1), 500 ohm / 20 fF out",
+        "* clk_fdbk pad model: IE = not OE (glue_b r3), so Y = pin while OE is 0 and 0 while the pad drives (smooth select), 500 ohm / 20 fF out",
         f"VPH FDH 0 {'PWL(0 3.3 ' + str(_h) + 'u 3.3 ' + str(_h + 0.001) + 'u 0)' if _h > 0 else '0'}",
         f"VPC FDC 0 {'PULSE(0 3.3 ' + _c + 'u 1n 1n 499n 1u)' if _c else '0'}",
         "BPIN FDPIN 0 V = max(v(fdh), v(fdc))",
-        "BPADY FDY 0 V = 0.5*(1+tanh(20*(v(fdoe)-1.65)))*v(fdout) + 0.5*(1-tanh(20*(v(fdoe)-1.65)))*v(fdpin)",
+        "BPADY FDY 0 V = 0.5*(1-tanh(20*(v(fdoe)-1.65)))*v(fdpin)",
         "RPADY FDY FDIN 500", "CPADY FDIN 0 20f", "CPADA FDOUT 0 10f", "CPADE FDOE 0 10f"])
 FDSAVE = " v(fdin) v(fdoe) v(fdout) v(pfdfb) v(fdpin) v(upb) v(dn) v(rstp)" if FDBK else ""
 libs = "\n".join(f'.lib "/foss/pdks/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" {x}'
@@ -96,15 +110,15 @@ RVCO VDD_VCO 0 {RVCO}
 CVCO VDD_VCO 0 2p
 BN NN 0 V = (time < {THOP}u) ? {N0} : {N1}
 BF FF 0 V = max({VCOEXPR if VCOEXPR else f"{F0} + {KV}*(v(vdd_vco)-{V0})"}, 0)/v(nn)
-BPH 0 PH I = v(ff)
+BPH 0 PH I = {"(v(rstp) > 1.65) ? " if RSTDIV else ""}v(ff){FBX}{" : 0" if RSTDIV else ""}
 CPH PH 0 1
-BFB FB 0 V = 1.65 + 1.65*tanh({os.environ.get("FBSHARP", "30")}*sin(6.283185307*v(ph) - 1.0))
+BFB FB 0 V = {"(v(ph) < 0.3) ? 0 : " if RSTDIV else ""}1.65 + 1.65*tanh({os.environ.get("FBSHARP", "30")}*sin(6.283185307*(v(ph) - {704 / N0 if RSTDIV else 1.0 / 6.283185307:.6f})))
 * precharge VCTRL (and C2 through Rz) to VCTRL0, released at 10 us
 {"* cold start: no VCTRL precharge" if COLD else f"BPRE VCTRL 0 I = (time < 10u) ? (v(vctrl)-{v0})/1k : 0"}
 .ic v(ph)=0
 .control
 set noaskquit
-set num_threads=1
+set num_threads={os.environ.get("NTHREADS", "1")}
 save v(vctrl) v(vdd_vco) v(ff) v(nn) v(ib) v(xl.{C2NODE}) v(ref) v(fb){FDSAVE}
 tran {os.environ.get("TSTEP", "2n")} {T}u 0 {os.environ.get("TMAX", "4n")}{" uic" if UIC else ""}
 let frf = 2*v(nn)*v(ff)

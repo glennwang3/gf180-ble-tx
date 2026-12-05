@@ -69,8 +69,9 @@ deck = f"""E03 pins-only full chip {tag}: {corner} VDD {vdd} ramp {TRAMP} us, re
 Rprobe vctl_pad 0 10Meg
 Cprobe vctl_pad 0 2p
 Cfdbk fdbk 0 2p
-{"* clk_fdbk pad (bi_t): PAD = OE ? A : board pin; Y = PAD (IE 1)" + NL + f"VFDP fdpin 0 {FDPIN}" + NL +
- "BPADY fdy 0 V = 0.5*(1+tanh(20*(v(clk_fdbk_oe)-1.65)))*v(fdbk) + 0.5*(1-tanh(20*(v(clk_fdbk_oe)-1.65)))*v(fdpin)" + NL +
+{"* clk_fdbk pad (bi_t): PAD = OE ? A : board pin; Y = PAD while IE is 1, else 0" + NL + f"VFDP fdpin 0 {FDPIN}" + NL +
+ "BPADY fdy 0 V = 0.5*(1+tanh(20*(v(clk_fdbk_ie)-1.65)))*(0.5*(1+tanh(20*(v(clk_fdbk_oe)-1.65)))*v(fdbk) + "
+ "0.5*(1-tanh(20*(v(clk_fdbk_oe)-1.65)))*v(fdpin))" + NL +
  "RPADY fdy fdin 500" + NL + "CPADY fdin 0 20f" if FDMUX else "* clk_fdbk_IN unconnected (glue_b r1)"}
 CPAD ant 0 1.5p
 LBW ant bw 1.2n

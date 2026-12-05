@@ -39,7 +39,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Appendix B (rules not coded) | **Not reviewed** |
 | ESD for every pad | **Not reviewed as a whole.** All pads are GF I/O cells. `v_ctrl` has 100 kΩ in series |
 | Electromigration and current | Checked with average-current limits. **Some metal is over them**, including `ANT` ([details](../build/README.md#power-ground-and-pa-wiring)) |
-| Post-layout simulation | **Not finished.** Only 15 ns channel-37 runs at four corners on this layout. Settled RF, power-up, mismatch, lock and data transmission are still to come |
+| Post-layout simulation | **Mostly done** ([all tests](signoff_tests.md)). Lock, RF, power-up, prescaler, Monte Carlo and DC pass at all four corners (on 23bd0ec, same circuit). Data runs pass at TT/27 and SS/50; **FF/−40 and TT/50 are not finished**. DAC mismatch and pad to pad (TT/27) ran on this file |
 | Package, pad and bond map | **Organizers** (package) |
 | Exact PDK and deck versions frozen | Recorded above. DRC was also run with the current rules, but **the rest of the PDK is older than the organizers' current one** |
 | Submitted GDS is the verified GDS | Yes: DRC, antenna, LVS, pad fit and the salicide check all used this file (checksums above) |
@@ -86,8 +86,8 @@ The extracted layout has these devices, counted before parallel and series ones 
 | Item | Value |
 |---|---|
 | Supplies | `vdd` 3.3 V (3.0–3.6 V to be tested, see [T11](test_plan.md)). `ANT` through an external choke from 1.5 V |
-| Highest expected average current | `vdd` 14 mA, `ANT` 13 mA (with the VCO off), `vss` 26 mA |
-| RF output | 2402 MHz (BLE channel 37), +0.2 to +3.2 dBm into 100 Ω in the 15 ns runs |
+| Highest expected average current | `vdd` 14 mA, `ANT` 13 mA (with the VCO off), `vss` 26 mA (design limits). While transmitting: `vdd` ≤ 7.35 mA, `ANT` ≤ 8.5 mA, `vss` ≤ 15.8 mA ([budget](signoff_tests.md#6-supply-current)) |
+| RF output | 2402 MHz (BLE channel 37), +0.5 to +3.4 dBm into 100 Ω in the 400 ns runs |
 | VCO / clock / reference | 1201 MHz / 8 MHz / 1 MHz |
 | Simulated corners | TT/27 °C, FF/−40 °C, TT/50 °C, SS/50 °C |
 
@@ -98,8 +98,8 @@ The extracted layout has these devices, counted before parallel and series ones 
 1. **Export control form.** The organizers ask for `Export_Control_GF_Rev8.2.docx`. The form in this repository is a
    different one, and some answers are blank.
 2. **LVS with the PDK's own files.** Agree with the organizers on the Schottky diode fix.
-3. **Simulation sign-off** of this layout: settled RF, power-up, mismatch, prescaler range, cold-start lock and data
-   transmission at all four corners.
+3. **Simulation sign-off:** finish the data runs at FF/−40 and TT/50, and repeat the RF tests on the `EV2` wiring
+   ([what is open](signoff_tests.md#8-not-done-failed-or-open)).
 4. **Current limits on `ANT`.** Accept them, or widen the strap.
 5. Review Appendix B of the design manual, latch-up, and ESD.
 6. A second person should review this package and fill in the reviewer and date above.

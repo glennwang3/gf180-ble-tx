@@ -29,7 +29,7 @@ vco = json.load(open(f"{S}/signoff/tune_{c}.json"))["VDD_VCO"]
 code = np.loadtxt(f"{S}/bars/tx4_ff-40/codes.txt").astype(int)
 TS, TC, TR, VDD = tg.TS, tg.TC, 0.2e-9, 3.3
 T = TS + len(code) * TC
-d = f"{S}/signoff/trkpex/{c}"
+d = os.environ.get("TRKPEX_DIR", f"{S}/signoff/trkpex") + f"/{c}"   # TRKPEX_DIR: another layout (2026-12-04)
 os.makedirs(d, exist_ok=True)
 libs = NL.join(f'.lib "/foss/pdks/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" {x}' for x in
                (lib, "diode_" + lib, "res_" + lib, "mimcap_" + lib, "moscap_" + lib, "cap_mim"))

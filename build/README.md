@@ -12,8 +12,8 @@ matching). Nothing else in the layout moved (`layout/trk/build_res4.py`, `layout
 **2026-12-03: moved from the v9 frame (`CV7`, 705 × 1110 µm, `v_ctrl` on N06 by hand strap) to `EV2`**, the block the organizers' DEF template and floorplan use for E03. The circuit is unchanged; only the pin band and the supply / `ANT` / pin straps above the design were redrawn for the new pad positions.
 
 **2026-12-02: the VTUNE DAC's full scale now follows VDD_VCO** (`E03_TRKDAC`, `E03_TRKSEN`, `E03_DACR2`; open issue 3).
-The layout is the previous one (791335c) with only this change; the checks below were repeated on it. **The corner
-sign-off in `sim/signoff/` and `docs/signoff_record.md` was run on 791335c and has not been repeated on this layout.**
+The layout is the previous one (791335c) with only this change; the checks below were repeated on it. The corner
+sign-off was then run on it (23bd0ec); [`docs/signoff_tests.md`](../docs/signoff_tests.md) lists every test and the layout it ran on.
 
 | Item | Value |
 |---|---|

@@ -25,7 +25,8 @@ pairs, but then each pair oscillates in common mode (0.27 .. 0.34 GHz, 2 Vpp): u
 0.75 V against the regulator ground (6: the same, released at 10 ns with a kick, for a real restart) (always check the O* nodes with SAVE= and offchk.py / nodes.py).  VCOOFF=2 / 4:
 released again at 10 ns with a 2 mA x 0.2 ns kick that restarts the VCO: does the chain lock to it?  LBONDS: nH of the vss
 bond wire alone (default LBOND).  ABSTOL: ngspice abstol (1e-12; 1e-9 for runs without the start-up condition).  NOIC=1: no VCO start-up
-condition, ICS: scale of the VCO start-up voltages (1; made for VDD_VCO about 3.1 V: at FF/-40, with VDD_VCO 1.8 V, they
+condition, LINCAP=1: every cap_nmos_03v3 as a fixed capacitor at its inversion value (power-up runs: the PDK's
+voltage-dependent model stops at t = 0 when everything starts at 0 V; below threshold the real capacitance is lower).  ICS: scale of the VCO start-up voltages (1; made for VDD_VCO about 3.1 V: at FF/-40, with VDD_VCO 1.8 V, they
 hold VDD_VCO up at t = 0, the regulator starts switched off and VDD_VCO collapses in short runs: ICS=0.58 there).  TMAX: largest time step (4p).  DACPWL=file: DAC_M driven by the time / voltage pairs in this file instead of
 the DACM level through 1 kOhm (data transmission, sim/signoff/tx_so.py).  MC_SEED=N: device mismatch (PDK statistical switches, no
 global variation) on the corner's models.  PUP=TR,T1,T2 (ns): power-up, no start-up condition: the board supply, VPA, MC and the DAC
@@ -98,6 +99,14 @@ if os.environ.get("RRED", "1") == "1":           # exact reduction of the resist
     os.rename(f"{tag}/rf.spice", f"{tag}/rf_full.spice")
     print(subprocess.run(["python3", "/foss/designs/pll_compact/sim/signoff/rreduce.py", f"{tag}/rf_full.spice", f"{tag}/rf.spice",
                           "RF_PART"], capture_output=True, text=True, check=True).stdout.strip(), flush=True)
+if os.environ.get("LINCAP") == "1":
+    s_ = open(f"{tag}/rf.spice").read()
+    n_ = s_.count(" cap_nmos_03v3 ")
+    print(f"LINCAP: {n_} MOS capacitors replaced by fixed ones", flush=True)
+    open(f"{tag}/rf.spice", "w", newline=NL).write(
+        "* MOS capacitors as fixed capacitors (LINCAP)" + NL + ".subckt cap_nmos_lin 1 2 c_length=1u c_width=1u" + NL +
+        "C1 1 2 {cap_nmos_03v3_corner*c_length*c_width*0.003983}" + NL + ".ends cap_nmos_lin" + NL +
+        s_.replace(" cap_nmos_03v3 ", " cap_nmos_lin "))
 node = {q: k for k, (_, q) in reversed(list(REF.items()))}              # sub-node -> testbench node (first name wins)
 name = {k: node[q] for k, (_, q) in REF.items()}
 conn = {"VSS": "vssp", "VDD": "vddp", "D1": "d1", "PA_DRAIN": "antp", **node}

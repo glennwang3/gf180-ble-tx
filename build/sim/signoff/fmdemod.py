@@ -6,6 +6,8 @@ drift (polynomial order 2) are fitted together with the deviation per code over 
 excluded).  BLE metrics on symbol averages (1 us, as a receiver integrates) and at symbol centres.
     python3 fmdemod.py RUNDIR [BITS] [T_FROM_us]
 """
+import json
+import os
 import sys
 import numpy as np
 sys.path.insert(0, "/foss/designs/pll_compact/sim")
@@ -16,6 +18,11 @@ bits = sys.argv[2] if len(sys.argv) > 2 else "01010011"
 tfrom = float(sys.argv[3]) * 1e-6 if len(sys.argv) > 3 else 1.0e-6
 TS, TC, SPS, STEP = 0.4e-6, 125e-9, 8, 2e3
 lead = 6
+if os.path.exists(f"{run}/meta.json"):                          # tx_so.py: shorter start-up and lead-in
+    _m = json.load(open(f"{run}/meta.json"))
+    TS, lead = _m["TS"], _m["lead"]
+    if len(sys.argv) <= 3:
+        tfrom = _m["tfrom"]
 code = np.loadtxt(f"{run}/codes.txt")
 w = read_raw(f"{run}/wave.raw")
 t = w["time"]
