@@ -27,6 +27,7 @@ DAC, an RF buffer chain with the PA device, and the UART/modulator. The PLL bloc
 | [docs/integration_notes.md](docs/integration_notes.md) | For the Chip 13 integrator: block `EV2`, pads, the LVS fix and currents |
 | [docs/reproduce.md](docs/reproduce.md) | How to repeat the chip checks from a clone (`scripts/verify_e03.sh`) |
 | [docs/test_plan.md](docs/test_plan.md) | Chip test plan. Its tools are in [test/](test/README.md) |
+| [docs/pa_tank.md](docs/pa_tank.md) | Board network for `ANT`: off-chip tank and 7th-order Chebyshev harmonic filter, with the checks on the real PA |
 | [build/README.md](build/README.md) | Design, pins, results and known issues |
 | `info.yaml`, `lvs_config.json` | Submission files |
 
