@@ -1,0 +1,22 @@
+12-06 15:56:45 done tkF_ff-40
+12-06 16:16:42 done tkF_tt50
+== tkF_ff-40 (L 1.2n, C 1.9p, R 50)  vs  rfR_ff-40 (sign-off board)
+  f_RF_GHz                     2.3988	2.3970
+  P_out_dBm                    3.0598	3.3547
+  H2_dBc                     -71.0680	-21.3103
+  H3_dBc                     -80.0455	-30.7186
+  presc                       33.0000	33.0000
+  VDD_VCO                      1.8032	1.8024
+  I_3V3_mA                     6.8890	6.8856
+  I_PA_mA                      7.6252	8.4358
+  Vd_max_V                     3.4361	3.2945
+== tkF_tt50 (L 1.2n, C 1.9p, R 50)  vs  rfR_tt50 (sign-off board)
+  f_RF_GHz                     2.4194	2.4189
+  P_out_dBm                    1.8066	1.7594
+  H2_dBc                     -72.8826	-25.4615
+  H3_dBc                     -92.8470	-35.6637
+  presc                       33.0000	33.0000
+  VDD_VCO                      2.4080	2.4073
+  I_3V3_mA                     6.5028	6.4898
+  I_PA_mA                      6.9368	7.5336
+  Vd_max_V                     2.9900	2.8409

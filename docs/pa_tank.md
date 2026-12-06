@@ -2,10 +2,10 @@
 
 2026-12-06. Layout: main ad94b28 (EV2 frame, res4 DAC).
 
-The scripts are in the design tree (`pll_compact/sim/pa_tank`), not in this repository. All of them except the PA checks are linear calculations:
+The scripts are in [`build/sim/pa_tank`](../build/sim/pa_tank). All of them except the PA checks are linear calculations (Python with numpy and scipy, no ngspice):
 - **Tank:** `tank_calc.py`, plus `rt_sweep.py` for lower drain loads.
 - **Filter, and the tank retuned with the filter as its load:** `cheb_filter.py`, which writes `filt_n7_0.01dB_2.8GHz.cir`.
-- **Checks with the real PA:** `run_tank.sh`. It runs `bars_tank.py`, a copy of `build/sim/bars/bars.py` that takes the tank (and, optionally, the filter netlist) from the environment.
+- **Checks with the real PA:** `run_tank.sh`. It runs [`build/sim/bars/bars_tank.py`](../build/sim/bars/bars_tank.py), a copy of `bars.py` that takes the tank (and, optionally, the filter netlist) from the environment. Its printed comparisons with the sign-off runs are `tkT_results.txt`, `tkU_results.txt` and `tkF_results.txt`. Like the sign-off scripts, `run_tank.sh` uses paths on the build machine (`/foss/designs/pll_compact`), the extracted layout and the sign-off operating points (`tuneR_<corner>.json`, read by `build/sim/signoff/tvT.py`), so it does not run from a fresh clone ([details](reproduce.md#rebuilding-the-chip-and-the-simulations)).
 
 ## Board network
 
