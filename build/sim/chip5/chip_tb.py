@@ -51,20 +51,53 @@ probe = ["vdd_vco", "vctrl", "tail_bias", "cp_ibias", "vtune", "dac_m", "ref_1m"
          "prescaled_n", "rst", "clk", "upb", "dn", "ant", "out", "vctl_pad", "fdbk", "mc"]
 probe = [p for p in probe if p in conn or p in ("rst", "clk", "ant", "out", "vctl_pad", "fdbk")]
 sv = " ".join(f"v({p})" for p in probe) + " i(vmain) i(vpa)"
+# DIAG=us (2026-12-07): save every node and branch current, but store points only from DIAG us on (tran tstart), to see
+# which node fails when a run stops with "timestep too small"; the solver's time steps are the same as without DIAG
+TSTART = os.environ.get("DIAG", "0")
+if os.environ.get("DIAG"):
+    sv = "all"
 # MODE=op: pins-only DC operating point (vdd static, clk low, reset_n high, Tx high) -> every node voltage + I(vdd)
 OP = os.environ.get("MODE") == "op"
 NL = chr(10)
 CTRL = (NL.join(["save all", "op", "print all > op.txt", "print i(vmain) i(vpa) >> op.txt"]) if OP else
-        NL.join([f"save {sv}", f"tran 50p {tstop}u 0 {TMAX} uic", f"write wave.raw {sv}"]))
+        NL.join([f"save {sv}", f"tran 50p {tstop}u {TSTART}u {TMAX} uic", f"write wave.raw {sv}"]))
+# SEG=us (2026-12-06): write wave.raw every SEG us of simulated time (stop / delete / resume), so a long run can be read
+# before it ends; the waveform is the same as one tran
+SEG = float(os.environ.get("SEG", "0"))
+if SEG and not OP:
+    _k = [SEG * (i + 1) for i in range(int(tstop / SEG)) if SEG * (i + 1) < tstop - 1e-9]
+    _c = [f"save {sv}"] + ([f"stop when time > {_k[0]}u"] if _k else []) + [f"tran 50p {tstop}u {TSTART}u {TMAX} uic",
+                                                                          f"write wave.raw {sv}"]
+    for _t in _k[1:] + [None]:
+        _c += ["delete all"] + ([f"stop when time > {_t}u"] if _t else []) + ["resume", f"write wave.raw {sv}"]
+    CTRL = NL.join(_c)
 SRC = (NL.join([f"Vmain vdd 0 {vdd}", "Vclk clk 0 0", f"Vrst rst 0 {RSTOP}", f"Vtx tx 0 {vdd}"]) if OP else
        NL.join([f"Vmain vdd 0 PWL(0 0 {TRAMP}u {vdd})", f"Vclk clk 0 PULSE(0 {vdd} 31n 1n 1n 61.5n 125n)",
                 f"Vrst rst 0 PWL(0 0 {TRST}u 0 {TRST + 0.002}u {vdd})", f"Vtx tx 0 PWL(0 0 {TRAMP}u {vdd})"]))
+# CLKTRK=1 (2026-12-07): the 8 MHz clock's high level follows vdd during the ramp (a board oscillator on the same supply);
+# without it the CLK pin sits at 3.3 V above the ramping vdd in every high phase (pinsR_tt27: 0.25 V above at its 924 ns stop)
+if os.environ.get("CLKTRK") == "1" and not OP:
+    SRC = SRC.replace(f"Vclk clk 0 PULSE(0 {vdd} 31n 1n 1n 61.5n 125n)",
+                      "Vclkp clkp 0 PULSE(0 1 31n 1n 1n 61.5n 125n)" + NL + "Bclk clk 0 V = v(clkp) * v(vdd)")
+    assert "Bclk" in SRC
+# LINCAP=2 (2026-12-07): every cap_nmos_03v3 with the PDK's C(V) as a fixed capacitor in series with a voltage source
+# (sim/lock/moscap_series.py, as in bars3.py); the PDK's own C= form stopped pinsR_tt27 at 924 ns ("timestep too small",
+# the 22 x 22 um MOS capacitor on TRK_INF)
+INC = NET
+if os.environ.get("LINCAP") == "2":
+    sys.path.insert(0, "/foss/designs/pll_compact/sim/lock")
+    from moscap_series import NAME as MOSNAME, SUBCKT as MOSSUB  # noqa: E402
+    os.makedirs(tag, exist_ok=True)
+    _s = open(NET).read()
+    print(f"LINCAP=2: {_s.count(' cap_nmos_03v3 ')} MOS capacitors with the PDK's C(V) (moscap_series.py)", flush=True)
+    INC = os.path.abspath(f"{tag}/chip_mos.spice")
+    open(INC, "w", newline=NL).write(MOSSUB.replace("\n", NL) + _s.replace(" cap_nmos_03v3 ", f" {MOSNAME} "))
 deck = f"""E03 pins-only full chip {tag}: {corner} VDD {vdd} ramp {TRAMP} us, reset_n at {TRST} us
 .include "/foss/pdks/gf180mcuD/libs.tech/ngspice/design.ngspice"
 {libs}
-.include "{NET}"
+.include "{INC}"
 .temp {temp}
-.options {"klu " if os.environ.get("KLU") == "1" else ""}method=gear reltol=1e-3 abstol=1e-11 vntol=1e-5 itl4=100 rshunt=1e15
+.options {"klu " if os.environ.get("KLU") == "1" else ""}{os.environ.get("OPTS", "method=gear reltol=1e-3 abstol=1e-11 vntol=1e-5 itl4=100 rshunt=1e15")}
 {SRC}
 Rprobe vctl_pad 0 10Meg
 Cprobe vctl_pad 0 2p

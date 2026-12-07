@@ -1,0 +1,53 @@
+unique/E03.spice: 25460 devices, 12976 nets, 23 pins
+
+1. pins (device terminals on the pin's net)
+   clk              input   diode 6, gate 8
+   Tx               input   gate 2
+   Tx_PU            output  sd 1
+   Tx_PD            output  sd 1
+   clk_PU           output  sd 1
+   clk_PD           output  sd 1
+   reset_n          input   diode 8, gate 24
+   reset_n_PU       output  sd 1
+   reset_n_PD       output  sd 1
+   clk_fdbk_IN      input   diode 4, gate 4
+   clk_fdbk_OUT     output  sd 16
+   clk_fdbk_OE      output  sd 8
+   clk_fdbk_IE      output  sd 4
+   clk_fdbk_PU      output  sd 1
+   clk_fdbk_PD      output  sd 1
+   clk_fdbk_CS      output  sd 1
+   clk_fdbk_SL      output  sd 1
+   clk_fdbk_PDRV0   output  sd 1
+   clk_fdbk_PDRV1   output  sd 1
+   vss              supply  body 12519, cap 368, diode 21, gate 1, res 7, sd 8843
+   vdd              supply  body 12467, cap 142, diode 21, gate 8, res 5, sd 9073
+   v_ctrl           analog  res 1
+   ANT              analog  sd 16
+
+2. undriven gates / capacitor-only nets: 0
+
+3. dangling nets (one terminal): 0
+
+4. DC islands without supply or pin: 0
+
+5. floating bodies (wells / substrate not tied to a supply or pin): 0
+
+6. devices with every terminal on one net: 0
+
+7. pad-control outputs
+   Tx_PU            driven  {'sd': 1, 'gate': 0, 'cap': 0, 'diode': 0, 'body': 0}
+   Tx_PD            driven  {'sd': 1, 'gate': 0, 'cap': 0, 'diode': 0, 'body': 0}
+   clk_PU           driven  {'sd': 1, 'gate': 0, 'cap': 0, 'diode': 0, 'body': 0}
+   clk_PD           driven  {'sd': 1, 'gate': 0, 'cap': 0, 'diode': 0, 'body': 0}
+   reset_n_PU       driven  {'sd': 1, 'gate': 0, 'cap': 0, 'diode': 0, 'body': 0}
+   reset_n_PD       driven  {'sd': 1, 'gate': 0, 'cap': 0, 'diode': 0, 'body': 0}
+   clk_fdbk_OUT     driven  {'sd': 16, 'gate': 0, 'cap': 0, 'diode': 0, 'body': 0}
+   clk_fdbk_OE      driven  {'sd': 8, 'gate': 0, 'cap': 0, 'diode': 0, 'body': 0}
+   clk_fdbk_IE      driven  {'sd': 4, 'gate': 0, 'cap': 0, 'diode': 0, 'body': 0}
+   clk_fdbk_PU      driven  {'sd': 1, 'gate': 0, 'cap': 0, 'diode': 0, 'body': 0}
+   clk_fdbk_PD      driven  {'sd': 1, 'gate': 0, 'cap': 0, 'diode': 0, 'body': 0}
+   clk_fdbk_CS      driven  {'sd': 1, 'gate': 0, 'cap': 0, 'diode': 0, 'body': 0}
+   clk_fdbk_SL      driven  {'sd': 1, 'gate': 0, 'cap': 0, 'diode': 0, 'body': 0}
+   clk_fdbk_PDRV0   driven  {'sd': 1, 'gate': 0, 'cap': 0, 'diode': 0, 'body': 0}
+   clk_fdbk_PDRV1   driven  {'sd': 1, 'gate': 0, 'cap': 0, 'diode': 0, 'body': 0}

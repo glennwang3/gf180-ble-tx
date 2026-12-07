@@ -12,6 +12,10 @@ for 791335c:
 then fmdemod.py.  Limits (so_report.py's tx check): index 0.45 .. 0.55, df2/df1 >= 0.8, all bits decoded.
     python3 tx_trk.py TAG CORNER VCTRL IPRE_mA [BITS]      env TMAX (largest RF time step, 4p), CASE (bond), BOARD (1),
                                                             DACONLY=1 (step 1 only), TS_US (us before the first code slot, 0.15)
+    other layouts (2026-12-05): TRK_OUT (extraction directory, default layout/trk/out = 23bd0ec; layout/trk/out_res4 = EV2 res4,
+    main ad94b28), VDDVCO (VDD_VCO of the DAC step in V, default tune_<c>.json), LAYOUT (name written to meta.json).
+    DAC_M points handed to the RF run are at least 5 ps apart (since 2026-12-05): the 6-digit times gave points 0.4 ps apart at
+    each code ramp and txtrk_ff-40 aborted on one ("timestep too small" at 275.202 ns); earlier runs had no minimum.
 """
 import json
 import os
@@ -27,7 +31,7 @@ from ble_adv import gaussian_taps, fine_codes  # noqa: E402
 from moscap_series import NAME as CAPN, SUBCKT as CAPS  # noqa: E402
 
 S = "/foss/designs/pll_compact/sim"
-TRK = "/foss/designs/pll_compact/layout/trk/out"
+TRK = os.environ.get("TRK_OUT", "/foss/designs/pll_compact/layout/trk/out")
 tag, corner, vctrl, ipre = sys.argv[1:5]
 bits = [int(c) for c in (sys.argv[5] if len(sys.argv) > 5 else "01010011")]
 NET = f"{TRK}/pex_dac/DAC_PART_rcpex_nd.spice"
@@ -39,7 +43,7 @@ TS, lead, tail, tfrom = 0.15e-6, 3, 1, 0.2e-6
 TS = float(os.environ.get("TS_US", "0.15")) * 1e-6     # settling before the first code slot (TT/27 rerun 2026-12-03: 1.0 us)
 tfrom = max(tfrom, TS)
 NL = chr(10)
-vco = json.load(open(f"{S}/signoff/tune_{corner}.json"))["VDD_VCO"]
+vco = float(os.environ["VDDVCO"]) if os.environ.get("VDDVCO") else json.load(open(f"{S}/signoff/tune_{corner}.json"))["VDD_VCO"]
 nrz = np.concatenate([np.zeros(lead), np.repeat(2 * np.array(bits) - 1, SPS), np.zeros(tail)])
 code = fine_codes(DEV * np.convolve(nrz, gaussian_taps(SPS), mode="same"), STEP).astype(int)
 T = TS + len(code) * TC
@@ -47,7 +51,7 @@ d = f"{S}/bars/{tag}"
 os.makedirs(d, exist_ok=True)
 np.savetxt(f"{d}/codes.txt", code, fmt="%d")
 json.dump({"TS": TS, "lead": lead, "tail": tail, "tfrom": tfrom, "bits": "".join(map(str, bits)), "corner": corner,
-           "VCTRL": float(vctrl), "layout": "tracking DAC (main 23bd0ec)", "VDD_VCO_dac_step": vco}, open(f"{d}/meta.json", "w"))
+           "VCTRL": float(vctrl), "layout": os.environ.get("LAYOUT", "tracking DAC (main 23bd0ec)"), "VDD_VCO_dac_step": vco}, open(f"{d}/meta.json", "w"))
 libs = NL.join(f'.lib "/foss/pdks/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" {x}' for x in
                (lib, "diode_" + lib, "res_" + lib, "mimcap_" + lib, "moscap_" + lib, "cap_mim"))
 flat = re.sub(r"\n\+", " ", open(NET).read())
@@ -97,12 +101,12 @@ if not os.path.exists(f"{d}/dac.raw"):
 wd = read_raw(f"{d}/dac.raw")
 td, vm = wd["time"], wd["v(dac_m)"]
 assert td[-1] > T * 0.999, ("the DAC step stopped early", td[-1])
-keep, last = [0], 0                                    # a point whenever DAC_M moved 5 uV or 20 ns passed
+keep, last = [0], 0                                    # a point whenever DAC_M moved 5 uV or 20 ns passed, >= 5 ps apart
 for i in range(1, len(td)):
-    if abs(vm[i] - vm[last]) > 5e-6 or td[i] - td[last] > 20e-9:
+    if (abs(vm[i] - vm[last]) > 5e-6 or td[i] - td[last] > 20e-9) and td[i] - td[last] >= 5e-12:
         keep.append(i)
         last = i
-open(f"{d}/dac_m.txt", "w").write(NL.join(f"{td[i]:.6e} {vm[i]:.7f}" for i in keep))
+open(f"{d}/dac_m.txt", "w").write(NL.join(f"{td[i]:.9e} {vm[i]:.7f}" for i in keep))
 print(f"{tag}: DAC step done, {len(keep)} DAC_M points, DAC_M {vm.min() * 1e3:.3f} .. {vm.max() * 1e3:.3f} mV, "
       f"VTUNE {wd['v(vtune)'][td > TS].min():.4f} .. {wd['v(vtune)'][td > TS].max():.4f} V; RF run of {T * 1e6:.2f} us", flush=True)
 if os.environ.get("DACONLY") == "1":

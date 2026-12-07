@@ -1,0 +1,296 @@
+12-05 19:05:36 start (layout main ad94b28, EV2 res4, /foss/designs/pll_compact/layout/trk/out_res4)
+12-05 19:05:36 start tnR_ff-40 (channel-37 search from 23bd0ec's point)
+12-05 19:05:40 start tnR_tt50 (channel-37 search from 23bd0ec's point)
+12-05 19:05:44 start tnR_ss50 (channel-37 search from 23bd0ec's point)
+12-05 19:05:48 start tnR_tt27 (channel-37 search from 23bd0ec's point)
+tt50 1: VCTRL 1.5800 V, IPRE 0.459 mA: f 2.4087 GHz at VDD_VCO 2.3991 V; fit: settles to 2.3955 V (start off by +4.2 mV) -> 2.4043 GHz
+tt50: converged
+12-05 19:07:47 tt50: VCTRL 1.5800 V (23bd0ec 1.5800), VDD_VCO 2.3955 V
+ff-40 1: VCTRL 0.6415 V, IPRE -0.096 mA: f 2.4028 GHz at VDD_VCO 1.8050 V; fit: settles to 1.8032 V (start off by +2.3 mV) -> 2.3991 GHz
+ff-40: converged
+12-05 19:07:57 ff-40: VCTRL 0.6415 V (23bd0ec 0.6415), VDD_VCO 1.8032 V
+12-05 19:48:51 done  pnR_ff-40
+    == pnR_ff-40 (ff-40): 920 ns, 43 full periods; channel 37 at VDD_VCO 1.805 V; largest distance from the clamp target 0.001 V
+       VDD_VCO : ring cycles per period   1.60:33.02  1.65:33.09  1.71:33.08  1.77:33.07  1.83:33.07  1.88:33.06  1.93:33.06  1.98:33.05  2.03:33.05  2.07:33.05  2.12:33.04  2.16:33.04  2.20:33.04  2.24:33.04  2.28:33.04  2.32:33.03  2.36:33.03  2.40:33.03  2.44:33.03  2.47:33.03  2.51:33.03  2.55:33.03  2.58:33.02  2.62:33.02  2.65:33.02  2.69:33.02  2.72:33.02  2.75:33.02  2.79:33.02  2.82:33.02  2.
+    pnR_ff-40: PMAP2 PASS
+    tested from 1.602 to 3.199 V
+    clamp takes (+) / gives (-) mA at VDD_VCO: 1.60:-0.5  1.60:-0.5  1.60:-0.5  1.60:-0.5  1.62:-0.5  1.66:-0.5  1.70:-0.6  1.74:-0.6  1.78:-0.6  1.82:-0.7  1.86:-0.7  1.90:-0.8  1.94:-0.8  1.98:-0.8  2.02:-0.9  2.06:-0.9  2.10:-1.0  2.14:-1.0  2.18:-1.0  2.22:-1.1  2.26:-1.1  2.30:-1.2  2.34:-1.2  2.38:-1.3  2.42:-1.3  2.46:-1.4  2.50:-1.4  2.54:-1.4  2.58:-1.5  2.62:-1.5  2.66:-1.6  2.70:-1.6  2.74:
+    wrote /foss/designs/pll_compact/sim/lock/fbtabR_ff-40.txt (43 points)
+tt27 1: VCTRL 1.4890 V, IPRE 0.505 mA: f 2.4049 GHz at VDD_VCO 2.3385 V; fit: settles to 2.3349 V (start off by +4.2 mV) -> 2.4001 GHz
+tt27: converged
+12-05 19:51:05 tt27: VCTRL 1.4890 V (23bd0ec 1.4890), VDD_VCO 2.3349 V
+12-05 20:12:51 tt50: chkR_tt50 at VCTRL 1.5800: carrier 2.4203 GHz, VDD_VCO 2.4087 V -> data run at VCTRL 1.5571 (VDD_VCO about 2.3938 V)
+12-05 20:20:24 ff-40: chkR_ff-40 at VCTRL 0.6415: carrier 2.3962 GHz, VDD_VCO 1.8020 V -> data run at VCTRL 0.6459 (VDD_VCO about 1.8048 V)
+12-05 21:02:25 tt27: chkR_tt27 at VCTRL 1.4890: carrier 2.4190 GHz, VDD_VCO 2.3494 V -> data run at VCTRL 1.4695 (VDD_VCO about 2.3367 V)
+12-06 03:32:18 done  txR_tt50
+     
+    /foss/designs/pll_compact/sim/bars/txR_tt50: carrier 2.40252 GHz (spectral peak 2.4025), drift +0 kHz/us at mid-packet
+      deviation per code 2.145 kHz (design 2.000, +7.3 %), residual 5 kHz rms per slot
+      symbol averages (kHz): -186 +157 -156 +157 -210 -216 +211 +241
+      symbol centres  (kHz): -243 +232 -233 +232 -248 -252 +248 +262
+      0101 |df| 235 kHz; 2nd bit of the 00 / 11 runs 257 kHz -> modulation index ~0.515 (BLE 0.45-0.55), df2/df1 ~0.91 (BLE >= 0.8)
+      bits decoded (symbol averages): 01010011 (sent 01010011) -> OK
+    
+    signals: v(out) v(antp) v(vssp) v(vddp) v(vdd_vco) v(vtune) v(core_clk) v(prescaled) i(vmain) i(vpa) v(gbias) v(gpa) v(gpre) v(greg) v(gvtn) v(vchain) v(vpre) v(vreg)
+    code + drift(2)             : kc 2.145 kHz/code, residual 5 kHz rms
+    code + VDD_VCO + drift(2)   : kc 2.157 kHz/code, kv 0.386 MHz/mV, residual 5 kHz rms
+    carrier 2.40252 GHz; VDD_VCO per slot 2.3939 .. 2.3940 V (first 2.3940, last 2.3940)
+    VDD_VCO every 8 slots (mV above the first): +0.0 -0.0 +0.0 -0.0 -0.0 -0.0 -0.0 -0.0 +0.0
+    residual spectrum, strongest (MHz: kHz): 0.35:4 3.53:3 0.59:3 0.47:3 3.65:3
+    VDD_VCO (1 ns mean) spectrum in the packet, strongest (MHz: mV): 402.47:0.64 402.71:0.29 402.82:0.26 402.24:0.24 402.12:0.22
+    VDD_VCO (1 ns mean) in the packet: 2.3925 .. 2.3953 V, std 0.67 mV
+ss50 1: VCTRL 2.3775 V, IPRE 0.130 mA: f 2.4039 GHz at VDD_VCO 2.9306 V; fit: settles to 2.9283 V (start off by +3.0 mV) -> 2.4018 GHz
+ss50: converged
+12-06 03:34:29 ss50: VCTRL 2.3775 V (23bd0ec 2.3775), VDD_VCO 2.9283 V
+12-06 03:38:19 done  mcR_tt50_s10
+    mcR_tt50_s10: VDD_VCO 2.41 V, chain supply 3.25 .. 3.27 V; PA ground 601 mVpp; 2xCORE_CLK 2.412, output 2.414 GHz -> output FOLLOWS the VCO
+12-06 04:30:48 done  txR_ff-40
+     
+    /foss/designs/pll_compact/sim/bars/txR_ff-40: carrier 2.40231 GHz (spectral peak 2.4023), drift -0 kHz/us at mid-packet
+      deviation per code 2.048 kHz (design 2.000, +2.4 %), residual 9 kHz rms per slot
+      symbol averages (kHz): -177 +149 -150 +149 -199 -206 +202 +236
+      symbol centres  (kHz): -231 +221 -221 +220 -236 -241 +239 +255
+      0101 |df| 223 kHz; 2nd bit of the 00 / 11 runs 248 kHz -> modulation index ~0.496 (BLE 0.45-0.55), df2/df1 ~0.90 (BLE >= 0.8)
+      bits decoded (symbol averages): 01010011 (sent 01010011) -> OK
+    
+    signals: v(out) v(antp) v(vssp) v(vddp) v(vdd_vco) v(vtune) v(core_clk) v(prescaled) i(vmain) i(vpa) v(gbias) v(gpa) v(gpre) v(greg) v(gvtn) v(vchain) v(vpre) v(vreg)
+    code + drift(2)             : kc 2.048 kHz/code, residual 9 kHz rms
+    code + VDD_VCO + drift(2)   : kc 2.060 kHz/code, kv 0.389 MHz/mV, residual 9 kHz rms
+    carrier 2.40231 GHz; VDD_VCO per slot 1.8048 .. 1.8048 V (first 1.8048, last 1.8048)
+    VDD_VCO every 8 slots (mV above the first): +0.0 -0.0 -0.0 -0.0 +0.0 -0.0 -0.0 -0.0 +0.0
+    residual spectrum, strongest (MHz: kHz): 0.59:5 0.35:5 3.65:5 3.53:4 0.47:4
+    VDD_VCO (1 ns mean) spectrum in the packet, strongest (MHz: mV): 402.24:0.53 402.35:0.34 402.47:0.30 402.59:0.26 401.88:0.22
+    VDD_VCO (1 ns mean) in the packet: 1.8031 .. 1.8062 V, std 0.66 mV
+12-06 04:40:26 done  txR_tt27
+     
+    /foss/designs/pll_compact/sim/bars/txR_tt27: carrier 2.40279 GHz (spectral peak 2.4027), drift -1 kHz/us at mid-packet
+      deviation per code 2.177 kHz (design 2.000, +8.9 %), residual 11 kHz rms per slot
+      symbol averages (kHz): -187 +158 -160 +156 -213 -218 +217 +253
+      symbol centres  (kHz): -244 +233 -237 +232 -251 -254 +256 +274
+      0101 |df| 237 kHz; 2nd bit of the 00 / 11 runs 264 kHz -> modulation index ~0.528 (BLE 0.45-0.55), df2/df1 ~0.90 (BLE >= 0.8)
+      bits decoded (symbol averages): 01010011 (sent 01010011) -> OK
+    
+    signals: v(out) v(antp) v(vssp) v(vddp) v(vdd_vco) v(vtune) v(core_clk) v(prescaled) i(vmain) i(vpa) v(gbias) v(gpa) v(gpre) v(greg) v(gvtn) v(vchain) v(vpre) v(vreg)
+    code + drift(2)             : kc 2.177 kHz/code, residual 11 kHz rms
+    code + VDD_VCO + drift(2)   : kc 2.185 kHz/code, kv 0.229 MHz/mV, residual 11 kHz rms
+    carrier 2.40279 GHz; VDD_VCO per slot 2.3369 .. 2.3369 V (first 2.3369, last 2.3369)
+    VDD_VCO every 8 slots (mV above the first): +0.0 -0.0 +0.0 +0.0 +0.0 -0.0 -0.0 +0.0 +0.0
+    residual spectrum, strongest (MHz: kHz): 0.59:5 3.53:4 0.35:4 3.65:4 0.47:3
+    VDD_VCO (1 ns mean) spectrum in the packet, strongest (MHz: mV): 402.71:0.54 402.82:0.42 402.94:0.33 403.06:0.29 402.35:0.25
+    VDD_VCO (1 ns mean) in the packet: 2.3354 .. 2.3382 V, std 0.69 mV
+12-06 04:44:29 done  mcR_ff-40_s6
+    mcR_ff-40_s6: VDD_VCO 1.82 V, chain supply 3.24 .. 3.27 V; PA ground 1045 mVpp; 2xCORE_CLK 2.427, output 2.420 GHz -> output FOLLOWS the VCO
+12-06 04:48:14 ss50: chkR_ss50 at VCTRL 2.3775: carrier 2.4026 GHz, VDD_VCO 2.9293 V -> data run at VCTRL 2.3765 (VDD_VCO about 2.9286 V)
+12-06 04:48:19 done  mcR_tt27_s3
+    mcR_tt27_s3: VDD_VCO 2.34 V, chain supply 3.25 .. 3.27 V; PA ground 668 mVpp; 2xCORE_CLK 2.419, output 2.418 GHz -> output FOLLOWS the VCO
+12-06 04:52:10 done  mcR_tt50_s3
+    mcR_tt50_s3: VDD_VCO 2.40 V, chain supply 3.25 .. 3.27 V; PA ground 626 mVpp; 2xCORE_CLK 2.422, output 2.412 GHz -> output FOLLOWS the VCO
+12-06 04:56:25 done  mcR_ff-40_s9
+    mcR_ff-40_s9: VDD_VCO 1.81 V, chain supply 3.25 .. 3.27 V; PA ground 1021 mVpp; 2xCORE_CLK 2.424, output 2.423 GHz -> output FOLLOWS the VCO
+12-06 05:00:11 done  mcR_tt50_s8
+    mcR_tt50_s8: VDD_VCO 2.40 V, chain supply 3.25 .. 3.27 V; PA ground 597 mVpp; 2xCORE_CLK 2.420, output 2.421 GHz -> output FOLLOWS the VCO
+12-06 05:19:33 done  rfR_tt50
+    rfR_tt50: VDD_VCO 2.41 V, chain supply 3.25 .. 3.27 V; per 2 ns: ripple 19 20 20 20 19 20 20 19 20 20 19 20 19 20 20 19 19 20 20 19 20 20 19 20 19 20 20 19 20 20 19 20 20 20 19 20 20 20 20 19 20 20 20 20 20 20 19 20 19 20 20 19 20 20 19 20 19 20 20 20 20 19 20 19 20 19 20 20 19 20 20 20 20 20 20 19 20 20 19 20 19 20 20 20 20 19 20 19 20 20 20 20 19 20 20 19 20 19 20 20 20 20 19 20 19 20 19 20 20 19 20 20 20 19 20 20 19 20 20 19 mVpp, output 569 569 569 569 570 569 569 569 569 569 569 569 569 569 569 569 569 569 569 569 568 569 569 569 569 569 569 569 568 568 568 569 569 568 568 568 568 568 568 568 568 568 568 568 568 569 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 568 567 568 567 568 568 568 568 568 568 568 568 568 568 568 567 568 568 567 568 568 568 568 568 568 567 568 568 568 568 568 567 567 mV; PA ground 610 mVpp; 2xCORE_CLK 2.417, output 2.425 GHz -> output FOLLOWS the VCO
+    rfR_tt50: 2 x CORE_CLK 2.4204 GHz, output 2.4200 GHz (difference -0.4 MHz), carrier 549 mV; strongest other line 22.3 mV at 1.21 GHz (-28 dB)
+     f_RF_GHz 2.4189; P_out_dBm 1.7594; H2_dBc -25.4615; H3_dBc -35.6637; presc 33.0000; VDD_VCO 2.4073; VTUNE 1.1875;
+12-06 05:23:01 done  mcR_ss50_s8
+    mcR_ss50_s8: VDD_VCO 2.93 V, chain supply 3.25 .. 3.28 V; PA ground 474 mVpp; 2xCORE_CLK 2.410, output 2.403 GHz -> output FOLLOWS the VCO
+12-06 05:26:50 done  mcR_tt50_s2
+    mcR_tt50_s2: VDD_VCO 2.40 V, chain supply 3.25 .. 3.27 V; PA ground 612 mVpp; 2xCORE_CLK 2.407, output 2.410 GHz -> output FOLLOWS the VCO
+12-06 05:30:13 done  mcR_ss50_s6
+    mcR_ss50_s6: VDD_VCO 2.94 V, chain supply 3.25 .. 3.27 V; PA ground 392 mVpp; 2xCORE_CLK 2.407, output 2.412 GHz -> output FOLLOWS the VCO
+12-06 05:33:57 done  mcR_tt50_s6
+    mcR_tt50_s6: VDD_VCO 2.42 V, chain supply 3.25 .. 3.27 V; PA ground 625 mVpp; 2xCORE_CLK 2.429, output 2.428 GHz -> output FOLLOWS the VCO
+12-06 05:37:40 done  mcR_tt27_s1
+    mcR_tt27_s1: VDD_VCO 2.34 V, chain supply 3.25 .. 3.27 V; PA ground 679 mVpp; 2xCORE_CLK 2.402, output 2.414 GHz -> output FOLLOWS the VCO
+12-06 05:41:18 done  mcR_ss50_s4
+    mcR_ss50_s4: VDD_VCO 2.94 V, chain supply 3.25 .. 3.28 V; PA ground 476 mVpp; 2xCORE_CLK 2.405, output 2.412 GHz -> output FOLLOWS the VCO
+12-06 06:21:51 done  pnR_ss50
+    == pnR_ss50 (ss50): 920 ns, 23 full periods; channel 37 at VDD_VCO 2.931 V; largest distance from the clamp target 0.001 V
+       VDD_VCO : ring cycles per period   1.63:33.14  1.75:33.18  1.87:33.15  1.97:33.13  2.06:33.11  2.15:33.10  2.23:33.09  2.31:33.08  2.38:33.08  2.45:33.07  2.52:33.06  2.58:33.06  2.65:33.06  2.71:33.06  2.77:33.05  2.82:33.05  2.88:33.05  2.94:33.05  2.99:33.04  3.04:33.04  3.10:33.04  3.15:33.04  3.19:33.02
+    pnR_ss50: PMAP2 PASS
+    tested from 1.629 to 3.193 V
+    clamp takes (+) / gives (-) mA at VDD_VCO: 1.60:-0.2  1.60:-0.2  1.60:-0.2  1.60:-0.2  1.62:-0.2  1.66:-0.3  1.70:-0.3  1.74:-0.3  1.78:-0.3  1.82:-0.3  1.86:-0.4  1.90:-0.4  1.94:-0.4  1.98:-0.4  2.02:-0.5  2.06:-0.5  2.10:-0.5  2.14:-0.5  2.18:-0.6  2.22:-0.6  2.26:-0.6  2.30:-0.6  2.34:-0.7  2.38:-0.7  2.42:-0.7  2.46:-0.8  2.50:-0.8  2.54:-0.8  2.58:-0.8  2.62:-0.9  2.66:-0.9  2.70:-0.9  2.74:
+    wrote /foss/designs/pll_compact/sim/lock/fbtabR_ss50.txt (23 points)
+12-06 07:04:52 done  pnR_tt27
+    == pnR_tt27 (tt27): 920 ns, 30 full periods; channel 37 at VDD_VCO 2.338 V; largest distance from the clamp target 0.001 V
+       VDD_VCO : ring cycles per period   1.65:33.14  1.74:33.12  1.83:33.10  1.90:33.09  1.97:33.08  2.04:33.08  2.11:33.07  2.17:33.06  2.23:33.06  2.29:33.06  2.34:33.05  2.40:33.05  2.45:33.05  2.50:33.04  2.55:33.04  2.60:33.04  2.65:33.04  2.69:33.04  2.74:33.04  2.79:33.04  2.83:33.04  2.87:33.03  2.92:33.03  2.96:33.03  3.00:33.03  3.04:33.03  3.08:33.03  3.12:33.03  3.16:33.03  3.20:33.01
+    pnR_tt27: PMAP2 PASS
+    tested from 1.650 to 3.197 V
+    clamp takes (+) / gives (-) mA at VDD_VCO: 1.60:-0.3  1.60:-0.3  1.60:-0.3  1.60:-0.3  1.62:-0.3  1.66:-0.4  1.70:-0.4  1.74:-0.4  1.78:-0.4  1.82:-0.5  1.86:-0.5  1.90:-0.5  1.94:-0.6  1.98:-0.6  2.02:-0.6  2.06:-0.7  2.10:-0.7  2.14:-0.7  2.18:-0.7  2.22:-0.8  2.26:-0.8  2.30:-0.8  2.34:-0.9  2.38:-0.9  2.42:-0.9  2.46:-1.0  2.50:-1.0  2.54:-1.1  2.58:-1.1  2.62:-1.1  2.66:-1.2  2.70:-1.2  2.74:
+    wrote /foss/designs/pll_compact/sim/lock/fbtabR_tt27.txt (30 points)
+12-06 07:10:40 done  pupR_ff-40
+    LINCAP=2: 161 MOS capacitors, all with the PDK's C(V) (fixed capacitor in series with a voltage source)
+      2875-2900  3.24..3.28    1.802     2.3950    2.396 GHz  688.2 mV     FOLLOWS
+      2900-2925  3.24..3.28    1.802     2.3949    2.396 GHz  688.2 mV     FOLLOWS
+      2925-2950  3.24..3.28    1.802     2.3956    2.396 GHz  688.1 mV     FOLLOWS
+      2950-2975  3.24..3.28    1.802     2.3962    2.396 GHz  688.0 mV     FOLLOWS
+      2975-3000  3.24..3.28    1.802     2.3956    2.396 GHz  688.0 mV     FOLLOWS
+    pupR_ff-40: last window: FOLLOWS
+    lowest VDD_VCO after 1400 ns: 0.901 V at 1531.5 ns
+    prescaler, last 400 ns: 14 full periods, ring cycles per period 66.000..66.000, period 27.552 ns
+    last 400 ns: 2 x CORE_CLK 2395.427 MHz, OUT 2395.412 MHz, difference -0.015 MHz; OUT period 411.9..423.1 ps
+12-06 07:14:31 done  mcR_ff-40_s10
+    mcR_ff-40_s10: VDD_VCO 1.81 V, chain supply 3.25 .. 3.27 V; PA ground 1052 mVpp; 2xCORE_CLK 2.405, output 2.401 GHz -> output FOLLOWS the VCO
+12-06 07:18:21 done  mcR_tt27_s9
+    mcR_tt27_s9: VDD_VCO 2.34 V, chain supply 3.25 .. 3.27 V; PA ground 646 mVpp; 2xCORE_CLK 2.422, output 2.419 GHz -> output FOLLOWS the VCO
+12-06 07:22:30 done  mcR_ff-40_s7
+    mcR_ff-40_s7: VDD_VCO 1.81 V, chain supply 3.24 .. 3.27 V; PA ground 1031 mVpp; 2xCORE_CLK 2.422, output 2.423 GHz -> output FOLLOWS the VCO
+12-06 07:25:56 done  mcR_ss50_s3
+    mcR_ss50_s3: VDD_VCO 2.93 V, chain supply 3.25 .. 3.27 V; PA ground 406 mVpp; 2xCORE_CLK 2.410, output 2.408 GHz -> output FOLLOWS the VCO
+12-06 07:29:19 done  mcR_ss50_s1
+    mcR_ss50_s1: VDD_VCO 2.92 V, chain supply 3.25 .. 3.27 V; PA ground 388 mVpp; 2xCORE_CLK 2.398, output 2.397 GHz -> output FOLLOWS the VCO
+12-06 07:50:21 done  rfR_ff-40
+    rfR_ff-40: VDD_VCO 1.80 V, chain supply 3.25 .. 3.27 V; per 2 ns: ripple 24 25 26 24 25 25 26 24 25 24 26 25 24 25 24 25 26 25 24 25 25 24 25 25 24 25 24 25 25 25 25 24 25 24 26 25 25 26 24 25 25 25 25 24 26 25 25 25 25 25 24 26 25 25 25 24 25 26 24 25 25 25 24 25 24 26 25 24 25 24 25 26 25 24 25 26 24 25 25 24 25 24 25 25 25 25 24 25 24 26 25 25 26 24 25 25 25 25 24 26 25 25 24 26 25 24 26 24 25 25 24 25 24 26 25 25 25 25 25 24 mVpp, output 668 668 668 668 669 668 668 668 668 669 669 669 669 668 669 669 668 670 669 668 669 669 669 668 669 669 669 669 669 669 669 669 669 669 668 669 669 669 669 669 669 669 669 669 669 670 669 669 669 669 669 669 669 669 669 669 669 669 669 670 669 669 669 668 669 669 669 669 669 669 669 669 670 669 669 669 669 669 669 669 669 669 669 669 669 669 670 669 669 669 669 669 669 669 670 669 669 669 669 669 670 669 669 669 669 669 669 669 669 669 669 669 669 670 670 670 669 669 669 669 mV; PA ground 1070 mVpp; 2xCORE_CLK 2.398, output 2.399 GHz -> output FOLLOWS the VCO
+    rfR_ff-40: 2 x CORE_CLK 2.3970 GHz, output 2.3966 GHz (difference -0.4 MHz), carrier 659 mV; strongest other line 25.9 mV at 16.78 GHz (-28 dB)
+     f_RF_GHz 2.3970; P_out_dBm 3.3547; H2_dBc -21.3103; H3_dBc -30.7186; presc 33.0000; VDD_VCO 1.8024; VTUNE 1.1979;
+12-06 07:54:41 done  mcR_ff-40_s8
+    mcR_ff-40_s8: VDD_VCO 1.80 V, chain supply 3.25 .. 3.27 V; PA ground 1023 mVpp; 2xCORE_CLK 2.424, output 2.421 GHz -> output FOLLOWS the VCO
+12-06 12:13:41 done  txR_ss50
+     
+    /foss/designs/pll_compact/sim/bars/txR_ss50: carrier 2.40214 GHz (spectral peak 2.4021), drift -0 kHz/us at mid-packet
+      deviation per code 2.176 kHz (design 2.000, +8.8 %), residual 7 kHz rms per slot
+      symbol averages (kHz): -188 +158 -158 +158 -213 -219 +215 +249
+      symbol centres  (kHz): -246 +234 -237 +234 -251 -256 +253 +269
+      0101 |df| 238 kHz; 2nd bit of the 00 / 11 runs 262 kHz -> modulation index ~0.525 (BLE 0.45-0.55), df2/df1 ~0.91 (BLE >= 0.8)
+      bits decoded (symbol averages): 01010011 (sent 01010011) -> OK
+    
+    signals: v(out) v(antp) v(vssp) v(vddp) v(vdd_vco) v(vtune) v(core_clk) v(prescaled) i(vmain) i(vpa) v(gbias) v(gpa) v(gpre) v(greg) v(gvtn) v(vchain) v(vpre) v(vreg)
+    code + drift(2)             : kc 2.176 kHz/code, residual 7 kHz rms
+    code + VDD_VCO + drift(2)   : kc 2.193 kHz/code, kv 0.457 MHz/mV, residual 6 kHz rms
+    carrier 2.40214 GHz; VDD_VCO per slot 2.9286 .. 2.9286 V (first 2.9286, last 2.9286)
+    VDD_VCO every 8 slots (mV above the first): +0.0 -0.0 -0.0 -0.0 +0.0 +0.0 -0.0 +0.0 -0.0
+    residual spectrum, strongest (MHz: kHz): 0.35:4 0.59:4 3.65:2 0.47:2 3.53:2
+    VDD_VCO (1 ns mean) spectrum in the packet, strongest (MHz: mV): 402.12:0.50 201.06:0.21 401.88:0.20 402.35:0.19 402.47:0.17
+    VDD_VCO (1 ns mean) in the packet: 2.9274 .. 2.9296 V, std 0.52 mV
+12-06 12:23:31 done  coldR_ff-40
+    coldR_ff-40: reset_n rises at 12.001 us;  clk_fdbk_OE in reset -0.00..0.05 V, after 2.95..3.53 V;  board pin after reset 0.00..0.00 V
+      PFD_FB rising edges after 14.0 us: 583;  offset to divider FB +0.58 ns (max |.| 0.60), to pad Y +nan ns, to REF -0.5 ns  ->  PFD feedback = divider (on-chip)
+      mean pulse per reference cycle after 14.0 us: UP 105.5 ns, DN 0.9 ns
+       580  0.624  1.8050  2.401928     -0.072
+       590  0.624  1.8050  2.401925     -0.075
+    coldR_ff-40: after 500 us: 100 reference / 100 feedback edges -> no lost cycles;  feedback - reference edge, last 30 us: -0.5 .. -0.5 ns
+12-06 15:13:12 done  mcR_ss50_s5
+    mcR_ss50_s5: FAILED (simulation did not finish)
+12-06 16:09:50 done  coldR_tt27
+    coldR_tt27: reset_n rises at 12.001 us;  clk_fdbk_OE in reset -0.00..0.05 V, after 2.95..3.54 V;  board pin after reset 0.00..0.00 V
+      PFD_FB rising edges after 14.0 us: 1138;  offset to divider FB +0.89 ns (max |.| 0.91), to pad Y +nan ns, to REF -0.7 ns  ->  PFD feedback = divider (on-chip)
+      mean pulse per reference cycle after 14.0 us: UP 273.8 ns, DN 1.1 ns
+      1180  1.453  2.3384  2.401964     -0.036
+      1190  1.453  2.3384  2.401964     -0.036
+    coldR_tt27: after 1100 us: 100 reference / 100 feedback edges -> no lost cycles;  feedback - reference edge, last 30 us: -0.7 .. -0.7 ns
+12-06 16:12:59 done  mcR_tt50_s9
+    mcR_tt50_s9: VDD_VCO 2.40 V, chain supply 3.25 .. 3.27 V; PA ground 606 mVpp; 2xCORE_CLK 2.424, output 2.422 GHz -> output FOLLOWS the VCO
+12-06 16:16:12 done  mcR_ss50_s9
+    mcR_ss50_s9: VDD_VCO 2.93 V, chain supply 3.25 .. 3.28 V; PA ground 446 mVpp; 2xCORE_CLK 2.414, output 2.401 GHz -> output FOLLOWS the VCO
+12-06 16:17:28 done  dcR_tt27
+    vdd_vco 3.1031;tail_bias 2.3088;cp_ibias 0.7143;vtune 1.2008;dac_m 0.0754;i(vmain) -9.8674 mA;i(vpa) -6.3005 mA;
+12-06 16:20:31 done  mcR_ss50_s7
+    mcR_ss50_s7: VDD_VCO 2.94 V, chain supply 3.25 .. 3.28 V; PA ground 463 mVpp; 2xCORE_CLK 2.414, output 2.399 GHz -> output FOLLOWS the VCO
+12-06 16:21:17 done  mcR_tt50_s7
+    mcR_tt50_s7: VDD_VCO 2.41 V, chain supply 3.25 .. 3.27 V; PA ground 609 mVpp; 2xCORE_CLK 2.420, output 2.416 GHz -> output FOLLOWS the VCO
+12-06 16:21:53 done  dcR_tt50
+    vdd_vco 3.1249;tail_bias 2.3091;cp_ibias 0.6907;vtune 1.1993;dac_m 0.0753;i(vmain) -9.7421 mA;i(vpa) -6.1463 mA;
+12-06 16:25:18 done  mcR_tt27_s5
+    mcR_tt27_s5: VDD_VCO 2.34 V, chain supply 3.25 .. 3.27 V; PA ground 656 mVpp; 2xCORE_CLK 2.399, output 2.399 GHz -> output FOLLOWS the VCO
+12-06 16:25:37 done  mcR_ss50_s10
+    mcR_ss50_s10: VDD_VCO 2.93 V, chain supply 3.26 .. 3.28 V; PA ground 506 mVpp; 2xCORE_CLK 2.407, output 2.412 GHz -> output FOLLOWS the VCO
+12-06 16:26:42 done  dcR_ss50
+    vdd_vco 3.0786;tail_bias 2.3093;cp_ibias 0.7878;vtune 1.1976;dac_m 0.0742;i(vmain) -7.1437 mA;i(vpa) -4.5512 mA;
+12-06 16:29:37 done  mcR_tt50_s4
+    mcR_tt50_s4: VDD_VCO 2.41 V, chain supply 3.25 .. 3.27 V; PA ground 611 mVpp; 2xCORE_CLK 2.410, output 2.412 GHz -> output FOLLOWS the VCO
+12-06 16:30:45 done  mcR_ff-40_s5
+    mcR_ff-40_s5: VDD_VCO 1.80 V, chain supply 3.25 .. 3.27 V; PA ground 1082 mVpp; 2xCORE_CLK 2.383, output 2.383 GHz -> output FOLLOWS the VCO
+12-06 16:33:27 done  mcR_tt27_s6
+    mcR_tt27_s6: VDD_VCO 2.36 V, chain supply 3.25 .. 3.27 V; PA ground 660 mVpp; 2xCORE_CLK 2.429, output 2.426 GHz -> output FOLLOWS the VCO
+12-06 16:37:25 done  mcR_tt27_s2
+    mcR_tt27_s2: VDD_VCO 2.34 V, chain supply 3.25 .. 3.27 V; PA ground 653 mVpp; 2xCORE_CLK 2.402, output 2.401 GHz -> output FOLLOWS the VCO
+12-06 16:41:11 done  mcR_tt50_s5
+    mcR_tt50_s5: VDD_VCO 2.40 V, chain supply 3.25 .. 3.27 V; PA ground 616 mVpp; 2xCORE_CLK 2.405, output 2.401 GHz -> output FOLLOWS the VCO
+12-06 16:59:39 done  rfR_ss50
+    rfR_ss50: VDD_VCO 2.93 V, chain supply 3.25 .. 3.28 V; per 2 ns: ripple 22 23 23 22 22 23 23 22 23 23 23 23 22 23 22 23 23 23 22 23 23 22 23 23 22 23 22 23 22 23 22 22 23 22 23 22 23 23 22 23 23 22 23 22 22 22 23 22 22 23 22 23 22 23 23 22 23 23 23 22 23 23 22 23 23 22 23 22 23 22 23 23 23 23 22 23 22 23 23 22 23 23 22 23 22 22 22 23 22 23 22 23 23 22 23 23 22 23 22 22 22 23 22 22 23 22 23 22 23 23 22 23 23 23 22 23 23 22 23 23 mVpp, output 520 520 519 520 520 520 519 520 520 519 520 519 520 520 519 520 519 520 519 520 520 519 520 519 520 520 519 520 519 520 520 520 520 519 520 519 520 520 519 520 519 520 520 519 520 520 520 519 520 520 519 520 519 520 520 519 520 519 520 520 520 520 520 520 519 520 519 520 520 519 520 519 520 519 520 520 519 520 519 520 520 519 520 519 520 520 520 520 520 520 519 520 520 519 520 520 521 520 520 520 520 520 520 520 520 519 520 520 520 520 519 520 520 520 520 520 520 519 520 520 mV; PA ground 473 mVpp; 2xCORE_CLK 2.405, output 2.390 GHz -> output FOLLOWS the VCO
+    rfR_ss50: 2 x CORE_CLK 2.4027 GHz, output 2.4025 GHz (difference -0.2 MHz), carrier 474 mV; strongest other line 63.5 mV at 1.20 GHz (-17 dB)
+     f_RF_GHz 2.4029; P_out_dBm 0.5004; H2_dBc -31.1992; H3_dBc -48.4306; presc 33.0000; VDD_VCO 2.9296; VTUNE 1.1873;
+12-06 17:03:30 done  mcR_tt50_s1
+    mcR_tt50_s1: VDD_VCO 2.40 V, chain supply 3.25 .. 3.27 V; PA ground 636 mVpp; 2xCORE_CLK 2.405, output 2.419 GHz -> output FOLLOWS the VCO
+12-06 19:29:05 done  pupR_tt27
+    LINCAP=2: 161 MOS capacitors, all with the PDK's C(V) (fixed capacitor in series with a voltage source)
+      2875-2900  3.25..3.28    2.349     2.4189    2.419 GHz  595.9 mV     FOLLOWS
+      2900-2925  3.25..3.28    2.349     2.4178    2.419 GHz  596.0 mV     FOLLOWS
+      2925-2950  3.25..3.28    2.349     2.4189    2.419 GHz  595.8 mV     FOLLOWS
+      2950-2975  3.25..3.28    2.349     2.4185    2.419 GHz  595.7 mV     FOLLOWS
+      2975-3000  3.25..3.28    2.349     2.4185    2.419 GHz  595.7 mV     FOLLOWS
+    pupR_tt27: last window: FOLLOWS
+    lowest VDD_VCO after 1400 ns: 1.213 V at 1840.9 ns
+    prescaler, last 400 ns: 14 full periods, ring cycles per period 66.000..66.001, period 27.292 ns
+    last 400 ns: 2 x CORE_CLK 2418.186 MHz, OUT 2418.204 MHz, difference +0.017 MHz; OUT period 402.1..425.1 ps
+12-06 19:29:51 done  dcR_ff-40
+    vdd_vco 3.0869;tail_bias 2.3072;cp_ibias 0.6879;vtune 1.2114;dac_m 0.0782;i(vmain) -14.0484 mA;i(vpa) -9.0462 mA;
+12-06 19:49:33 done  rfR_tt27
+    rfR_tt27: VDD_VCO 2.35 V, chain supply 3.25 .. 3.27 V; per 2 ns: ripple 19 20 20 20 20 20 20 19 20 20 20 20 19 20 20 20 20 20 20 19 20 20 20 21 19 20 20 20 20 19 20 20 20 20 20 20 19 21 20 20 20 19 20 20 20 20 20 20 19 20 20 20 20 19 20 20 20 20 20 20 19 20 20 20 21 19 20 20 20 20 19 20 20 20 20 20 20 19 21 20 20 20 19 20 20 20 20 20 20 19 20 20 20 20 19 20 20 19 20 20 20 19 20 20 20 21 19 20 20 19 20 19 20 20 20 20 20 20 19 21 mVpp, output 586 586 586 586 586 586 586 586 586 586 585 586 586 586 585 586 585 586 585 585 585 585 585 585 585 585 585 585 585 585 585 585 585 585 585 585 585 584 585 585 585 585 585 585 585 585 585 584 585 584 584 584 585 585 585 584 585 584 585 585 585 584 584 584 584 585 584 584 584 584 584 584 585 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 584 583 584 584 584 584 584 584 584 584 584 584 584 584 584 584 mV; PA ground 650 mVpp; 2xCORE_CLK 2.418, output 2.414 GHz -> output FOLLOWS the VCO
+    rfR_tt27: 2 x CORE_CLK 2.4187 GHz, output 2.4185 GHz (difference -0.2 MHz), carrier 568 mV; strongest other line 21.4 mV at 1.21 GHz (-28 dB)
+     f_RF_GHz 2.4172; P_out_dBm 2.0407; H2_dBc -25.0242; H3_dBc -35.1290; presc 33.0000; VDD_VCO 2.3478; VTUNE 1.1890;
+12-06 19:53:31 done  mcR_tt27_s8
+    mcR_tt27_s8: VDD_VCO 2.34 V, chain supply 3.25 .. 3.27 V; PA ground 641 mVpp; 2xCORE_CLK 2.422, output 2.419 GHz -> output FOLLOWS the VCO
+12-06 19:57:16 done  mcR_ss50_s2
+    mcR_ss50_s2: VDD_VCO 2.93 V, chain supply 3.25 .. 3.28 V; PA ground 505 mVpp; 2xCORE_CLK 2.398, output 2.407 GHz -> output FOLLOWS the VCO
+12-06 20:01:22 done  mcR_ff-40_s3
+    mcR_ff-40_s3: VDD_VCO 1.80 V, chain supply 3.24 .. 3.27 V; PA ground 995 mVpp; 2xCORE_CLK 2.410, output 2.405 GHz -> output FOLLOWS the VCO
+12-06 20:05:36 done  mcR_ff-40_s4
+    mcR_ff-40_s4: VDD_VCO 1.81 V, chain supply 3.25 .. 3.27 V; PA ground 1022 mVpp; 2xCORE_CLK 2.402, output 2.403 GHz -> output FOLLOWS the VCO
+12-06 20:09:31 done  mcR_tt27_s4
+    mcR_tt27_s4: VDD_VCO 2.35 V, chain supply 3.25 .. 3.27 V; PA ground 651 mVpp; 2xCORE_CLK 2.407, output 2.414 GHz -> output FOLLOWS the VCO
+12-06 22:19:10 done  pupR_ss50
+    LINCAP=2: 161 MOS capacitors, all with the PDK's C(V) (fixed capacitor in series with a voltage source)
+      2875-2900  3.25..3.28    2.944     2.4155    2.415 GHz  489.0 mV     FOLLOWS
+      2900-2925  3.25..3.28    2.942     2.4146    2.414 GHz  490.8 mV     FOLLOWS
+      2925-2950  3.25..3.28    2.940     2.4125    2.412 GHz  492.4 mV     FOLLOWS
+      2950-2975  3.25..3.28    2.939     2.4110    2.411 GHz  493.5 mV     FOLLOWS
+      2975-3000  3.25..3.28    2.938     2.4110    2.411 GHz  494.6 mV     FOLLOWS
+    pupR_ss50: last window: FOLLOWS
+    lowest VDD_VCO after 1400 ns: 2.928 V at 2999.8 ns
+    prescaler, last 400 ns: 14 full periods, ring cycles per period 65.991..65.998, period 27.204 ns
+    last 400 ns: 2 x CORE_CLK 2427.121 MHz, OUT 2427.226 MHz, difference +0.104 MHz; OUT period 376.4..440.1 ps
+12-06 22:47:24 done  mcR_ss50_s5 (rerun, abstol 1e-10)
+    mcR_ss50_s5: VDD_VCO 2.96 V, chain supply 3.25 .. 3.28 V; PA ground 461 mVpp; 2xCORE_CLK 2.434, output 2.433 GHz -> output FOLLOWS the VCO
+12-06 22:51:22 done  mcR_ff-40_s1
+    mcR_ff-40_s1: VDD_VCO 1.80 V, chain supply 3.24 .. 3.27 V; PA ground 1012 mVpp; 2xCORE_CLK 2.398, output 2.399 GHz -> output FOLLOWS the VCO
+12-06 23:01:02 done  pnR_tt50
+    == pnR_tt50 (tt50): 920 ns, 29 full periods; channel 37 at VDD_VCO 2.397 V; largest distance from the clamp target 0.001 V
+       VDD_VCO : ring cycles per period   1.67:33.14  1.76:33.12  1.84:33.10  1.92:33.09  1.99:33.08  2.06:33.08  2.13:33.07  2.19:33.06  2.25:33.06  2.31:33.06  2.37:33.05  2.42:33.05  2.48:33.05  2.53:33.05  2.58:33.04  2.63:33.04  2.68:33.04  2.73:33.04  2.77:33.04  2.82:33.04  2.86:33.04  2.91:33.03  2.95:33.03  3.00:33.03  3.04:33.03  3.08:33.03  3.12:33.03  3.17:33.03  3.20:33.01
+    pnR_tt50: PMAP2 PASS
+    tested from 1.668 to 3.197 V
+    clamp takes (+) / gives (-) mA at VDD_VCO: 1.60:-0.3  1.60:-0.3  1.60:-0.3  1.60:-0.3  1.62:-0.3  1.66:-0.4  1.70:-0.4  1.74:-0.4  1.78:-0.4  1.82:-0.5  1.86:-0.5  1.90:-0.5  1.94:-0.5  1.98:-0.6  2.02:-0.6  2.06:-0.6  2.10:-0.7  2.14:-0.7  2.18:-0.7  2.22:-0.8  2.26:-0.8  2.30:-0.8  2.34:-0.9  2.38:-0.9  2.42:-0.9  2.46:-1.0  2.50:-1.0  2.54:-1.0  2.58:-1.1  2.62:-1.1  2.66:-1.1  2.70:-1.2  2.74:
+    wrote /foss/designs/pll_compact/sim/lock/fbtabR_tt50.txt (29 points)
+12-06 23:59:16 done  coldR_ss50
+    coldR_ss50: reset_n rises at 12.001 us;  clk_fdbk_OE in reset -0.00..0.05 V, after 2.95..3.54 V;  board pin after reset 0.00..0.00 V
+      PFD_FB rising edges after 14.0 us: 1305;  offset to divider FB +1.28 ns (max |.| 1.32), to pad Y +nan ns, to REF -0.8 ns  ->  PFD feedback = divider (on-chip)
+      mean pulse per reference cycle after 14.0 us: UP 557.6 ns, DN 1.1 ns
+      1480  2.362  2.9309  2.401980     -0.020
+      1490  2.362  2.9309  2.401980     -0.020
+    coldR_ss50: after 1400 us: 100 reference / 100 feedback edges -> no lost cycles;  feedback - reference edge, last 30 us: -0.9 .. -0.9 ns
+12-07 00:02:38 done  mcR_ff-40_s2
+    mcR_ff-40_s2: VDD_VCO 1.80 V, chain supply 3.25 .. 3.27 V; PA ground 1066 mVpp; 2xCORE_CLK 2.393, output 2.390 GHz -> output FOLLOWS the VCO
+12-07 00:06:32 done  mcR_tt27_s10
+    mcR_tt27_s10: VDD_VCO 2.35 V, chain supply 3.25 .. 3.27 V; PA ground 643 mVpp; 2xCORE_CLK 2.410, output 2.412 GHz -> output FOLLOWS the VCO
+12-07 00:10:18 done  mcR_tt27_s7
+    mcR_tt27_s7: VDD_VCO 2.35 V, chain supply 3.25 .. 3.27 V; PA ground 647 mVpp; 2xCORE_CLK 2.418, output 2.414 GHz -> output FOLLOWS the VCO
+12-07 01:04:13 done  pupR_tt50
+    LINCAP=2: 161 MOS capacitors, all with the PDK's C(V) (fixed capacitor in series with a voltage source)
+      2875-2900  3.25..3.28    2.409     2.4214    2.420 GHz  576.3 mV     FOLLOWS
+      2900-2925  3.25..3.28    2.409     2.4198    2.420 GHz  576.4 mV     FOLLOWS
+      2925-2950  3.25..3.28    2.409     2.4203    2.420 GHz  576.5 mV     FOLLOWS
+      2950-2975  3.25..3.28    2.409     2.4206    2.420 GHz  576.4 mV     FOLLOWS
+      2975-3000  3.25..3.28    2.409     2.4194    2.420 GHz  576.2 mV     FOLLOWS
+    pupR_tt50: last window: FOLLOWS
+    lowest VDD_VCO after 1400 ns: 1.363 V at 1779.4 ns
+    prescaler, last 400 ns: 14 full periods, ring cycles per period 66.000..66.000, period 27.273 ns
+    last 400 ns: 2 x CORE_CLK 2419.971 MHz, OUT 2419.907 MHz, difference -0.065 MHz; OUT period 401.4..425.1 ps
+12-07 08:36:42 done  coldR_tt50
+    coldR_tt50: reset_n rises at 12.001 us;  clk_fdbk_OE in reset -0.00..0.04 V, after 2.95..3.55 V;  board pin after reset 0.00..0.00 V
+      PFD_FB rising edges after 14.0 us: 1133;  offset to divider FB +0.93 ns (max |.| 0.96), to pad Y +nan ns, to REF -0.7 ns  ->  PFD feedback = divider (on-chip)
+      mean pulse per reference cycle after 14.0 us: UP 292.3 ns, DN 1.1 ns
+      1180  1.542  2.3967  2.401969     -0.031
+      1190  1.542  2.3967  2.401970     -0.030
+    coldR_tt50: after 1100 us: 100 reference / 100 feedback edges -> no lost cycles;  feedback - reference edge, last 30 us: -0.8 .. -0.8 ns
+12-07 08:36:42 SORES4DONE

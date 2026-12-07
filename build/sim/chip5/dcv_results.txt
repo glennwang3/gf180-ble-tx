@@ -1,0 +1,11 @@
+dcv_run.sh (2026-12-07): pins-only DC operating point of the full chip (chip_res4 = this file) at vdd 3.0 and 3.6 V.
+VCTRL is high here (about vdd - 0.7 V), and VDD_VCO sits 0.18 - 0.23 V below vdd at 3.0, 3.3 (dcR_*) and 3.6 V: the regulator's pass device is fully on, so this is the highest VDD_VCO at that supply.
+Channel 37 needs VDD_VCO 1.803 (FF/-40), 2.335 (TT/27), 2.396 (TT/50), 2.928 V (SS/50).
+dcV30_ff-40: vdd_vco 2.7852 vctrl 2.3368 tail_bias 2.0975 cp_ibias 0.6804 vtune 1.1012 dac_m 0.0708  i(vmain)          -11.0987 mA
+dcV30_ss50: vdd_vco 2.7857 vctrl 2.3235 tail_bias 2.0994 cp_ibias 0.7785 vtune 1.0887 dac_m 0.0673  i(vmain)           -5.3850 mA
+dcV30_tt27: vdd_vco 2.8062 vctrl 2.3580 tail_bias 2.0989 cp_ibias 0.7056 vtune 1.0916 dac_m 0.0684  i(vmain)           -7.6593 mA
+dcV30_tt50: vdd_vco 2.8288 vctrl 2.3911 tail_bias 2.0991 cp_ibias 0.6815 vtune 1.0902 dac_m 0.0683  i(vmain)           -7.6041 mA
+dcV36_ff-40: vdd_vco 3.3872 vctrl 2.8740 tail_bias 2.5169 cp_ibias 0.6948 vtune 1.3215 dac_m 0.0856  i(vmain)          -17.1293 mA
+dcV36_ss50: vdd_vco 3.3698 vctrl 2.8293 tail_bias 2.5192 cp_ibias 0.7963 vtune 1.3065 dac_m 0.0811  i(vmain)           -9.0378 mA
+dcV36_tt27: vdd_vco 3.3978 vctrl 2.8762 tail_bias 2.5187 cp_ibias 0.7223 vtune 1.3100 dac_m 0.0825  i(vmain)          -12.2105 mA
+dcV36_tt50: vdd_vco 3.4183 vctrl 2.9056 tail_bias 2.5190 cp_ibias 0.6991 vtune 1.3083 dac_m 0.0823  i(vmain)          -11.9898 mA

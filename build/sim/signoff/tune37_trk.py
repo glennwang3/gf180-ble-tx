@@ -4,7 +4,9 @@ The regulator settles with a ~130 ns time constant, so a short run only shows th
 each iteration runs 45 ns with VCTRL and a preload current IPRE (bars.py), fits VDD_VCO(t) = Vinf + D exp(-t / tau) from
 12 ns on, and corrects IPRE until |D| is small and VCTRL until the frequency at Vinf is 2.402 GHz.
     python3 tune37.py CORNER DACM VCTRL0 IPRE0 KF KV      KF GHz per V of VDD_VCO, KV VDD_VCO volts per VCTRL volt
-TRACKING-DAC LAYOUT (main 23bd0ec, layout/trk/out/pex_rf), runs tnT_<c>_<k>.  Writes tuneT_<corner>.json (VCTRL, IPRE, VDD_VCO).  This is an extrapolation: the 400 ns sign-off run confirms it.
+TRACKING-DAC LAYOUT (main 23bd0ec, layout/trk/out/pex_rf), runs tnT_<c>_<k>.  Writes tuneT_<corner>.json (VCTRL, IPRE, VDD_VCO).
+Other layouts (2026-12-05): env TRK_OUT (extraction directory; layout/trk/out_res4 = EV2 res4, main ad94b28) and SO_SET (run
+letter: SO_SET=R gives runs tnR_<c>_<k> and tuneR_<corner>.json).  This is an extrapolation: the 400 ns sign-off run confirms it.
 """
 import json
 import os
@@ -15,13 +17,15 @@ sys.path.insert(0, "/foss/designs/pll_compact/sim")
 from rawread import read_raw  # noqa: E402
 
 S = "/foss/designs/pll_compact/sim"
+SET = os.environ.get("SO_SET", "T")
+TRK = os.environ.get("TRK_OUT", "/foss/designs/pll_compact/layout/trk/out")
 corner, dacm = sys.argv[1], sys.argv[2]
 vc, ip, kf, kv = (float(x) for x in sys.argv[3:7])
 TAU, T0, KI = 130e-9, 12e-9, 0.56                          # s, s, V of VDD_VCO per mA of preload (TT trial t1_pre* / t2_tt)
 hist = []
 for it in range(1, 7):
-    tag = f"tnT_{corner}_{it}"
-    env = dict(os.environ, NET_PADS="/foss/designs/pll_compact/layout/trk/out/pex_rf", BOARD="1", TFIRST="0.045",
+    tag = f"tn{SET}_{corner}_{it}"
+    env = dict(os.environ, NET_PADS=f"{TRK}/pex_rf", BOARD="1", TFIRST="0.045",
                IPRE=f"{ip:.4f}")
     subprocess.run(["bash", f"{S}/signoff/slotrun.sh", "python3", "bars.py", tag, "bond", corner, dacm, f"{vc:.4f}"],
                    cwd=f"{S}/bars", env=env, stdout=open(f"{S}/bars/{tag}.out", "w"), stderr=subprocess.STDOUT)
@@ -61,5 +65,5 @@ for it in range(1, 7):
     # negative preload lowers a start that is too high: FF/-40)
 json.dump({"corner": corner, "ICS": float(os.environ.get("ICS") or 1), "VCTRL": hist[-1][0], "IPRE": hist[-1][1], "VDD_VCO": hist[-1][2], "f_GHz": hist[-1][6],
            "D_mV": hist[-1][3] * 1e3, "converged": bool(abs(hist[-1][3]) < 0.010 and abs(hist[-1][6] - 2.402) < 0.004),
-           "history": hist}, open(f"{S}/signoff/tuneT_{corner}.json", "w"), indent=1)
+           "history": hist}, open(f"{S}/signoff/tune{SET}_{corner}.json", "w"), indent=1)
 print(f"{corner}: " + ("converged" if abs(hist[-1][3]) < 0.010 and abs(hist[-1][6] - 2.402) < 0.004 else "NOT converged"), flush=True)
