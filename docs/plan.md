@@ -25,8 +25,7 @@ its frequency codes (`fine_code`, `code_valid`).
   pin, `uart_rx`.
 - 3.3 V supply. Clock gating (V3) keeps the block at about 127 µW average at one
   packet per 100 ms. Signed-off layout: `tapeout/ble_tx_uart`, 285 x 300 µm. A
-  variant with a debug UART output `dbg_tx` (V7, 330 x 300 µm, 140 µW) is in
-  `power_exp/`.
+  variant with a debug UART output `dbg_tx` (V7, 330 x 300 µm, 140 µW) is in git at d24378d.
 - Digital FLL: counts divided oscillator cycles against the 32 MHz crystal before
   each packet, then freezes the codes so the packet goes out open-loop.
 

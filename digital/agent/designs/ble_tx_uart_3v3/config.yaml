@@ -100,7 +100,7 @@ CTS_APPLY_NDR: none
 SETUP_VIOLATION_CORNERS: [""]
 HOLD_VIOLATION_CORNERS: [""]
 
-# ---- power experiment (power_exp/): 3.3 V supply. LibreLane's gf180mcuD defaults
+# ---- 3.3 V supply. LibreLane's gf180mcuD defaults
 # are the 5 V corners; these replace them for synthesis, repair, CTS and signoff.
 DEFAULT_CORNER: nom_tt_025C_3v30
 STA_CORNERS:
@@ -117,7 +117,7 @@ LIB:
   "*_tt_025C_3v30": ["/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_3v30.lib"]
   "*_ss_125C_3v00": ["/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__ss_125C_3v00.lib"]
   "*_ff_n40C_3v60": ["/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__ff_n40C_3v60.lib"]
-# ---- 3.3 V closure recipe (power_exp/SUMMARY.md, 2026-11-21): zero violations of
+# ---- 3.3 V closure recipe (2026-11-21): zero violations of
 # any kind at all 9 corners with the strict 3 ns slew limit at 285 x 300 um.
 # - The weakest 1x cells caused most ss_125C_3v00 slew violations: excluded.
 # - Repair after global routing on (it also runs in each signoff fix pass).

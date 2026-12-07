@@ -83,8 +83,8 @@ time.sleep(400e-6)                                # on air; then the next packet
 
 ### Debug UART (`dbg_tx`), V7 only
 
-The RTL in `rtl/` is V3, which has no debug UART. The V7 RTL with `dbg_tx` is in
-`power_exp/v7/rtl` and its layout in `power_exp/layout_v7_330`. The rest of this
+The RTL in `rtl/` is V3, which has no debug UART. The V7 RTL with `dbg_tx` is
+`digital/rtl` and its layout `tapeout/ble_tx_uart` at commit d24378d. The rest of this
 section describes V7.
 
 `dbg_tx` is a second UART, an output: 8N1 at the same baud rate as `uart_rx`
@@ -133,7 +133,7 @@ tx.write(bytes([0xC0]))                              # debug off
 python3 scripts/gen_gauss_lut.py                          # only after changing step/SPS
 cd test && python3 test_ble_tx.py                         # RTL, SPS=2, 8 and 16
 python3 test_ble_tx_uart.py                               # the same through the UART pin
-RTL=../../power_exp/v7/rtl python3 test_ble_dbg_tx.py      # V7 debug UART: 80 offsets rebuild the waveform
+RTL=<V7 digital/rtl> python3 test_ble_dbg_tx.py   # V7 debug UART (d24378d): 80 offsets rebuild the waveform
 cd ../synth && SPS=8 yosys -c synth.tcl                   # netlist + area report
 cd ../test && GL=1 SPS=8 python3 test_ble_tx.py           # gate-level sim of that netlist
 cd ../synth && TOP=ble_tx_uart SPS=8 yosys -c synth.tcl   # with the UART front end

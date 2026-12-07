@@ -1,15 +1,14 @@
 # ble_tx_uart: ble_tx with its UART front end (rtl/ble_uart.v), the chip-level
 # digital block, at 3.3 V. RTL = V3 clock gating, no debug UART.
 #
-# This config reproduces tapeout/ble_tx_uart (V3, power_exp/layout_v3_285): 285 x 300
+# This config reproduces tapeout/ble_tx_uart (V3): 285 x 300
 # um, clean signoff at all 9 3.3 V corners with the 3 ns slew limit. Lay it out again
 # with upsize-only fix passes:
 #
 #   PD_NO_FIX_BUFFER=1 python -m pd.baseline --design designs/ble_tx_uart
 #
-# Recipe: power_exp/SUMMARY.md, "3.3 V signoff of V3". The V7 recipe (V3 + dbg_tx,
-# 330 um) is power_exp/v7/config.yaml with power_exp/tune/run_v.sh; its RTL is
-# power_exp/v7/rtl. The 5 V history is in git (75747e5).
+# Recipe: power_exp/SUMMARY.md, "3.3 V signoff of V3" (in git at 70f9201). The V7 recipe
+# (V3 + dbg_tx, 330 um) is this file at d24378d. The 5 V history is in git (75747e5).
 
 DESIGN_NAME: ble_tx_uart
 VERILOG_FILES:
@@ -94,7 +93,7 @@ CTS_APPLY_NDR: none
 SETUP_VIOLATION_CORNERS: [""]
 HOLD_VIOLATION_CORNERS: [""]
 
-# ---- power experiment (power_exp/): 3.3 V supply. LibreLane's gf180mcuD defaults
+# ---- 3.3 V supply. LibreLane's gf180mcuD defaults
 # are the 5 V corners; these replace them for synthesis, repair, CTS and signoff.
 DEFAULT_CORNER: nom_tt_025C_3v30
 STA_CORNERS:
@@ -111,7 +110,7 @@ LIB:
   "*_tt_025C_3v30": ["/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_3v30.lib"]
   "*_ss_125C_3v00": ["/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__ss_125C_3v00.lib"]
   "*_ff_n40C_3v60": ["/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__ff_n40C_3v60.lib"]
-# ---- 3.3 V closure recipe (power_exp/SUMMARY.md, 2026-11-21): zero violations of
+# ---- 3.3 V closure recipe (2026-11-21): zero violations of
 # any kind at all 9 corners with the strict 3 ns slew limit at 285 x 300 um.
 # - The weakest 1x cells caused most ss_125C_3v00 slew violations: excluded.
 # - Repair after global routing on (it also runs in each signoff fix pass).

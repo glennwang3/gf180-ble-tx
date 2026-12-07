@@ -15,7 +15,7 @@ GL_TEST = $(if $(filter ble_tx_uart,$(TOP)),test_ble_tx_uart.py,test_ble_tx.py)
 
 .PHONY: test model-test rtl-test edge-test uart-test dbg-test chain-test synth gl-test sta lut help
 
-test: model-test rtl-test edge-test uart-test dbg-test chain-test
+test: model-test rtl-test edge-test uart-test chain-test
 
 model-test:
 	cd model && pytest -q
@@ -29,10 +29,11 @@ edge-test:
 uart-test:
 	cd digital/test && python3 test_ble_tx_uart.py
 
-# debug UART (dbg_tx), SPS 8, on the V7 RTL in power_exp/v7/rtl (main's RTL is V3,
-# which has no dbg_tx): all 80 sample offsets rebuild the waveform
+# debug UART (dbg_tx), SPS 8, V7 only: main's RTL is V3, which has no dbg_tx.
+# Check out the V7 RTL first, e.g. git worktree add ../v7 d24378d, then
+#   make dbg-test V7_RTL=../v7/digital/rtl
 dbg-test:
-	cd digital/test && RTL=$(CURDIR)/power_exp/v7/rtl python3 test_ble_dbg_tx.py
+	cd digital/test && RTL=$(abspath $(V7_RTL)) python3 test_ble_dbg_tx.py
 
 chain-test:
 	cd behavioral && python3 test_tx_chain.py
