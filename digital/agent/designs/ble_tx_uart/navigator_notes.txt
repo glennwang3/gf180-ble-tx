@@ -1,29 +1,29 @@
-This block is the BLE modulator (ble_tx) and its UART receiver, flattened into one
-netlist with seven ports and no busy pin: about 50,000 um2 of cells after
-synthesis, of which the UART is about 4,500 um2. The baseline n0 is the answer of
-the first search of this design with a safer slew margin: a die 270 um wide,
-fanout limit 8, slew margin 26, clock wire length 120, buffer spacing 72, clock
-buffers capped at clkbuf_2, 40 sinks per leaf buffer. It signed off with no
-violation of any kind after five fix passes: about 63,000 um2 of cells, 1.59 mW,
-setup slack about 100 ns, hold slack 0.22 ns. A slew margin of 22 left two
-slow-corner slew violations that the fix passes could not clear, so treat margins
-below 26 as risky and evaluate them. The first search got its gains from the clock
-tree, around wire lengths of 115 to 125. A plain LibreLane run of this netlist
-failed detailed placement at 260 um, and 270 um is where the density floor reaches
-its cap, so the narrowest legal width is 270 um unless that cap is raised.
+This is ble_tx_uart (BLE modulator + UART receiver, one flattened netlist, seven
+ports) hardened for a 3.3 V supply: the corners are tt_025C_3v30, ss_125C_3v00
+and ff_n40C_3v60, each with nominal, minimum and maximum parasitics. Its RTL is
+clock-gated (44 integrated clock gates: an idle gate, a symbol-rate gate, one gate
+in front of the 39 per-byte PDU gates, and UART register gates), which cut its
+power about 4x. About 50,000 um2 of cells after synthesis.
 
-Die area carries the most weight, but read objective for the narrowest width
-allowed before branching FP: if it is still 270 um, the gains left are in cell area
-and power, from placement (density, slew margin, wire length weight, fanout) and the
-clock tree.
+At 3.0 V the slow corner is where layouts fail: cells are much weaker and the
+3 ns max-slew limit is hard to meet. The fixed settings in config.yaml are what
+made it close (weak 1x cells excluded, repair after global routing, detailed
+placement allowed to move cells 300 um vertically, 0.25 ns hold margin). The
+baseline n0 is 285 um wide and signed off with no violation of any kind at any
+of the 9 corners: about 69,400 um2 of cells at 91% utilisation. A manual sweep
+with the same settings found: 290 um clean, 285 um clean, 280 um left 9 slew
+violations at ss, 270 um left 253 (97% full), and placement density 90 at
+280 um made it worse (381 slew violations and a hold miss). Widths below 280 um
+are very unlikely to close; 280 um is the realistic target for die area.
 
-Nothing may be violated at signoff: no slew or capacitance violation at any corner
-the gate reads, and no fanout violation either. The fanout limit is checked against
-clock-tree buffers too, and those drive up to 8 sinks with the present clock tree:
-with a limit of 6 the clock buffers were reported over it, with 8 they were not. So
-keep MAX_FANOUT_CONSTRAINT at 8 or above unless a CTS change makes the clock
-buffers drive fewer sinks, and check any such result with an evaluation.
+Nothing may be violated at signoff, at any of the 9 corners: setup, hold, max
+slew, max capacitance, max fanout, DRC, LVS, antenna, XOR. The gate rejects a
+result with any of them. In-loop estimates miss most slow-corner slew problems,
+so evaluate promising results rather than trusting their estimates. Keep
+MAX_FANOUT_CONSTRAINT at 8 or above (clock buffers drive up to 8 sinks).
 
-Power is measured from a simulated advertising packet loaded through the UART pin
-on each result's own netlist, so a small change in it is real; it carries a small
-weight. Most of it is the clock network, as in ble_tx.
+Power carries real weight here. It is measured on each result's own netlist from
+a simulated packet loaded over the UART pin plus 1 ms of idle after it, because a
+beacon spends almost all its time idle. Most of the idle power is the clock tree
+(root and main buffers, CTS delay buffers and dummy loads) and the free-running
+UART flops, so the clock-tree settings are the main power lever.

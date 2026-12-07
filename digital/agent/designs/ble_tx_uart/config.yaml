@@ -1,18 +1,16 @@
-# ble_tx_uart: ble_tx with its UART front end (rtl/ble_uart.v) and the debug UART
-# pin dbg_tx, the chip-level digital block, at 3.3 V.
+# ble_tx_uart: ble_tx with its UART front end (rtl/ble_uart.v), the chip-level
+# digital block, at 3.3 V. RTL = V3 clock gating, no debug UART.
 #
-# This config reproduces tapeout/ble_tx_uart (V7, power_exp/layout_v7_330): 330 x 300
-# um, clean signoff at all 9 3.3 V corners. It is power_exp/v7/config.yaml with the
-# overrides of power_exp/tune/run_v.sh at 330 um written in (DIE_AREA, the four
-# excluded cells, RUN_POST_GRT_DESIGN_REPAIR, PL_RESIZER_HOLD_SLACK_MARGIN,
-# PL_MAX_DISPLACEMENT_Y, timing checkers on at every corner). Lay it out again with
-# the signoff fix passes that also buffer and fix hold (pd/runner.py):
+# This config reproduces tapeout/ble_tx_uart (V3, power_exp/layout_v3_285): 285 x 300
+# um, clean signoff at all 9 3.3 V corners with the 3 ns slew limit. Lay it out again
+# with upsize-only fix passes:
 #
-#   PD_FIX_HOLD=1 PD_FIX_PASSES=8 python -m pd.baseline --design designs/ble_tx_uart
+#   PD_NO_FIX_BUFFER=1 python -m pd.baseline --design designs/ble_tx_uart
 #
-# The run that gave the tapeout files needed 6 fix passes (78 changes: 58 upsized,
-# 3 buffers, 17 hold delay cells). Narrower dies (295-325 um) did not close; see
-# power_exp/SUMMARY.md. The 5 V settings' history is in git (75747e5).
+# Recipe: power_exp/SUMMARY.md, "3.3 V signoff of V3". The V7 recipe (V3 + dbg_tx,
+# 330 um) is power_exp/v7/config.yaml with power_exp/tune/run_v.sh; its RTL is
+# power_exp/v7/rtl. The 5 V history is in git (75747e5).
+
 DESIGN_NAME: ble_tx_uart
 VERILOG_FILES:
   - dir::../../../rtl/ble_uart.v
@@ -32,7 +30,7 @@ CLOCK_PERIOD: 125
 # narrow the width (DIE_WIDTH_UM, pd/stages.py). The settings below started from
 # designs/ble_tx/config.yaml (whose comments give their history on ble_tx alone).
 FP_SIZING: absolute
-DIE_AREA: [0, 0, 330, 300]
+DIE_AREA: [0, 0, 285, 300]
 PL_TARGET_DENSITY_PCT: 80
 PL_TIMING_DRIVEN: false
 PL_WIRE_LENGTH_COEF: 0.12
@@ -61,12 +59,6 @@ GRT_DESIGN_REPAIR_MAX_SLEW_PCT: 30
 # about a quarter of the cell area. Without delay cells it uses buf_1 and the
 # design is 18% smaller at the same power. Slew and capacitance violations left at
 # signoff are fixed there by upsizing their drivers (pd/runner.py, signoff).
-EXTRA_EXCLUDED_CELLS:
-  - gf180mcu_fd_sc_mcu7t5v0__dly*
-  - gf180mcu_fd_sc_mcu7t5v0__buf_1
-  - gf180mcu_fd_sc_mcu7t5v0__nor4_1
-  - gf180mcu_fd_sc_mcu7t5v0__nor3_1
-
 # Clock tree: with the defaults the clock root buffer (clkbuf_0_clk) carries 0.33 pF
 # against a 0.2 pF limit at the slow corner. A shorter clock wire and buffer spacing
 # clear that violation at no cost in area (measured from the baseline's placement):
@@ -96,15 +88,13 @@ CTS_ROOT_BUFFER: gf180mcu_fd_sc_mcu7t5v0__clkbuf_4
 # this PDK (DRT-0073).
 CTS_APPLY_NDR: none
 
-# LibreLane's timing checkers are on at every corner (the V7 run's setting): a
-# setup or hold violation at any of the 9 corners fails the run. The signoff fix
-# passes turn the hold checker off while they work (PD_FIX_HOLD, pd/runner.py) and
-# refuse a result that still fails hold. DRC, LVS and antenna keep their default
-# strictness.
-SETUP_VIOLATION_CORNERS: ["*"]
-HOLD_VIOLATION_CORNERS: ["*"]
+# Timing is judged by the agent flow's own gate from the reported slack, so
+# LibreLane's end-of-flow timing checkers match no corner; left on, they abort a
+# run and its results are lost. DRC, LVS and antenna keep their default strictness.
+SETUP_VIOLATION_CORNERS: [""]
+HOLD_VIOLATION_CORNERS: [""]
 
-# ---- 3.3 V supply (power_exp/). LibreLane's gf180mcuD defaults
+# ---- power experiment (power_exp/): 3.3 V supply. LibreLane's gf180mcuD defaults
 # are the 5 V corners; these replace them for synthesis, repair, CTS and signoff.
 DEFAULT_CORNER: nom_tt_025C_3v30
 STA_CORNERS:
@@ -121,10 +111,18 @@ LIB:
   "*_tt_025C_3v30": ["/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_3v30.lib"]
   "*_ss_125C_3v00": ["/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__ss_125C_3v00.lib"]
   "*_ff_n40C_3v60": ["/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__ff_n40C_3v60.lib"]
-VDD_PIN_VOLTAGE: 3.3
-
-# Post-GRT repair clears the slow-corner slew left by placement repair; at 330 um it
-# fits (narrower dies failed detailed placement with it).
+# ---- 3.3 V closure recipe (power_exp/SUMMARY.md, 2026-11-21): zero violations of
+# any kind at all 9 corners with the strict 3 ns slew limit at 285 x 300 um.
+# - The weakest 1x cells caused most ss_125C_3v00 slew violations: excluded.
+# - Repair after global routing on (it also runs in each signoff fix pass).
+# - Detailed placement may move a cell 300 um vertically (default 100 failed DPL).
+# - Hold margin 0.25 ns after CTS.
+# Signoff fix passes upsize only: PD_NO_FIX_BUFFER=1 in the environment.
+EXTRA_EXCLUDED_CELLS:
+  - gf180mcu_fd_sc_mcu7t5v0__dly*
+  - gf180mcu_fd_sc_mcu7t5v0__buf_1
+  - gf180mcu_fd_sc_mcu7t5v0__nor4_1
+  - gf180mcu_fd_sc_mcu7t5v0__nor3_1
 RUN_POST_GRT_DESIGN_REPAIR: true
-PL_RESIZER_HOLD_SLACK_MARGIN: 0.25
 PL_MAX_DISPLACEMENT_Y: 300
+PL_RESIZER_HOLD_SLACK_MARGIN: 0.25

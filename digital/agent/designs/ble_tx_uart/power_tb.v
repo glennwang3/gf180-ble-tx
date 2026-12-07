@@ -1,7 +1,7 @@
-// Activity for power scoring (pd/activity.py), for ble_tx_uart: load the demo
+// Activity for power scoring (pd/activity.py), for ble_tx_uart at 3.3 V: load the demo
 // advertising PDU (power_pdu.hex, from model/ble_adv.py) through uart_rx at
 // 1 Mbaud (8N1, 8 clocks a bit), set channel 37, start, and dump the block's
-// switching from the start byte until the last code of the packet. There is no
+// switching from the start byte until 1 ms after the last code of the packet. There is no
 // busy pin, so code_valid marks the packet.
 //
 // Read by the agent flow, not by the cocotb tests. Defines from pd/activity.py:
@@ -56,6 +56,7 @@ module power_tb;
     wait (code_valid);
     wait (!code_valid);
     @(negedge clk);
+    #(1_000_000);   // + 1 ms idle (uart_rx high): a beacon's average is mostly idle
     $dumpoff;
     $finish;
   end

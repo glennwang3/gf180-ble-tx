@@ -29,9 +29,10 @@ edge-test:
 uart-test:
 	cd digital/test && python3 test_ble_tx_uart.py
 
-# debug UART (dbg_tx), SPS 8: all 80 sample offsets rebuild the waveform
+# debug UART (dbg_tx), SPS 8, on the V7 RTL in power_exp/v7/rtl (main's RTL is V3,
+# which has no dbg_tx): all 80 sample offsets rebuild the waveform
 dbg-test:
-	cd digital/test && python3 test_ble_dbg_tx.py
+	cd digital/test && RTL=$(CURDIR)/power_exp/v7/rtl python3 test_ble_dbg_tx.py
 
 chain-test:
 	cd behavioral && python3 test_tx_chain.py
@@ -41,7 +42,6 @@ synth:
 
 gl-test: synth
 	cd digital/test && GL=1 SPS=$(SYNTH_SPS) python3 $(GL_TEST)
-	$(if $(filter ble_tx_uart,$(TOP)),cd digital/test && GL=1 DBG_KS="0 1 40 79" python3 test_ble_dbg_tx.py)
 
 sta: synth
 	cd digital/sta && TOP=$(TOP) SPS=$(SYNTH_SPS) sta -exit sta.tcl

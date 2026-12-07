@@ -37,10 +37,7 @@ module ble_tx #(
   output reg  signed [CODE_W-1:0] fine_code,
   output reg               code_valid,     // fine_code belongs to the packet
   output reg               air_bit,        // raw air bit of the centre symbol
-  output reg               sym_strobe,     // first sample of each symbol
-  // Sample counter within the symbol (for the debug UART). While a packet runs,
-  // the code on fine_code is sample sym_phase - 1 (mod SPS) of its symbol.
-  output wire [((SPS > 1) ? $clog2(SPS) : 1)-1:0] sym_phase
+  output reg               sym_strobe      // first sample of each symbol
 );
 
   localparam integer PDU_MAX = 39;         // 2 + 37 byte legacy advertising PDU
@@ -52,7 +49,7 @@ module ble_tx #(
   // it is written and need no mux to hold their value the rest of the time.
   // One gate in front of them all (power): the byte gates' own clock pins see
   // the clock only in write cycles.
-  wire [8*PDU_MAX-1:0] pdu;  // byte i is pdu[8*i +: 8]
+  reg [8*PDU_MAX-1:0] pdu;   // byte i is pdu[8*i +: 8]
   wire gclk_wr;
   ble_clk_gate u_cg_wr (.clk(clk), .en(wr_en), .gclk(gclk_wr));
   genvar b;
@@ -60,9 +57,7 @@ module ble_tx #(
     for (b = 0; b < PDU_MAX; b = b + 1) begin : g_pdu
       wire gclk;
       ble_clk_gate u_cg (.clk(gclk_wr), .en(wr_en && wr_addr == b), .gclk(gclk));
-      reg [7:0] q;
-      always @(posedge gclk) q <= wr_data;
-      assign pdu[8*b +: 8] = q;
+      always @(posedge gclk) pdu[8*b +: 8] <= wr_data;
     end
   endgenerate
 
@@ -103,7 +98,6 @@ module ble_tx #(
   wire [31:0] phase32 = {{(32-PW){1'b0}}, phase};
   wire last_phase = (phase32 == SPS - 1);
   assign busy = (state != S_IDLE);
-  assign sym_phase = phase;
 
   // Idle clock gate (power): the sequencer and the output registers hold their
   // value whenever the block is idle and no start arrives, so they are clocked only
