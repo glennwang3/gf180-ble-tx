@@ -33,13 +33,13 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 |---|---|
 | Final GDS DRC clean | Done: 0 layout errors with the current rules (`0df548b2`) and with the October 2025 rules. Fill and density are in their own row |
 | Final GDS LVS clean | **Clean with our tech file, fails with the PDK's own.** Ours matches uniquely (23,425 devices, 12,850 nets, no property errors). The PDK's differs only in the Schottky diodes |
-| ERC / latch-up | **Not run** as a separate check. The DRC's connectivity rules are in the result above |
+| ERC / latch-up | **Connectivity done, latch-up not checked.** In a flat extraction of this file every pin is connected and every pad-control output is driven. There is no undriven gate, no net with one connection, no node without a DC path and no floating well ([details](signoff_tests.md#1-layout-checks)) |
 | Antenna clean | Done: 0 errors with both rule versions |
 | Density and fill | **Organizers.** The block has no fill, so these rules are not met by the block alone |
 | Appendix B (rules not coded) | **Not reviewed** |
 | ESD for every pad | **Not reviewed as a whole.** All pads are GF I/O cells. `v_ctrl` has 100 kΩ in series |
 | Electromigration and current | Checked with average-current limits. **Some metal is over them**, including `ANT` ([details](../build/README.md#power-ground-and-pa-wiring)) |
-| Post-layout simulation | **Mostly done** ([all tests](signoff_tests.md)). Lock, RF, power-up, prescaler, Monte Carlo and DC pass at all four corners (on 23bd0ec, same circuit). Data runs pass at TT/27 and SS/50; **FF/−40 and TT/50 are not finished**. DAC mismatch and pad to pad (TT/27) ran on this file |
+| Post-layout simulation | **Done on this file at 3.3 V** ([all tests](signoff_tests.md)): lock, RF, power-up, prescaler, Monte Carlo, DC and data runs pass at all four corners (run R, 2026-12-07), as do DAC mismatch and pad to pad (TT/27). **Open:** the full-chip transient from the pins only is running, and SS/50 needs `vdd` ≥ about 3.15 V |
 | Package, pad and bond map | **Organizers** (package) |
 | Exact PDK and deck versions frozen | Recorded above. DRC was also run with the current rules, but **the rest of the PDK is older than the organizers' current one** |
 | Submitted GDS is the verified GDS | Yes: DRC, antenna, LVS, pad fit and the salicide check all used this file (checksums above) |
@@ -57,6 +57,9 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | LVS, fresh clone, the PDK's tech file | **Fails** on the Schottky diodes only |
 | Fit with the PDK pad cells (`build/layout/ev2fit.py`) | 23 of 23 pins join their own pad; nothing open or shorted. DRC of the block with its pads: 609 errors, all CUP.3 inside the pad cells |
 | Salicide shorts (`build/verification/buttedchk.py`) | None. No n+ and p+ diffusion touch, and none of the 11,354 diffusion shapes contains both. The check's five control layouts give the right answers |
+| Connectivity (`build/verification/audit/erc2.py`) | Every pin connected, every pad-control output driven; 0 undriven gates, 0 nets with one connection, 0 nodes without a DC path, 0 floating wells |
+| Same-name labels (Magic `extract unique`) | Identical to the plain extraction: no wires joined only by name |
+| Simulation netlist against this file (`build/verification/audit/lvs2.sh`) | Matches: 23,425 devices, 12,850 nets, all 23 pins on the right nets |
 | Shapes compared with the `EV2` chip of commit a93fc7e (`build/layout/trk/xor_res4.py`, every drawn layer, flat) | Two areas differ, both inside `E03_DACR4` and `E03_VTN4`. Everything else is identical |
 | Digital tests (GitHub Actions) | The `model` and `sim` workflows passed on every commit from 791335c to 3988876 |
 
@@ -85,9 +88,9 @@ The extracted layout has these devices, counted before parallel and series ones 
 
 | Item | Value |
 |---|---|
-| Supplies | `vdd` 3.3 V (3.0–3.6 V to be tested, see [T11](test_plan.md)). `ANT` through an external choke from 1.5 V |
-| Highest expected average current | `vdd` 14 mA, `ANT` 13 mA (with the VCO off), `vss` 26 mA (design limits). While transmitting: `vdd` ≤ 7.35 mA, `ANT` ≤ 8.5 mA, `vss` ≤ 15.8 mA ([budget](signoff_tests.md#6-supply-current)) |
-| RF output | 2402 MHz (BLE channel 37), +0.5 to +3.4 dBm into 100 Ω in the 400 ns runs |
+| Supplies | `vdd` 3.3 V. At 3.0 and 3.6 V only the DC point is simulated: SS/50 needs `vdd` ≥ about 3.15 V to reach channel 37 ([details](signoff_tests.md#2-pll-and-rf); [T11](test_plan.md)). `ANT` through an external choke from 1.5 V |
+| Highest expected average current | `vdd` 14 mA, `ANT` 13 mA (with the VCO off), `vss` 26 mA (design limits). While transmitting: `vdd` ≤ 7.34 mA, `ANT` ≤ 8.4 mA, `vss` ≤ 15.8 mA ([budget](signoff_tests.md#6-supply-current)) |
+| RF output | 2402 MHz (BLE channel 37), +0.5 to +3.4 dBm into 100 Ω in the 400 ns runs (this file) |
 | VCO / clock / reference | 1201 MHz / 8 MHz / 1 MHz |
 | Simulated corners | TT/27 °C, FF/−40 °C, TT/50 °C, SS/50 °C |
 
@@ -98,8 +101,8 @@ The extracted layout has these devices, counted before parallel and series ones 
 1. **Export control form.** The organizers ask for `Export_Control_GF_Rev8.2.docx`. The form in this repository is a
    different one, and some answers are blank.
 2. **LVS with the PDK's own files.** Agree with the organizers on the Schottky diode fix.
-3. **Simulation sign-off:** finish the data runs at FF/−40 and TT/50, and repeat the RF tests on the `EV2` wiring
-   ([what is open](signoff_tests.md#8-not-done-failed-or-open)).
+3. **Simulation sign-off:** the full-chip run from the pins only is still running. Decide whether `vdd` below about
+   3.15 V at SS/50 matters ([what is open](signoff_tests.md#8-not-done-failed-or-open)).
 4. **Current limits on `ANT`.** Accept them, or widen the strap.
 5. Review Appendix B of the design manual, latch-up, and ESD.
 6. A second person should review this package and fill in the reviewer and date above.

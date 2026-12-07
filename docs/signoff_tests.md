@@ -11,13 +11,15 @@ Corners: TT/27 °C, FF/−40 °C, TT/50 °C and SS/50 °C. Supplies: `vdd` 3.3 V
 
 | Area | Result |
 |---|---|
-| [Layout checks](#1-layout-checks) (DRC, antenna, LVS, pad fit, salicide) | **Pass** on the submitted file |
-| [PLL and RF](#2-pll-and-rf) (channel search, prescaler, cold-start lock, RF, power-up, Monte Carlo, DC point) | **Pass** at all four corners |
-| [Data transmission, full RF transient](#3-data-transmission) | **Pass** at TT/27 and SS/50. **Not finished** at FF/−40 and TT/50 |
+| [Layout checks](#1-layout-checks) (DRC, antenna, LVS, pad fit, salicide, connectivity) | **Pass** on the submitted file |
+| [PLL and RF](#2-pll-and-rf) (channel search, prescaler, cold-start lock, RF, power-up, Monte Carlo, DC point) | **Pass** at all four corners, on this file |
+| [Supply range, DC point at 3.0 and 3.6 V](#2-pll-and-rf) (full chip, from the pins) | **SS/50 at 3.0 V cannot reach channel 37**: VDD_VCO reaches 2.79 V of the 2.93 V needed; about 3.15 V of `vdd` is enough. The other corners have ≥ 0.43 V to spare |
+| [Full chip from the pins only, transient](#2-pll-and-rf) | **Running** at FF/−40, TT/27 and TT/50; SS/50 queued. The first TT/27, TT/50 and SS/50 runs stopped at 0.92 – 0.93 µs because the testbench clock sat above the ramping `vdd`; with the clock following `vdd`, TT/27 runs past that point |
+| [Data transmission, full RF transient](#3-data-transmission) | **Pass** at all four corners, on this file (index 0.496 – 0.528) |
 | [Modulation index from the extracted DAC](#3-data-transmission) | **Pass** at all four corners (0.483 – 0.518) |
 | [DAC mismatch Monte Carlo](#4-dac-mismatch-monte-carlo) | 258 of 260 dies pass, 0 bit errors. Two TT/27 dies reach index 0.5517 / 0.5515 |
 | [Pad to pad, TT/27](#5-pad-to-pad-tt27) | **Pass**: the whole packet from the pins, 1024 of 1024 codes, 128 of 128 bits, CRC correct; packet start and end decoded at `ANT` |
-| [Supply current](#6-supply-current) | **Pass**: at most 7.35 mA on `vdd` and 15.8 mA on `vss` (limit 60 mA each). `ANT` uses 88 % of its 10 mA |
+| [Supply current](#6-supply-current) | **Pass**: at most 7.34 mA on `vdd` and 15.8 mA on `vss` (limit 60 mA each). `ANT` uses 88 % of its 10 mA |
 | [Digital](#7-digital) (GitHub Actions, static timing at 3.3 V) | **Pass** |
 
 **E03 is not signed off yet.** [Section 8](#8-not-done-failed-or-open) lists what failed, what was not run and what
@@ -27,9 +29,9 @@ is still open.
 
 | Layout | What it is | Tests on it |
 |---|---|---|
-| **This file** (DAC mismatch fix) | `EV2` frame; `E03_DACR4` / `E03_VTN4` with segmented resistors | Layout checks, DAC index (trkpex), DAC Monte Carlo, pad to pad, supply current (digital part) |
+| **This file** (DAC mismatch fix) | `EV2` frame; `E03_DACR4` / `E03_VTN4` with segmented resistors | Every test in sections 1 – 6 |
 | a93fc7e | `EV2` frame, tracking DAC with `E03_DACR2` / `E03_VTN` | None (layout checks only, repeated here) |
-| 23bd0ec | v9 frame (`CV7`), tracking DAC with `E03_DACR2` / `E03_VTN` | PLL and RF, data transmission, supply current (RF part) |
+| 23bd0ec | v9 frame (`CV7`), tracking DAC with `E03_DACR2` / `E03_VTN` | The first PLL, RF and data runs (run letter T), kept for comparison |
 
 The circuit below the pin band is the same in all three:
 
@@ -37,8 +39,8 @@ The circuit below the pin band is the same in all three:
 - **This file:** compared with a93fc7e shape by shape (`build/layout/trk/xor_res4.py`). Only two areas differ, and both
   lie inside `E03_DACR4` and `E03_VTN4`. Their resistors have the same values and the same corner behaviour.
 
-The PLL and RF tests on 23bd0ec therefore cover this circuit, but not the `EV2` supply and `ANT` wiring. **The pad-to-pad
-RF windows are the only RF simulations on the `EV2` wiring.**
+The PLL, RF and data tests were repeated on this file, with its `EV2` supply and `ANT` wiring
+(`build/sim/signoff/so_res4.sh`, run letter R, finished 2026-12-07).
 
 ## 1. Layout checks
 
@@ -57,49 +59,109 @@ On this file. `scripts/verify_e03.sh` repeats the first four rows.
 | DRC of the block with its pad cells | 609 violations, all CUP.3 inside the PDK pad cells | Organizers |
 | Blocks on their own (`PLL_C5`) | DRC 0, LVS unique | Pass |
 | Only the DAC cells changed (`xor_res4.py`, against a93fc7e) | 2 areas differ, both inside `E03_DACR4` / `E03_VTN4` | Pass |
+| Connectivity (`build/verification/audit/erc2.py` on a flat extraction of this file) | All 23 pins connect to circuitry, and every pad-control output is driven. No undriven gate, no net with only one connection, no node without a DC path to a supply or pin, no floating well. Nine gates are tied straight to `vdd` or `vss` as drawn (three in the charge pump) | Pass |
+| Same-name labels (`ext_unique.sh`, Magic `extract unique`) | The netlist is identical to the plain extraction, so no two wires are joined only by their name | Pass |
+| Simulation netlist against this file (`lvs2.sh`) | The full-chip netlist of the pins-only simulations matches: 23,425 devices, 12,850 nets, all 23 pins on the right nets (5 under other names, such as `ANT` = `PA_DRAIN`). Netgen reports a pin mismatch only because that netlist brings out 52 internal nodes as probe ports | Pass |
 
 ## 2. PLL and RF
 
-On 23bd0ec (`build/sim/signoff/so_trk.sh`). These use extracted partitions:
+On this file (`build/sim/signoff/so_res4.sh`, run letter R; the log is `so_res4_results.txt`). These use extracted
+partitions:
 
 - **RF:** VCO, regulator, bias, prescaler, driver chain, PA and VTUNE node, with 1.2 nH bond wires.
 - **Loop:** every MOS capacitor with the PDK's C(V).
-- **Full chip:** used for the DC point.
+- **Full chip:** used for the DC points and the pins-only transient.
 
-The limits are the same as for the 791335c sign-off.
+The limits are the same as for the 791335c sign-off and the 23bd0ec runs.
 
 | Test | What passes | FF/−40 | TT/27 | TT/50 | SS/50 |
 |---|---|---|---|---|---|
-| Channel-37 search (`tune37_trk.py`) | converges on channel 37 | VCTRL 0.6415 V | 1.4890 V | 1.5800 V | 2.3775 V |
-| Prescaler over the VCO range (`bars2c.py`, `pmap2.py`) | divides by 33 over the range | 1.6 – 3.2 V | 1.6 – 3.2 V | 1.6 – 3.2 V | 1.69 – 3.17 V |
-| Cold-start lock (`lock.py`) | locks with no lost cycles | 2.401926 GHz at 600 µs | 2.401964 GHz at 1200 µs | 2.401969 GHz at 1200 µs | 2.401981 GHz at 1500 µs |
-| RF, 400 ns (`bars.py`) | ÷33, output follows the VCO | 2.3987 GHz, +3.4 dBm, H2 −21.3 dBc | 2.4176 GHz, +2.0 dBm, H2 −25.1 dBc | 2.4192 GHz, +1.8 dBm, H2 −25.5 dBc | 2.4035 GHz, +0.5 dBm, H2 −31 dBc |
-| Power-up, 3 µs (`bars3.py`) | output follows the VCO at the end | follows (VDD_VCO dips to 0.90 V at 1.5 µs, recovers to 1.803 V) | follows | follows | follows |
-| Monte Carlo, 10 seeds (`mcT_*`) | every seed follows the VCO | 10 / 10 | 10 / 10 | 10 / 10 | 10 / 10 |
-| DC point, full chip (`chip_tb.py`) | expected levels | VTUNE 1.2112 V | VTUNE 1.2006 V | VTUNE 1.1991 V | VTUNE 1.1975 V |
+| Channel-37 search (`tune37_trk.py`) | converges on channel 37 | VCTRL 0.6415 V (VDD_VCO 1.803 V) | 1.4890 V (2.335 V) | 1.5800 V (2.396 V) | 2.3775 V (2.928 V) |
+| Prescaler over the VCO range (`bars2c.py`, `pmap2.py`) | divides by 33 over the range | 1.60 – 3.20 V | 1.65 – 3.20 V | 1.67 – 3.20 V | 1.63 – 3.19 V |
+| Cold-start lock (`lock.py`) | locks with no lost cycles | 2.401925 GHz at 590 µs | 2.401964 GHz at 1190 µs | 2.401970 GHz at 1190 µs | 2.401980 GHz at 1490 µs |
+| RF, 400 ns (`bars.py`) | ÷33, output follows the VCO | 2.3970 GHz, +3.4 dBm, H2 −21.3 dBc | 2.4172 GHz, +2.0 dBm, H2 −25.0 dBc | 2.4189 GHz, +1.8 dBm, H2 −25.5 dBc | 2.4029 GHz, +0.5 dBm, H2 −31.2 dBc |
+| Power-up, 3 µs (`bars3.py`) | output follows the VCO at the end | follows (VDD_VCO dips to 0.90 V at 1.53 µs, recovers to 1.802 V) | follows | follows | follows |
+| Monte Carlo, 10 seeds (`mcR_*`) | every seed follows the VCO | 10 / 10 | 10 / 10 | 10 / 10 | 10 / 10 |
+| DC point, full chip from the pins (`chip_tb.py`) | expected levels | VTUNE 1.2114 V | VTUNE 1.2008 V | VTUNE 1.1993 V | VTUNE 1.1976 V |
+| DC point at `vdd` 3.0 / 3.6 V, full chip from the pins (`chip5/dcv_run.sh`) | VDD_VCO can reach the channel-37 value | 2.79 / 3.39 V (needs 1.80) | 2.81 / 3.40 V (needs 2.33) | 2.83 / 3.42 V (needs 2.40) | **2.79** / 3.37 V (needs 2.93) |
+| Full chip from the pins only, 6 µs (`chip5/pins_run.sh`, clock follows `vdd`) | biases, regulator, VCO and divider start by themselves | Running (clock at a fixed 3.3 V; past 3.6 µs) | Running (past 0.94 µs) | Running | Queued |
 
-All four corners pass every row.
+All four corners pass every finished row at 3.3 V.
 
-- **Lock:** every corner locks within 74 kHz of 2402 MHz.
+- **Lock:** every corner locks within 75 kHz of 2402 MHz.
 - **RF runs:** they hold VCTRL at the search value, so their frequency is that of the held voltage, not of the lock.
+- **Against 23bd0ec:** the same VCTRL at every corner. The RF frequencies agree within 1.7 MHz, power within 0.1 dB.
+- **Monte Carlo SS/50, seed 5:** the first attempt's DC operating point did not converge. It was rerun with ngspice
+  `abstol` 1e-10 instead of 1e-12 (`rerun_mc_abstol.sh`) and follows the VCO.
+- **Supply range:** the regulator's output stops about 0.21 V below `vdd`. SS/50 needs 2.93 V for channel 37, so it
+  needs `vdd` ≥ about 3.15 V. That figure is estimated from the 0.21 V, not simulated at 3.15 V. Supplies other than 3.3 V
+  are characterization in the [test plan](test_plan.md) (T11). At 3.6 V the full chip draws at most 17.1 mA in this DC
+  point (FF/−40, VCO supply at its highest).
+
+**What the partition runs drive.**
+
+- **TAIL_BIAS and CP_IBIAS:** no run drives them.
+  - TAIL_BIAS is 0.70 × `vdd` from a resistor divider: 2.31 V at 3.3 V.
+  - CP_IBIAS comes from a PMOS mirror referenced to an on-chip resistor.
+  - Both are made inside the RF partition and the full chip.
+  - There is no bandgap, so both scale with `vdd`.
+- **RF partition:**
+  - VCTRL is held at a fixed value.
+  - DAC_M is driven through 1 kΩ.
+  - The prescaler mode MC is held high.
+  - Two start-up aids: a 1.5 ns current preload on VDD_VCO and start voltages on the VCO ring.
+- **Lock runs:** use a behavioural VCO and divider, made from the transistor-level runs.
+- **Pins only:** only the DC points and the 6 µs full-chip transient are driven from the pins alone.
+
+A transistor-level lock of the whole chip (250 – 1,400 µs at a 2.4 GHz VCO) is not feasible in ngspice.
+
+**Limits of the pins-only transient.**
+
+- **No wire resistance:** the full-chip netlist has the extracted capacitances (15,822) but no wire resistance. Its VCO
+  runs 15 – 30 % fast. So this run checks start-up, biases, reset, the clock path and the PFD and charge-pump polarity. It
+  does not check the channel-37 frequency or lock; the RC partition runs above do.
+- **Solver settings checked:** the RF partition at the pins-only settings (25 ps step, `reltol` 1e-3,
+  `sim/bars/bars_numtest.py`) gives 2.3945 GHz at FF/−40, against 2.3970 GHz at the sign-off settings (−0.1 %).
+- **Full chip with wire resistance:** extracted (`chip5/chip_rc/ext_rc.sh`; 151,390 resistors). It runs at
+  about 150 s per simulated ns, so 6 µs would take about 10 days. It was stopped at 8.4 ns.
+- **Clock pin during the supply ramp:** with the 8 MHz clock at a fixed 3.3 V, the clock pin sits above the ramping `vdd`
+  (0.25 V above at 924 ns). The TT/27, TT/50 and SS/50 runs stopped there with "timestep too small" (924 / 930 ns). With
+  the clock's high level following `vdd`, as from an oscillator on the same supply (`CLKTRK=1`), TT/27 runs past that point.
+  On the board, a clock that is present before `vdd` drives current into the clock pad's protection diode to `vdd`.
+
+**First results of the pins-only transient** (supply ramp of 1 µs, `reset_n` held low until 2 µs):
+
+- **Biases:** TAIL_BIAS follows 0.70 × `vdd` from the start. CP_IBIAS forms at about 1.4 V of `vdd`.
+- **VCO:** it starts by itself.
+- **VDD_VCO overshoot:**
+  - In these runs every node starts at 0 V, including the regulator's 15 pF compensation capacitor. VDD_VCO follows `vdd`
+    and is still 3.23 V at 1.5 µs at FF/−40, with VCTRL at 0 V.
+  - So the VCO runs at about 5.8 GHz, and the prescaler keeps counting.
+  - The PA draws about 11 mA through `ANT` during this time.
+- **Lock runs, for comparison:** `vdd` ramps over 10 µs, and VDD_VCO is 1.71 V at VCTRL 0 V when the ramp ends.
 
 ## 3. Data transmission
 
-**Full RF transient, 8 bits** (`tx_trk.py`, 23bd0ec). The extracted DAC partition drives the RF partition, and the output is
-FM-demodulated at the RF pin. Limits: index 0.45 – 0.55, df2/df1 ≥ 0.8, all bits decoded.
+**Full RF transient, 8 bits** (`tx_trk.py`, this file, run letter R). The extracted DAC partition drives the RF partition, and
+the output is FM-demodulated at the RF pin. Limits: index 0.45 – 0.55, df2/df1 ≥ 0.8, all bits decoded.
+
+Each run starts at a VCTRL that puts the carrier on 2.402 GHz. A 1.5 µs check run (`chkR_*`) found that VCTRL, as the lock
+would.
 
 | Corner | Run | Index | df2/df1 | Carrier | Bits | Status |
 |---|---|---|---|---|---|---|
-| SS/50 | `txtrk_ss50` | 0.502 | 0.97 | 2.40332 GHz | 01010011 decoded | **Pass** |
-| TT/27 | `txtrk2_tt27` | 0.521 | 0.91 | 2.40250 GHz | 01010011 decoded | **Pass** |
-| TT/50 | `txT_tt50` | 0.562 | 0.76 | 2.4211 GHz (off channel) | decoded | **Fail**, measured 19 MHz above channel 37 |
-| TT/50 | `txtrk2_tt50` (on channel) | — | — | — | — | **Not finished**: stopped by a host reboot |
-| FF/−40 | `txtrk_ff-40` | — | — | — | — | **Not finished**: the solver stopped at 275 of 8650 ns |
+| FF/−40 | `txR_ff-40` | 0.496 | 0.90 | 2.40231 GHz | 01010011 decoded | **Pass** |
+| TT/27 | `txR_tt27` | 0.528 | 0.90 | 2.40279 GHz | 01010011 decoded | **Pass** |
+| TT/50 | `txR_tt50` | 0.515 | 0.91 | 2.40252 GHz | 01010011 decoded | **Pass** |
+| SS/50 | `txR_ss50` | 0.525 | 0.91 | 2.40214 GHz | 01010011 decoded | **Pass** |
 
-The first TT/27 run (`txtrk_tt27`) also ran off channel, at 2.4199 GHz, and failed with index 0.587. `txtrk2_tt27`
-repeated it at the lock's VCTRL. That fixes the frequency, and the run passes.
+**The earlier runs on 23bd0ec (run letter T):**
 
-![SS/50 data run](img/tx_ss50_plot.png)
+- **Passed:** SS/50 (0.502) and TT/27 (0.521).
+- **FF/−40:** stopped at 275 ns. Two DAC_M points were 0.4 ps apart; `tx_trk.py` now keeps them at least 5 ps apart.
+- **TT/50:** stopped by a host reboot. Its off-channel run, at 2.4211 GHz, failed with index 0.562.
+
+![SS/50 data run on 23bd0ec](img/tx_ss50_plot.png)
 
 **Modulation index from the extracted DAC of this file** (`trkpex.py`, a post-layout check, not a full RF run):
 
@@ -181,22 +243,23 @@ While transmitting. All values in mA.
 
 | | TT/27 | FF/−40 | TT/50 | SS/50 |
 |---|---|---|---|---|
-| RF part: VCO, regulator, bias, prescaler, driver chain, VTUNE divider (`rfT_*`, 23bd0ec) | 6.40 | 6.89 | 6.50 | 5.87 |
+| RF part: VCO, regulator, bias, prescaler, driver chain, VTUNE divider (`rfR_*`, this file) | 6.40 | 6.89 | 6.49 | 5.86 |
 | Digital + DAC during the packet (pad to pad, this file, TT/27) | 0.350 | (0.350) | (0.350) | (0.350) |
 | Divider at 37 MHz, glue_b, PFD, charge pump (`rest.py`, TT/27) | 0.040 | (0.040) | (0.040) | (0.040) |
 | Pad cells (PDK I/O cells, 10 pF on `clk_fdbk`, TT/27) | 0.067 | (0.067) | (0.067) | (0.067) |
-| **`vdd`** | **6.86** | **7.35** | **6.96** | **6.33** |
-| PA through `ANT`, 1.5 V | 7.72 | 8.47 | 7.55 | 7.06 |
-| **`vss`** = `vdd` + PA | **14.58** | **15.82** | **14.51** | **13.39** |
-| Power (mW) | 34.2 | 37.0 | 34.3 | 31.5 |
+| **`vdd`** | **6.86** | **7.34** | **6.95** | **6.32** |
+| PA through `ANT`, 1.5 V | 7.70 | 8.44 | 7.53 | 7.04 |
+| **`vss`** = `vdd` + PA | **14.56** | **15.78** | **14.48** | **13.36** |
+| Power (mW) | 34.2 | 36.9 | 34.2 | 31.4 |
 
-Values in brackets come from TT/27 and are reused at the other corners.
+Values in brackets come from TT/27 and are reused at the other corners. The 23bd0ec runs (`rfT_*`) gave the same
+currents within 0.03 mA.
 
 | Pad | Rating | While transmitting | Status |
 |---|---|---|---|
-| `vdd` (dvdd) | 60 mA | ≤ 7.35 mA (7.45 with Monte Carlo) | Pass |
-| `vss` (dvss) | 60 mA | ≤ 15.8 mA (16.3 with Monte Carlo) | Pass |
-| `ANT` (asig_5p0) | 10 mA | 7.1 – 8.5 mA (8.8 with Monte Carlo) | Pass, 12 % margin |
+| `vdd` (dvdd) | 60 mA | ≤ 7.34 mA (7.45 with Monte Carlo on 23bd0ec) | Pass |
+| `vss` (dvss) | 60 mA | ≤ 15.8 mA (16.3 with Monte Carlo on 23bd0ec) | Pass |
+| `ANT` (asig_5p0) | 10 mA | 7.0 – 8.4 mA (8.8 with Monte Carlo on 23bd0ec) | Pass, 12 % margin |
 
 **With the VCO not running** (before lock), the PA draws 12 – 13 mA at FF/−40. That is over `ANT`'s 10 mA rating
 ([open item](#8-not-done-failed-or-open)).
@@ -214,14 +277,13 @@ Values in brackets come from TT/27 and are reused at the other corners.
 
 | Item | State |
 |---|---|
-| Data run at FF/−40 (full RF transient) | **Not finished.** The solver stopped at 275 ns. The DAC-level check (section 3) passes |
-| Data run at TT/50 on channel 37 | **Not finished.** The run was stopped by a host reboot. The off-channel run failed (index 0.562) |
-| PLL, RF and power-up tests on the `EV2` wiring | **Not repeated.** They ran on 23bd0ec (v9 frame). Only the pad-to-pad RF windows (TT/27) ran on `EV2` |
+| Full chip from the pins only, transient | **Running**: 6 µs at each corner (supply ramp, reset release, the first reference cycles). The first TT/27, TT/50 and SS/50 runs stopped at 0.92 – 0.93 µs (testbench clock above the ramping `vdd`); they are being rerun with the clock following `vdd`. A transistor-level lock of the whole chip is not feasible; the lock runs use a behavioural VCO |
+| `vdd` below about 3.15 V at SS/50 | VDD_VCO cannot reach channel 37 (2.79 of 2.93 V at 3.0 V). The other corners are fine at 3.0 V |
 | DAC mismatch at TT/27 | 2 of 100 dies just over 0.55 at 6 %·µm. A 1 % lower DAC gain would centre the index (about 99.9 % at every corner); not made |
 | `ANT` current with the VCO off | 12 – 13 mA at FF/−40, over the pad's 10 mA |
 | FF/−40 power-up | VDD_VCO dips to 0.90 V at 1.5 µs before it recovers; the output follows the VCO at the end |
 | LVS with the PDK's own tech file | Fails on the Schottky diodes; the fix has to be agreed with the organizers |
-| ERC / latch-up, Appendix B, ESD review | Not run (see the [sign-off record](signoff_record.md#status-of-the-final-gate)) |
+| Latch-up, Appendix B, ESD review | Not run. The connectivity check is done (section 1); see the [sign-off record](signoff_record.md#status-of-the-final-gate) |
 | Pad to pad at other corners | Only TT/27 was run |
 
 ## 9. Scripts
@@ -231,9 +293,10 @@ not run from a fresh clone ([details](reproduce.md#rebuilding-the-chip-and-the-s
 
 | Test | Scripts |
 |---|---|
-| PLL and RF | `signoff/so_trk.sh` (`tune37_trk.py`, `tvT.py`, `pmap2.py`, `pupchk.py`, `pup5chk.py`, `slips.py`), `bars/bars.py`, `bars2c.py`, `bars3.py`, `quickres.py`, `speccmp.py`, `lock/lock.py`, `moscap_series.py`, `strap_eval.py`, `chip5/chip_tb.py` |
-| Data transmission | `signoff/tx_trk.py`, `tx_trk_queue.sh`, `tt27_fix.sh`, `tt50_fix.sh`, `fmdemod.py`, `tx_plot.py`, `trkpex.py` |
+| PLL and RF | `signoff/so_res4.sh` (log `so_res4_results.txt`), `rerun_mc_abstol.sh`; 23bd0ec: `so_trk.sh`. Both use `tune37_trk.py`, `tvT.py`, `pmap2.py`, `pupchk.py`, `pup5chk.py`, `slips.py`, `bars/bars.py`, `bars2c.py`, `bars3.py`, `quickres.py`, `speccmp.py`, `lock/lock.py`, `moscap_series.py`, `strap_eval.py` |
+| Full chip from the pins | `chip5/chip_tb.py`, `pins_run.sh`, `dcv_run.sh` (results `dcv_results.txt`); wire-resistance extraction `chip5/chip_rc/ext_rc.sh`; solver-settings check `bars/bars_numtest.py` |
+| Data transmission | `signoff/tx_trk.py` (run by `so_res4.sh`), `tx_trk_queue.sh`, `tt27_fix.sh`, `tt50_fix.sh`, `fmdemod.py`, `tx_plot.py`, `trkpex.py` |
 | DAC mismatch | `signoff/dacmm.py`, `dacmm_eval.py`, `dacmm_sens.py`, `dacmm_tran.py`, `dacmm_plot.py` |
 | Pad to pad | `signoff/p2p_dig.py`, `p2p_check.py`, `p2p_rf.py`, `p2p_queue.sh`; extraction `build/layout/trk/extract_p2p.py` |
 | Supply current | `power/budget/rest.py`, `power/budget/p2p_cur.py` |
-| Layout | `scripts/verify_e03.sh`; `build/layout/trk/export_trk_res4.sh`, `xor_res4.py` |
+| Layout | `scripts/verify_e03.sh`; `build/layout/trk/export_trk_res4.sh`, `xor_res4.py`; connectivity and the simulation netlist: `build/verification/audit/` (`flat.py`, `ext_unique.sh`, `erc2.py`, `lvs2.sh`, with their reports) |

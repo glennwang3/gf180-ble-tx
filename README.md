@@ -93,8 +93,9 @@ block has a GDS and an extracted SPICE netlist. Details are in
   (`0df548b2`, 2026-11-17). Fill and density are left to the organizers. With this repository's magic tech file, LVS against `build/spice/` matches uniquely (23,425 devices, 12,850 nets). The PDK's
   own file does not read the two Schottky diodes correctly ([details](docs/integration_notes.md#lvs-schottky-diodes)). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/A01_topcell.gds`.
 - **Sign-off simulations:** [docs/signoff_tests.md](docs/signoff_tests.md). The loop locks on channel 37 at all four
-  corners, the output is +0.5 to +3.4 dBm into 100 Ω, and the data runs pass at TT/27 and SS/50 (FF/−40 and TT/50
-  not finished). A pad-to-pad run at TT/27 sends a whole packet from the pins with the right bits and CRC.
+  corners, the output is +0.5 to +3.4 dBm into 100 Ω, and the data runs pass at all four corners (index 0.496 – 0.528),
+  all on the submitted file. A pad-to-pad run at TT/27 sends a whole packet from the pins with the right bits and CRC.
+  At `vdd` 3.0 V the SS/50 corner cannot reach channel 37 (it needs about 3.15 V).
 - **After PEX (earlier layouts):** BLE channel 37 is reached at TT/27 (+3.7 dBm), FF/−40 (+0.2 dBm), TT/125 (+3.8 dBm) and SS/85
   (+3.3 dBm). A pins-only DC run of the whole extracted chip gives VTUNE 1.20 V. With the on-chip 1 MHz reference
   the TT loop locks onto channel 37 without lost cycles, within 3.2 MHz at 160 µs (±50 kHz projected at ~365 µs),
