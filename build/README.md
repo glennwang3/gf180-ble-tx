@@ -2,6 +2,11 @@
 
 Final chip block for the Chipathon 2026 GF180MCU shuttle, team E03: block **`EV2`** (1005 × 605 µm) of the organizers' padframe template, pads N07–N14 in `info.yaml` order.
 
+**2026-12-19: Calibre DRC fix** ([`docs/calibre_drc.md`](../docs/calibre_drc.md)). The organizers' Calibre run found five rules that the open decks
+do not check (MIMTM.10, MSLOT.1, IO.1a1 / a2 / b). All 40 MIM bottom plates are now contacted through Via4 and Metal5, one Metal1 plate has
+an opening, and the PA moved by 14 µm and has closed p+ and n-well guard rings. The circuit and its netlists are unchanged
+(`layout/calfix/eco_cal.py`). The simulations listed below ran on earlier layouts.
+
 **2026-12-04: DAC mismatch fix.** `E03_DACR4` / `E03_VTN4` replace `E03_DACR2` / `E03_VTN`. A mismatch Monte Carlo of the
 extracted DAC put about 80 % of the gain spread on three small poly resistors: RM (DAC_M to VSS, two 1 × 3.2 µm in
 parallel) and RVT_0 (VTUNE to VSS, 1 × 4 µm). They are now chains of segments of the original length with the same
@@ -246,6 +251,7 @@ connections at the block's pins) for new RF runs.
 |---|---|
 | DRC, KLayout, variant D, deep: October 2025 rules and current rules (`0df548b2`) | 0 layout errors with both. Fill and density are left to the organizers |
 | Antenna, variant D, both rule versions | 0 |
+| The organizers' five Calibre rules, re-created in KLayout (`verification/calibre_checks.py`) | 0 in the block. Calibre has not been rerun |
 | LVS: flat magic extraction (`layout/lm5/tech/gf180mcuD_sk.tech`) vs `spice/`, netgen | Circuits match uniquely, 23,425 devices, 12,850 nets, no property errors. **With the PDK's own magic tech file LVS fails on the two Schottky diodes** ([why, and the patch](../docs/integration_notes.md#lvs-schottky-diodes)) |
 | Salicide shorts (touching n+ / p+ diffusion; `verification/buttedchk.py`) | None. `verification/buttedtest.py` tests the check on five layouts with known answers |
 | 6LM-only layers (MetalTop 53/0, Via5 82/0) | 0 shapes |

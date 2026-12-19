@@ -12,6 +12,9 @@ For the people who integrate Chip 13. The chip file is `build/gds/A01_topcell.gd
 2. **LVS needs a magic tech fix for the two Schottky diodes** ([below](#lvs-schottky-diodes)). With the PDK's own tech file
    (open_pdks 7b70722e), LVS fails on these diodes only.
 
+3. **Please rerun the Calibre DRC.** The layout was changed on 2026-12-19 for the five rules of your last run (IO.1a1, IO.1a2, IO.1b,
+   MIMTM.10, MSLOT.1_M1). The pins, the frame and the circuit are the same ([what changed](calibre_drc.md)).
+
 ## Pins
 
 All pins are on the block's top edge (y = 605 µm), on Metal2, directly on the pad cells' terminals. x is the pin centre
@@ -65,7 +68,7 @@ LVS_TECH=stock STEPS=lvs scripts/verify_e03.sh out     # stock tech: fails on th
 - **The block contains no fill.** The full-chip fill scripts keep 2 µm away from drawn metal on the same layer and on the
   layers directly above and below. The effect of fill on `ANT` and the VCO has not been simulated.
 - There are no dummy layers, and nothing is drawn outside the block. There is one PR boundary shape on 0/0, directly in
-  the top cell. The layout is hierarchical (236 cells), with one top cell and no undefined cells.
+  the top cell. The layout is hierarchical (232 cells), with one top cell and no undefined cells.
 - One empty cell, `E03_pfet$1`, comes from the prescaler layout. It has no shapes.
 - Each netlist in `lvs_config.json` defines its cells once.
 

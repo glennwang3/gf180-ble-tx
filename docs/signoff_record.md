@@ -10,10 +10,10 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 |---|---|
 | Project | BLE 4.0 LE Transmitter, team E03 (Brown University Group 3) |
 | Tapeout / shuttle | SSCS Chipathon 2026, Chip 13 (GF180MCU) |
-| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (6,241,978 bytes). Layout: tracking DAC in the `EV2` frame with the DAC mismatch fix (`E03_DACR4` / `E03_VTN4`, 2026-12-04) |
-| SHA-256 | `457158c7d6f93bafb1d9fdc298a73bfcfe6e0687ab5ef9982f7a6c81951d3260` |
-| MD5 | `8cf84dbb3dd0e099210e8f1a608e2a5d` |
-| Top cell | `E03` (238 cells including `E03`, database unit 0.001 µm, no undefined cells) |
+| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (11,829,948 bytes). Layout: ad94b28 with the [Calibre DRC fix](calibre_drc.md) (2026-12-19) |
+| SHA-256 | `a6b9f0d250b8043aeffd21c76ee41a05ba34f23a3c67ed4e04409e06cc6bae9c` |
+| MD5 | `e0ea7c68f51ff4cc095fa832c0cd9dee` |
+| Top cell | `E03` (232 cells including `E03`, database unit 0.001 µm, no undefined cells) |
 | Size | 1005 × 605 µm (`EV2`), PR boundary on 0/0 |
 | GF180MCU option | `gf180mcuD`, KLayout DRC variant D |
 | Metal stack / top metal | 5 metals / 11 kÅ Metal5 |
@@ -31,15 +31,15 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 
 | Gate | Status |
 |---|---|
-| Final GDS DRC clean | Done: 0 layout errors with the current rules (`0df548b2`) and with the October 2025 rules. Fill and density are in their own row |
+| Final GDS DRC clean | **KLayout: done. Calibre: to be rerun by the organizers.** Their run on ad94b28 found five rules; the layout is changed for all of them ([details](calibre_drc.md)). KLayout: 0 layout errors with the current rules (`0df548b2`) and with the October 2025 rules. Fill and density are in their own row |
 | Final GDS LVS clean | **Clean with our tech file, fails with the PDK's own.** Ours matches uniquely (23,425 devices, 12,850 nets, no property errors). The PDK's differs only in the Schottky diodes |
-| ERC / latch-up | **Connectivity done, latch-up not checked.** In a flat extraction of this file every pin is connected and every pad-control output is driven. There is no undriven gate, no net with one connection, no node without a DC path and no floating well ([details](signoff_tests.md#1-layout-checks)) |
+| ERC / latch-up | **Connectivity done on ad94b28 (same netlist). Latch-up: only the PA's guard rings (IO.1, IO.2) are checked.** In a flat extraction every pin is connected and every pad-control output is driven. There is no undriven gate, no net with one connection, no node without a DC path and no floating well ([details](signoff_tests.md#1-layout-checks)) |
 | Antenna clean | Done: 0 errors with both rule versions |
 | Density and fill | **Organizers.** The block has no fill, so these rules are not met by the block alone |
 | Appendix B (rules not coded) | **Not reviewed** |
 | ESD for every pad | **Not reviewed as a whole.** All pads are GF I/O cells. `v_ctrl` has 100 kΩ in series |
 | Electromigration and current | Checked with average-current limits. **Some metal is over them**, including `ANT` ([details](../build/README.md#power-ground-and-pa-wiring)) |
-| Post-layout simulation | **Done on this file at 3.3 V** ([all tests](signoff_tests.md)): lock, RF, power-up, prescaler, Monte Carlo, DC and data runs pass at all four corners (run R, 2026-12-07), as do DAC mismatch and pad to pad (TT/27). **Open:** the full-chip transient from the pins only is running, and SS/50 needs `vdd` ≥ about 3.15 V |
+| Post-layout simulation | **Two RF runs on this file; its TT/27 data run is not finished** ([results](calibre_drc.md#tests-on-this-file)). **The full set was done on ad94b28 at 3.3 V** ([all tests](signoff_tests.md)): lock, RF, power-up, prescaler, Monte Carlo, DC and data runs pass at all four corners (run R, 2026-12-07), as do DAC mismatch and pad to pad (TT/27). **Open:** the full-chip transient from the pins only is running, and SS/50 needs `vdd` ≥ about 3.15 V |
 | Package, pad and bond map | **Organizers** (package) |
 | Exact PDK and deck versions frozen | Recorded above. DRC was also run with the current rules, but **the rest of the PDK is older than the organizers' current one** |
 | Submitted GDS is the verified GDS | Yes: DRC, antenna, LVS, pad fit and the salicide check all used this file (checksums above) |
@@ -49,18 +49,19 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 
 | Check | Result |
 |---|---|
-| DRC and antenna, current rules (`0df548b2`, all 777 rules, [steps](reproduce.md#current-drc-rules)) | 0 layout errors and 0 antenna errors. The only violations are 36 for fill and density: 28 of DCF.1a and one each of DCF.1b, PL.8, M1.4–M5.4 and MT.3. Two control layouts contain three planted errors, and the rules found all three |
+| DRC and antenna, current rules (`0df548b2`, all 777 rules, [steps](reproduce.md#current-drc-rules)) | 0 layout errors and 0 antenna errors. The only violations are 35 for fill and density: 27 of DCF.1a and one each of DCF.1b, PL.8, M1.4–M5.4 and MT.3. Two control layouts contain three planted errors, and the rules found all three |
 | DRC, October 2025 rules | 0 errors |
+| The organizers' five Calibre rules, re-created in KLayout (`build/verification/calibre_checks.py`) | 0 findings in the block ([details](calibre_drc.md)). Calibre has not been rerun |
 | Antenna, October 2025 rules | 0 errors |
 | Density, October 2025 rules | 8 whole-chip rules not met: DCF.1b, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4, MT.3. Block coverage: COMP 12.0 %, Poly2 11.6 %, Metal1 13.4 %, Metal2 3.2 %, Metal3 6.9 %, Metal4 12.9 %, Metal5 17.5 % |
 | LVS (Magic + Netgen), fresh clone, our tech file | Matches uniquely, and the pin lists are equivalent |
 | LVS, fresh clone, the PDK's tech file | **Fails** on the Schottky diodes only |
 | Fit with the PDK pad cells (`build/layout/ev2fit.py`) | 23 of 23 pins join their own pad; nothing open or shorted. DRC of the block with its pads: 609 errors, all CUP.3 inside the pad cells |
 | Salicide shorts (`build/verification/buttedchk.py`) | None. No n+ and p+ diffusion touch, and none of the 11,354 diffusion shapes contains both. The check's five control layouts give the right answers |
-| Connectivity (`build/verification/audit/erc2.py`) | Every pin connected, every pad-control output driven; 0 undriven gates, 0 nets with one connection, 0 nodes without a DC path, 0 floating wells |
-| Same-name labels (Magic `extract unique`) | Identical to the plain extraction: no wires joined only by name |
-| Simulation netlist against this file (`build/verification/audit/lvs2.sh`) | Matches: 23,425 devices, 12,850 nets, all 23 pins on the right nets |
-| Shapes compared with the `EV2` chip of commit a93fc7e (`build/layout/trk/xor_res4.py`, every drawn layer, flat) | Two areas differ, both inside `E03_DACR4` and `E03_VTN4`. Everything else is identical |
+| Connectivity (`build/verification/audit/erc2.py`), on ad94b28 | Every pin connected, every pad-control output driven; 0 undriven gates, 0 nets with one connection, 0 nodes without a DC path, 0 floating wells |
+| Same-name labels (Magic `extract unique`), on ad94b28 | Identical to the plain extraction: no wires joined only by name |
+| Simulation netlist against ad94b28 (`build/verification/audit/lvs2.sh`) | Matches: 23,425 devices, 12,850 nets, all 23 pins on the right nets |
+| Shapes compared with ad94b28 (`build/layout/calfix/xor_cal.py`, every drawn layer, flat) | 12 areas differ, all intended. Everything else is identical |
 | Digital tests (GitHub Actions) | The `model` and `sim` workflows passed on every commit from 791335c to 3988876 |
 
 [`reproduce.md`](reproduce.md) has the commands to repeat them.
@@ -90,7 +91,7 @@ The extracted layout has these devices, counted before parallel and series ones 
 |---|---|
 | Supplies | `vdd` 3.3 V. At 3.0 and 3.6 V only the DC point is simulated: SS/50 needs `vdd` ≥ about 3.15 V to reach channel 37 ([details](signoff_tests.md#2-pll-and-rf); [T11](test_plan.md)). `ANT` through an external choke from 1.5 V |
 | Highest expected average current | `vdd` 14 mA, `ANT` 13 mA (with the VCO off), `vss` 26 mA (design limits). While transmitting: `vdd` ≤ 7.34 mA, `ANT` ≤ 8.4 mA, `vss` ≤ 15.8 mA ([budget](signoff_tests.md#6-supply-current)) |
-| RF output | 2402 MHz (BLE channel 37), +0.5 to +3.4 dBm into 100 Ω in the 400 ns runs (this file) |
+| RF output | 2402 MHz (BLE channel 37), +0.5 to +3.4 dBm into 100 Ω in the 400 ns runs (ad94b28) |
 | VCO / clock / reference | 1201 MHz / 8 MHz / 1 MHz |
 | Simulated corners | TT/27 °C, FF/−40 °C, TT/50 °C, SS/50 °C |
 
@@ -109,6 +110,7 @@ The extracted layout has these devices, counted before parallel and series ones 
 
 **Organizers / Chip 13 integrator** (see [`integration_notes.md`](integration_notes.md))
 
+0. Rerun the Calibre DRC on the new file ([`calibre_drc.md`](calibre_drc.md)).
 1. Place E03 as `EV2` (pads N07–N14, `info.yaml` order).
 2. Add fill, then run DRC, antenna, density and LVS on the whole chip.
 3. Package and pin numbers.

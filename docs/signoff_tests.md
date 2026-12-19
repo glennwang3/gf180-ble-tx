@@ -1,21 +1,26 @@
 # E03 sign-off tests
 
 Every sign-off test that has been run on E03: what it checks, which layout it ran on, its result and its limit. The
-chip file is [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds), md5 `8cf84dbb3dd0e099210e8f1a608e2a5d`.
+chip file is [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds), md5 `e0ea7c68f51ff4cc095fa832c0cd9dee`.
 The checksums, tool versions and open items are in the [sign-off record](signoff_record.md).
 
 Corners: TT/27 °C, FF/−40 °C, TT/50 °C and SS/50 °C. Supplies: `vdd` 3.3 V, PA from 1.5 V through the choke on
 `ANT`. Channel: BLE channel 37 (2402 MHz).
+
+**The submitted file is the Calibre DRC fix of 2026-12-19** ([what changed and what was tested](calibre_drc.md)). Sections 2 – 6
+ran on the layout before it, ad94b28, which has the same circuit.
 
 ## Summary
 
 | Area | Result |
 |---|---|
 | [Layout checks](#1-layout-checks) (DRC, antenna, LVS, pad fit, salicide, connectivity) | **Pass** on the submitted file |
-| [PLL and RF](#2-pll-and-rf) (channel search, prescaler, cold-start lock, RF, power-up, Monte Carlo, DC point) | **Pass** at all four corners, on this file |
+| [Calibre DRC errors of the organizers' run](calibre_drc.md) | Layout changed for all five rules. Our look-alike checks find nothing left in the block; **Calibre itself has not been rerun** |
+| [Data transmission on the submitted file, TT/27](calibre_drc.md#tests-on-this-file) | **Not finished**, no result yet. Two 400 ns RF runs (SS/50, FF/−40) pass and match ad94b28 |
+| [PLL and RF](#2-pll-and-rf) (channel search, prescaler, cold-start lock, RF, power-up, Monte Carlo, DC point) | **Pass** at all four corners, on ad94b28 |
 | [Supply range, DC point at 3.0 and 3.6 V](#2-pll-and-rf) (full chip, from the pins) | **SS/50 at 3.0 V cannot reach channel 37**: VDD_VCO reaches 2.79 V of the 2.93 V needed; about 3.15 V of `vdd` is enough. The other corners have ≥ 0.43 V to spare |
 | [Full chip from the pins only, transient](#2-pll-and-rf) | **Running** at FF/−40, TT/27 and TT/50; SS/50 queued. The first TT/27, TT/50 and SS/50 runs stopped at 0.92 – 0.93 µs because the testbench clock sat above the ramping `vdd`; with the clock following `vdd`, TT/27 runs past that point |
-| [Data transmission, full RF transient](#3-data-transmission) | **Pass** at all four corners, on this file (index 0.496 – 0.528) |
+| [Data transmission, full RF transient](#3-data-transmission) | **Pass** at all four corners, on ad94b28 (index 0.496 – 0.528) |
 | [Modulation index from the extracted DAC](#3-data-transmission) | **Pass** at all four corners (0.483 – 0.518) |
 | [DAC mismatch Monte Carlo](#4-dac-mismatch-monte-carlo) | 258 of 260 dies pass, 0 bit errors. Two TT/27 dies reach index 0.5517 / 0.5515 |
 | [Pad to pad, TT/27](#5-pad-to-pad-tt27) | **Pass**: the whole packet from the pins, 1024 of 1024 codes, 128 of 128 bits, CRC correct; packet start and end decoded at `ANT` |
@@ -29,22 +34,23 @@ is still open.
 
 | Layout | What it is | Tests on it |
 |---|---|---|
-| **This file** (DAC mismatch fix) | `EV2` frame; `E03_DACR4` / `E03_VTN4` with segmented resistors | Every test in sections 1 – 6 |
+| **Submitted file** (Calibre DRC fix, 2026-12-19) | ad94b28 with the MIM contacts, one Metal1 plate and the PA's position and guard rings changed. Same circuit | Layout checks (section 1) and two RF runs. A TT/27 data run is not finished ([results](calibre_drc.md#tests-on-this-file)) |
+| ad94b28, md5 `8cf84dbb…` (DAC mismatch fix) | `EV2` frame; `E03_DACR4` / `E03_VTN4` with segmented resistors | Every test in sections 2 – 6 |
 | a93fc7e | `EV2` frame, tracking DAC with `E03_DACR2` / `E03_VTN` | None (layout checks only, repeated here) |
 | 23bd0ec | v9 frame (`CV7`), tracking DAC with `E03_DACR2` / `E03_VTN` | The first PLL, RF and data runs (run letter T), kept for comparison |
 
-The circuit below the pin band is the same in all three:
+The last three have the same circuit below the pin band:
 
 - **a93fc7e:** only the pin band, the supply straps and the `ANT` strap were redrawn for the `EV2` pads.
-- **This file:** compared with a93fc7e shape by shape (`build/layout/trk/xor_res4.py`). Only two areas differ, and both
+- **ad94b28:** compared with a93fc7e shape by shape (`build/layout/trk/xor_res4.py`). Only two areas differ, and both
   lie inside `E03_DACR4` and `E03_VTN4`. Their resistors have the same values and the same corner behaviour.
 
-The PLL, RF and data tests were repeated on this file, with its `EV2` supply and `ANT` wiring
+The PLL, RF and data tests were repeated on ad94b28, with its `EV2` supply and `ANT` wiring
 (`build/sim/signoff/so_res4.sh`, run letter R, finished 2026-12-07).
 
 ## 1. Layout checks
 
-On this file. `scripts/verify_e03.sh` repeats the first four rows.
+On the submitted file, except the last four rows (ad94b28). `scripts/verify_e03.sh` repeats the first four rows.
 
 | Check | Result | Status |
 |---|---|---|
@@ -52,20 +58,22 @@ On this file. `scripts/verify_e03.sh` repeats the first four rows.
 | Antenna, October 2025 rules | 0 errors | Pass |
 | LVS, Magic + Netgen, our tech file (`gf180mcuD_sk.tech`) | Circuits match uniquely, 23,425 devices, 12,850 nets, no property errors | Pass |
 | Salicide shorts (`buttedchk.py`) | No n+ / p+ diffusion shorted; the check's five control layouts give the right answers | Pass |
-| DRC and antenna, current rules (`gf180mcu_fd_pv` `0df548b2`, all rule decks) | 0 layout and 0 antenna errors. 36 fill and density violations (28 DCF.1a, one each of DCF.1b, PL.8, M1.4–M5.4, MT.3). The control layouts' planted errors are all found | Pass |
+| DRC and antenna, current rules (`gf180mcu_fd_pv` `0df548b2`, all rule decks) | 0 layout and 0 antenna errors. 35 fill and density violations (27 DCF.1a, one each of DCF.1b, PL.8, M1.4–M5.4, MT.3). The control layouts' planted errors are all found | Pass |
 | Density (whole-chip rules) | Not met by the block alone; the organizers add fill | Organizers |
 | LVS with the PDK's own Magic tech file | Fails on the two Schottky diodes only: 23,426 against 23,425 devices ([why](integration_notes.md#lvs-schottky-diodes)) | Open |
 | Pad fit with the PDK pad cells (`ev2fit.py`) | 23 of 23 pins join their own pad; no opens or shorts | Pass |
 | DRC of the block with its pad cells | 609 violations, all CUP.3 inside the PDK pad cells | Organizers |
 | Blocks on their own (`PLL_C5`) | DRC 0, LVS unique | Pass |
-| Only the DAC cells changed (`xor_res4.py`, against a93fc7e) | 2 areas differ, both inside `E03_DACR4` / `E03_VTN4` | Pass |
-| Connectivity (`build/verification/audit/erc2.py` on a flat extraction of this file) | All 23 pins connect to circuitry, and every pad-control output is driven. No undriven gate, no net with only one connection, no node without a DC path to a supply or pin, no floating well. Nine gates are tied straight to `vdd` or `vss` as drawn (three in the charge pump) | Pass |
+| Differences from ad94b28 (`calfix/xor_cal.py`) | All inside the 12 intended areas | Pass |
+| The organizers' five Calibre rules (`calibre_checks.py`) | 0 in the block; 1105 findings on ad94b28 | Pass here, Calibre not rerun |
+| Only the DAC cells changed (`xor_res4.py`, ad94b28 against a93fc7e) | 2 areas differ, both inside `E03_DACR4` / `E03_VTN4` | Pass |
+| Connectivity (`build/verification/audit/erc2.py` on a flat extraction) | All 23 pins connect to circuitry, and every pad-control output is driven. No undriven gate, no net with only one connection, no node without a DC path to a supply or pin, no floating well. Nine gates are tied straight to `vdd` or `vss` as drawn (three in the charge pump) | Pass |
 | Same-name labels (`ext_unique.sh`, Magic `extract unique`) | The netlist is identical to the plain extraction, so no two wires are joined only by their name | Pass |
-| Simulation netlist against this file (`lvs2.sh`) | The full-chip netlist of the pins-only simulations matches: 23,425 devices, 12,850 nets, all 23 pins on the right nets (5 under other names, such as `ANT` = `PA_DRAIN`). Netgen reports a pin mismatch only because that netlist brings out 52 internal nodes as probe ports | Pass |
+| Simulation netlist against ad94b28 (`lvs2.sh`) | The full-chip netlist of the pins-only simulations matches: 23,425 devices, 12,850 nets, all 23 pins on the right nets (5 under other names, such as `ANT` = `PA_DRAIN`). Netgen reports a pin mismatch only because that netlist brings out 52 internal nodes as probe ports | Pass |
 
 ## 2. PLL and RF
 
-On this file (`build/sim/signoff/so_res4.sh`, run letter R; the log is `so_res4_results.txt`). These use extracted
+On ad94b28 (`build/sim/signoff/so_res4.sh`, run letter R; the log is `so_res4_results.txt`). These use extracted
 partitions:
 
 - **RF:** VCO, regulator, bias, prescaler, driver chain, PA and VTUNE node, with 1.2 nH bond wires.
@@ -142,7 +150,7 @@ A transistor-level lock of the whole chip (250 – 1,400 µs at a 2.4 GHz VCO) i
 
 ## 3. Data transmission
 
-**Full RF transient, 8 bits** (`tx_trk.py`, this file, run letter R). The extracted DAC partition drives the RF partition, and
+**Full RF transient, 8 bits** (`tx_trk.py`, ad94b28, run letter R). The extracted DAC partition drives the RF partition, and
 the output is FM-demodulated at the RF pin. Limits: index 0.45 – 0.55, df2/df1 ≥ 0.8, all bits decoded.
 
 Each run starts at a VCTRL that puts the carrier on 2.402 GHz. A 1.5 µs check run (`chkR_*`) found that VCTRL, as the lock
@@ -163,7 +171,7 @@ would.
 
 ![SS/50 data run on 23bd0ec](img/tx_ss50_plot.png)
 
-**Modulation index from the extracted DAC of this file** (`trkpex.py`, a post-layout check, not a full RF run):
+**Modulation index from the extracted DAC of ad94b28** (`trkpex.py`, a post-layout check, not a full RF run):
 
 - **What it simulates:** the same 8-bit data drive the extracted DAC partition (`E03_TRKDAC`, `E03_TRKSEN`, `E03_DACR4`,
   `E03_VTN4` and routing), with VDD_VCO held at each corner's channel-37 value.
@@ -179,7 +187,7 @@ would.
 
 ## 4. DAC mismatch Monte Carlo
 
-This file's extracted DAC (`dacmm.py`, `dacmm_eval.py`). Every resistor and transistor gets mismatch.
+ad94b28's extracted DAC (`dacmm.py`, `dacmm_eval.py`). Every resistor and transistor gets mismatch.
 
 - **Transistors:** the PDK's own mismatch model.
 - **Poly resistors:** the PDK has no mismatch model for `ppolyf_u_1k`, so 6 %·µm is assumed. That is pessimistic; the
@@ -208,12 +216,12 @@ Each die is checked for:
 
 ## 5. Pad to pad, TT/27
 
-This file, driven only from its pins. The run has two parts:
+ad94b28, driven only from its pins. The run has two parts:
 
 - **Part 1** (`p2p_dig.py`, `p2p_check.py`) covers the digital side and the DAC:
   - Supplies, the 8 MHz clock, `reset_n`, and the packet bytes sent as UART on `Tx`.
   - Then the extracted UART, modulator, glue logic and DAC, transistor level, through to DAC_M and VTUNE.
-- **Part 2** (`p2p_rf.py`) feeds part 1's DAC_M into this file's extracted RF partition, with bond wires and board, and
+- **Part 2** (`p2p_rf.py`) feeds part 1's DAC_M into ad94b28's extracted RF partition, with bond wires and board, and
   FM-demodulates the output at the `ANT` pin. A whole packet at RF would take about 4 days, so part 2 runs the first
   10 and the last 10 bits.
 
@@ -243,8 +251,8 @@ While transmitting. All values in mA.
 
 | | TT/27 | FF/−40 | TT/50 | SS/50 |
 |---|---|---|---|---|
-| RF part: VCO, regulator, bias, prescaler, driver chain, VTUNE divider (`rfR_*`, this file) | 6.40 | 6.89 | 6.49 | 5.86 |
-| Digital + DAC during the packet (pad to pad, this file, TT/27) | 0.350 | (0.350) | (0.350) | (0.350) |
+| RF part: VCO, regulator, bias, prescaler, driver chain, VTUNE divider (`rfR_*`, ad94b28) | 6.40 | 6.89 | 6.49 | 5.86 |
+| Digital + DAC during the packet (pad to pad, ad94b28, TT/27) | 0.350 | (0.350) | (0.350) | (0.350) |
 | Divider at 37 MHz, glue_b, PFD, charge pump (`rest.py`, TT/27) | 0.040 | (0.040) | (0.040) | (0.040) |
 | Pad cells (PDK I/O cells, 10 pF on `clk_fdbk`, TT/27) | 0.067 | (0.067) | (0.067) | (0.067) |
 | **`vdd`** | **6.86** | **7.34** | **6.95** | **6.32** |
