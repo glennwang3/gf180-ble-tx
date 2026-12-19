@@ -16,7 +16,7 @@ ran on the layout before it, ad94b28, which has the same circuit.
 |---|---|
 | [Layout checks](#1-layout-checks) (DRC, antenna, LVS, pad fit, salicide, connectivity) | **Pass** on the submitted file |
 | [Calibre DRC errors of the organizers' run](calibre_drc.md) | Layout changed for all five rules. Our look-alike checks find nothing left in the block; **Calibre itself has not been rerun** |
-| [Data transmission on the submitted file, TT/27](calibre_drc.md#tests-on-this-file) | **Not finished**, no result yet. Two 400 ns RF runs (SS/50, FF/−40) pass and match ad94b28 |
+| [Data transmission on the submitted file, TT/27](calibre_drc.md#tests-on-this-file) | **Pass**: index 0.516, df2/df1 0.92, all bits decoded. Two 400 ns RF runs (SS/50, FF/−40) also pass and match ad94b28 |
 | [PLL and RF](#2-pll-and-rf) (channel search, prescaler, cold-start lock, RF, power-up, Monte Carlo, DC point) | **Pass** at all four corners, on ad94b28 |
 | [Supply range, DC point at 3.0 and 3.6 V](#2-pll-and-rf) (full chip, from the pins) | **SS/50 at 3.0 V cannot reach channel 37**: VDD_VCO reaches 2.79 V of the 2.93 V needed; about 3.15 V of `vdd` is enough. The other corners have ≥ 0.43 V to spare |
 | [Full chip from the pins only, transient](#2-pll-and-rf) | **Running** at FF/−40, TT/27 and TT/50; SS/50 queued. The first TT/27, TT/50 and SS/50 runs stopped at 0.92 – 0.93 µs because the testbench clock sat above the ramping `vdd`; with the clock following `vdd`, TT/27 runs past that point |
@@ -34,7 +34,7 @@ is still open.
 
 | Layout | What it is | Tests on it |
 |---|---|---|
-| **Submitted file** (Calibre DRC fix, 2026-12-19) | ad94b28 with the MIM contacts, one Metal1 plate and the PA's position and guard rings changed. Same circuit | Layout checks (section 1) and two RF runs. A TT/27 data run is not finished ([results](calibre_drc.md#tests-on-this-file)) |
+| **Submitted file** (Calibre DRC fix, 2026-12-19) | ad94b28 with the MIM contacts, one Metal1 plate and the PA's position and guard rings changed. Same circuit | Layout checks (section 1), one TT/27 data run and two RF runs ([results](calibre_drc.md#tests-on-this-file)) |
 | ad94b28, md5 `8cf84dbb…` (DAC mismatch fix) | `EV2` frame; `E03_DACR4` / `E03_VTN4` with segmented resistors | Every test in sections 2 – 6 |
 | a93fc7e | `EV2` frame, tracking DAC with `E03_DACR2` / `E03_VTN` | None (layout checks only, repeated here) |
 | 23bd0ec | v9 frame (`CV7`), tracking DAC with `E03_DACR2` / `E03_VTN` | The first PLL, RF and data runs (run letter T), kept for comparison |

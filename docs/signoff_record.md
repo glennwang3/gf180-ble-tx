@@ -39,7 +39,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Appendix B (rules not coded) | **Not reviewed** |
 | ESD for every pad | **Not reviewed as a whole.** All pads are GF I/O cells. `v_ctrl` has 100 kΩ in series |
 | Electromigration and current | Checked with average-current limits. **Some metal is over them**, including `ANT` ([details](../build/README.md#power-ground-and-pa-wiring)) |
-| Post-layout simulation | **Two RF runs on this file; its TT/27 data run is not finished** ([results](calibre_drc.md#tests-on-this-file)). **The full set was done on ad94b28 at 3.3 V** ([all tests](signoff_tests.md)): lock, RF, power-up, prescaler, Monte Carlo, DC and data runs pass at all four corners (run R, 2026-12-07), as do DAC mismatch and pad to pad (TT/27). **Open:** the full-chip transient from the pins only is running, and SS/50 needs `vdd` ≥ about 3.15 V |
+| Post-layout simulation | **One TT/27 data run and two RF runs on this file, all pass** ([results](calibre_drc.md#tests-on-this-file)). **The full set was done on ad94b28 at 3.3 V** ([all tests](signoff_tests.md)): lock, RF, power-up, prescaler, Monte Carlo, DC and data runs pass at all four corners (run R, 2026-12-07), as do DAC mismatch and pad to pad (TT/27). **Open:** the full-chip transient from the pins only is running, and SS/50 needs `vdd` ≥ about 3.15 V |
 | Package, pad and bond map | **Organizers** (package) |
 | Exact PDK and deck versions frozen | Recorded above. DRC was also run with the current rules, but **the rest of the PDK is older than the organizers' current one** |
 | Submitted GDS is the verified GDS | Yes: DRC, antenna, LVS, pad fit and the salicide check all used this file (checksums above) |

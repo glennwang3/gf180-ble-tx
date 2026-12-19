@@ -71,7 +71,7 @@ the PA's 7–9 mA and its 2.4 GHz output.
 | LVS | Matches uniquely: 23,425 devices, 12,850 nets, no property errors, against unchanged netlists |
 | Pad fit | 23 of 23 pins |
 | Differences from ad94b28 (`build/layout/calfix/xor_cal.py`) | All inside the 12 intended areas |
-| **Data transmission, TT/27** (`tx_cal.sh`, same bits and settings as `txR_tt27`) | **Not finished.** It was still running when this file was pushed (2026-12-19), so there is no result yet. ad94b28 in the same test: index 0.528, df2/df1 0.90, carrier 2.40279 GHz, +2.22 dBm, all bits decoded |
+| **Data transmission, TT/27** (`tx_cal.sh`, same bits and settings as `txR_tt27`) | **Pass.** Modulation index 0.516 (limits 0.45 – 0.55), df2/df1 0.92 (limit 0.8), bits 01010011 all decoded, +2.19 dBm, second harmonic −24.7 dBc, prescaler divides by 33. ad94b28 in the same test: 0.528, 0.90, +2.22 dBm, −24.7 dBc. The control voltage is fixed in this test, so the carrier shows the VCO's small shift: 2.4041 GHz (ad94b28: 2.4028 GHz). In the chip the PLL corrects it |
 | RF, 400 ns, SS/50 and FF/−40 (`rf_cal.sh`) | Pass. SS/50: 2.4042 GHz, +0.38 dBm, second harmonic −31.3 dBc (ad94b28: 2.4029 GHz, +0.50 dBm, −31.2 dBc). FF/−40: 2.3981 GHz, +3.36 dBm, −21.2 dBc (ad94b28: 2.3970 GHz, +3.35 dBm, −21.3 dBc). The prescaler divides by 33 and the output follows the VCO in both |
 
 **Not repeated on this file:** lock, prescaler, power-up, Monte Carlo, DAC mismatch, pad to pad, and the data runs at the other three
