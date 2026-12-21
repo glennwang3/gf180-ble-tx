@@ -16,6 +16,26 @@ organizers' counts on the old file.
 | IO.1a2 | 5 | 1 (see below) | **0** |
 | IO.1b | 24 | 15 in the block, 4 in the pad cells | **0** in the block, 4 in the pad cells |
 
+## Where the errors were
+
+![Calibre markers on the old layout and the same places in this file](img/calibre_error_locations.png)
+
+The organizers' Calibre view shows `E03` flipped top to bottom, because their chip places the block mirrored. Flipped back, each of
+its 12 red markers lands on a finding of [`calibre_checks.py`](../build/verification/calibre_checks.py) in ad94b28 (left). The same
+places in this file (right) have none.
+
+| Marker | What is there | Rule |
+|---|---|---|
+| 1 | Tracking DAC: the wide Metal1 plate and the 22 × 22 µm MIM capacitor | MSLOT.1, MIMTM.10 |
+| 2 | The PA on `ANT`, the PMOS near it, and one small coupling capacitor | IO.1a1 / a2 / b, MIMTM.10 |
+| 3, 8 | Loop filter C1 and C2 | MIMTM.10 |
+| 4, 5 | Small coupling capacitors of the VCO and the RF chain | MIMTM.10 |
+| 6, 7, 9, 10, 11 | The regulator's five capacitors | MIMTM.10 |
+| 12 | The 100 pF decoupling capacitor | MIMTM.10 |
+
+`calibre_checks.py` also counts 167 Via3 of ad94b28 that have no marker, most of them in one array at about (642 – 670, 222) µm. In this
+file no MIM bottom plate connects to anything through Via3, so they are no longer on a plate's net either.
+
 ## What each rule checks, and the change
 
 ### MIMTM.10: MIM bottom plates
