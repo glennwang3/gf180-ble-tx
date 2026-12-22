@@ -15,7 +15,7 @@ ran on the layout before it, ad94b28, which has the same circuit.
 | Area | Result |
 |---|---|
 | [Layout checks](#1-layout-checks) (DRC, antenna, LVS, pad fit, salicide, connectivity) | **Pass** on the submitted file |
-| [Calibre DRC errors of the organizers' run](calibre_drc.md) | Layout changed for all five rules. Our look-alike checks find nothing left in the block; **Calibre itself has not been rerun** |
+| [Calibre DRC errors of the organizers' run](calibre_drc.md) | Layout changed for all five rules. Our look-alike checks and a [stricter recheck](calibre_drc.md#recheck-2026-12-21) on 2026-12-21 find nothing left in the block; **Calibre itself has not been rerun** |
 | [Data transmission on the submitted file, TT/27](calibre_drc.md#tests-on-this-file) | **Pass**: index 0.516, df2/df1 0.92, all bits decoded. Two 400 ns RF runs (SS/50, FF/−40) also pass and match ad94b28 |
 | [PLL and RF](#2-pll-and-rf) (channel search, prescaler, cold-start lock, RF, power-up, Monte Carlo, DC point) | **Pass** at all four corners, on ad94b28 |
 | [Supply range, DC point at 3.0 and 3.6 V](#2-pll-and-rf) (full chip, from the pins) | **SS/50 at 3.0 V cannot reach channel 37**: VDD_VCO reaches 2.79 V of the 2.93 V needed; about 3.15 V of `vdd` is enough. The other corners have ≥ 0.43 V to spare |
@@ -66,6 +66,8 @@ On the submitted file, except the last four rows (ad94b28). `scripts/verify_e03.
 | Blocks on their own (`PLL_C5`) | DRC 0, LVS unique | Pass |
 | Differences from ad94b28 (`calfix/xor_cal.py`) | All inside the 12 intended areas | Pass |
 | The organizers' five Calibre rules (`calibre_checks.py`) | 0 in the block; 1105 findings on ad94b28 | Pass here, Calibre not rerun |
+| Latch-up (LU.1 – LU.4) and Schottky (SK.1 – SK.17) rules, own scripts | 0 violations ([details](calibre_drc.md#recheck-2026-12-21)) | Pass |
+| Circuit against ad94b28, extracted with the PDK's KLayout LVS deck ([corrected](calibre_drc.md#two-tools-that-report-errors-here)) | The same: 25,462 devices (before merging), 12,978 nets, all sizes equal | Pass |
 | Only the DAC cells changed (`xor_res4.py`, ad94b28 against a93fc7e) | 2 areas differ, both inside `E03_DACR4` / `E03_VTN4` | Pass |
 | Connectivity (`build/verification/audit/erc2.py` on a flat extraction) | All 23 pins connect to circuitry, and every pad-control output is driven. No undriven gate, no net with only one connection, no node without a DC path to a supply or pin, no floating well. Nine gates are tied straight to `vdd` or `vss` as drawn (three in the charge pump) | Pass |
 | Same-name labels (`ext_unique.sh`, Magic `extract unique`) | The netlist is identical to the plain extraction, so no two wires are joined only by their name | Pass |

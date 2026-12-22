@@ -13,7 +13,9 @@ For the people who integrate Chip 13. The chip file is `build/gds/A01_topcell.gd
    (open_pdks 7b70722e), LVS fails on these diodes only.
 
 3. **Please rerun the Calibre DRC.** The layout was changed on 2026-12-19 for the five rules of your last run (IO.1a1, IO.1a2, IO.1b,
-   MIMTM.10, MSLOT.1_M1). The pins, the frame and the circuit are the same ([what changed](calibre_drc.md)).
+   MIMTM.10, MSLOT.1_M1). The pins, the frame and the circuit are the same ([what changed](calibre_drc.md)). If IO.1a2 or IO.1b
+   results remain, check where they are. Results inside the `asig_5p0` pad cells do not come from this block
+   ([what may still be reported](calibre_drc.md#what-calibre-may-still-report)).
 
 ## Pins
 
@@ -49,6 +51,13 @@ Newer PDK releases have not been tried. To see both results:
 STEPS=lvs scripts/verify_e03.sh out                    # with the patch: matches
 LVS_TECH=stock STEPS=lvs scripts/verify_e03.sh out     # stock tech: fails on the diodes
 ```
+
+## Magic DRC and KLayout LVS: MIM capacitors
+
+Both tools report errors at the MIM capacitors that are not in the layout ([why](calibre_drc.md#two-tools-that-report-errors-here)):
+
+- **Magic DRC** gives 2,793 messages for MIMTM.3 and Via4 width at the contacts of the bottom plates.
+- **The PDK's KLayout LVS deck** shows 7 capacitors as open. It needs two lines changed.
 
 ## Power and current
 

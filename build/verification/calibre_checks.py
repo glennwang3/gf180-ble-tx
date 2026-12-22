@@ -5,8 +5,8 @@
              no Via3.  ad94b28: 1087 here, 1086 in Calibre (a check of "Via3 on the plate itself" gives 910)
   MSLOT.1_M1 no Metal1 that holds a 30 x 30 um square (Metal1 slot layer 34/3 and drawn openings count as openings).  ad94b28: 1 / 1
   IO.1a1     n+ in the substrate wired straight to a signal pad needs a closed p+ ring.  ad94b28: 1 / 1 (the PA on ANT)
-  IO.1a2     ... and a closed n-well ring within 15 um.  ad94b28: 1 here; Calibre reports all 5 n+ shapes of the ANT pad net
-             (the PA and the 4 ESD diodes inside the asig_5p0 cell)
+  IO.1a2     ... and a closed n-well ring within 15 um.  ad94b28: 1 here (the PA), 5 in Calibre.  Not reproduced: the other 4 could be the
+             ESD diodes inside the asig_5p0 cell of ANT, or one result for each side of the PA (docs/calibre_drc.md)
   IO.1b      every PMOS within 15 um of such n+ needs an n-well tap within 2 um.  ad94b28: 15 in the block (Calibre 24, its way of
              counting was not found); so here the target is the strict one: no PMOS of the block within 15 um at all
 

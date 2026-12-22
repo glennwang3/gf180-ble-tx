@@ -31,9 +31,9 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 
 | Gate | Status |
 |---|---|
-| Final GDS DRC clean | **KLayout: done. Calibre: to be rerun by the organizers.** Their run on ad94b28 found five rules; the layout is changed for all of them ([details](calibre_drc.md)). KLayout: 0 layout errors with the current rules (`0df548b2`) and with the October 2025 rules. Fill and density are in their own row |
+| Final GDS DRC clean | **KLayout: done. Calibre: to be rerun by the organizers.** Their run on ad94b28 found five rules; the layout is changed for all of them, and a stricter recheck on 2026-12-21 found nothing left in the block ([details](calibre_drc.md)). KLayout: 0 layout errors with the current rules (`0df548b2`) and with the October 2025 rules. Fill and density are in their own row |
 | Final GDS LVS clean | **Clean with our tech file, fails with the PDK's own.** Ours matches uniquely (23,425 devices, 12,850 nets, no property errors). The PDK's differs only in the Schottky diodes |
-| ERC / latch-up | **Connectivity done on ad94b28 (same netlist). Latch-up: only the PA's guard rings (IO.1, IO.2) are checked.** In a flat extraction every pin is connected and every pad-control output is driven. There is no undriven gate, no net with one connection, no node without a DC path and no floating well ([details](signoff_tests.md#1-layout-checks)) |
+| ERC / latch-up | **Connectivity done on ad94b28 (same netlist). Latch-up: the PA's guard rings (IO.1, IO.2) and the distances to the taps (LU.1 – LU.4) pass our own checks** ([details](calibre_drc.md#recheck-2026-12-21)). In a flat extraction every pin is connected and every pad-control output is driven. There is no undriven gate, no net with one connection, no node without a DC path and no floating well ([details](signoff_tests.md#1-layout-checks)) |
 | Antenna clean | Done: 0 errors with both rule versions |
 | Density and fill | **Organizers.** The block has no fill, so these rules are not met by the block alone |
 | Appendix B (rules not coded) | **Not reviewed** |
@@ -52,10 +52,12 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | DRC and antenna, current rules (`0df548b2`, all 777 rules, [steps](reproduce.md#current-drc-rules)) | 0 layout errors and 0 antenna errors. The only violations are 35 for fill and density: 27 of DCF.1a and one each of DCF.1b, PL.8, M1.4–M5.4 and MT.3. Two control layouts contain three planted errors, and the rules found all three |
 | DRC, October 2025 rules | 0 errors |
 | The organizers' five Calibre rules, re-created in KLayout (`build/verification/calibre_checks.py`) | 0 findings in the block ([details](calibre_drc.md)). Calibre has not been rerun |
+| Latch-up (LU.1 – LU.4) and Schottky (SK.1 – SK.17) rules, which the KLayout decks do not contain | Pass, with our own scripts ([details](calibre_drc.md#recheck-2026-12-21)) |
 | Antenna, October 2025 rules | 0 errors |
 | Density, October 2025 rules | 8 whole-chip rules not met: DCF.1b, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4, MT.3. Block coverage: COMP 12.0 %, Poly2 11.6 %, Metal1 13.4 %, Metal2 3.2 %, Metal3 6.9 %, Metal4 12.9 %, Metal5 17.5 % |
 | LVS (Magic + Netgen), fresh clone, our tech file | Matches uniquely, and the pin lists are equivalent |
 | LVS, fresh clone, the PDK's tech file | **Fails** on the Schottky diodes only |
+| Circuit against ad94b28, extracted with the PDK's KLayout LVS deck | The same devices, nets and sizes. The deck needs [a correction](calibre_drc.md#two-tools-that-report-errors-here); without it, 7 MIM capacitors look open |
 | Fit with the PDK pad cells (`build/layout/ev2fit.py`) | 23 of 23 pins join their own pad; nothing open or shorted. DRC of the block with its pads: 609 errors, all CUP.3 inside the pad cells |
 | Salicide shorts (`build/verification/buttedchk.py`) | None. No n+ and p+ diffusion touch, and none of the 11,354 diffusion shapes contains both. The check's five control layouts give the right answers |
 | Connectivity (`build/verification/audit/erc2.py`), on ad94b28 | Every pin connected, every pad-control output driven; 0 undriven gates, 0 nets with one connection, 0 nodes without a DC path, 0 floating wells |

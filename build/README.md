@@ -251,7 +251,7 @@ connections at the block's pins) for new RF runs.
 |---|---|
 | DRC, KLayout, variant D, deep: October 2025 rules and current rules (`0df548b2`) | 0 layout errors with both. Fill and density are left to the organizers |
 | Antenna, variant D, both rule versions | 0 |
-| The organizers' five Calibre rules, re-created in KLayout (`verification/calibre_checks.py`) | 0 in the block. Calibre has not been rerun |
+| The organizers' five Calibre rules, re-created in KLayout (`verification/calibre_checks.py`) | 0 in the block, [rechecked on 2026-12-21](../docs/calibre_drc.md#recheck-2026-12-21). Calibre has not been rerun |
 | LVS: flat magic extraction (`layout/lm5/tech/gf180mcuD_sk.tech`) vs `spice/`, netgen | Circuits match uniquely, 23,425 devices, 12,850 nets, no property errors. **With the PDK's own magic tech file LVS fails on the two Schottky diodes** ([why, and the patch](../docs/integration_notes.md#lvs-schottky-diodes)) |
 | Salicide shorts (touching n+ / p+ diffusion; `verification/buttedchk.py`) | None. `verification/buttedtest.py` tests the check on five layouts with known answers |
 | 6LM-only layers (MetalTop 53/0, Via5 82/0) | 0 shapes |
