@@ -2,13 +2,16 @@
 """Plot of a tx_trk data run: output frequency deviation per 125 ns slot (fmdemod.py method) vs the modulator's target,
 symbol averages and the decoded bits.    python3 tx_plot.py RUNDIR OUT.png"""
 import json
+import os
 import sys
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 sys.path.insert(0, "/foss/designs/pll_compact/sim")
+sys.path.insert(1, os.path.dirname(os.path.abspath(__file__)))
 from rawread import read_raw  # noqa: E402
+from slotfreq import slot_freq  # noqa: E402
 
 run, png = sys.argv[1:3]
 m = json.load(open(f"{run}/meta.json"))
@@ -17,17 +20,8 @@ bits = m["bits"]
 code = np.loadtxt(f"{run}/codes.txt")
 w = read_raw(f"{run}/wave.raw")
 t = w["time"]
-dt = 4e-12
-tg = np.arange(0, t[-1], dt)
-x = np.interp(tg, t, w["v(out)"]); x -= x.mean()
-X = np.fft.rfft(x); fq = np.fft.rfftfreq(len(x), dt)
-band = (fq > 1.5e9) & (fq < 3.5e9)
-fc = fq[band][np.argmax(np.abs(X[band]))]
-H = np.zeros(len(fq)); H[(fq > fc - 60e6) & (fq < fc + 60e6)] = 2.0
-z = np.fft.irfft(X * H, n=len(x)) + 1j * np.fft.irfft(-1j * X * H, n=len(x))
-ph = np.unwrap(np.angle(z))
 slots = TS + np.arange(len(code)) * TC
-fs = np.array([(ph[int((a + TC - 5e-9) / dt)] - ph[int((a + 5e-9) / dt)]) / (2 * np.pi * (int((a + TC - 5e-9) / dt) - int((a + 5e-9) / dt)) * dt) for a in slots])
+fs = slot_freq(t, w["v(out)"], slots, TC)
 sel = slots >= tfrom
 xn = (slots - slots[sel].mean()) / 4e-6
 A = np.column_stack([code, np.ones(len(code)), xn, xn ** 2])
@@ -50,8 +44,9 @@ ax.axhline(250, ls=":", color="k", lw=0.8); ax.axhline(-250, ls=":", color="k", 
 ax.set_ylim(-400, 420)
 ax.set_xlabel("time (us)"); ax.set_ylabel("frequency deviation from carrier (kHz)")
 run2 = np.abs(0.5 * (df[s0 + SPS * np.array([5, 7]) + 3] + df[s0 + SPS * np.array([5, 7]) + 4])).mean()
+alt = np.abs(0.5 * (df[s0 + SPS * np.arange(4) + 3] + df[s0 + SPS * np.arange(4) + 4])).mean()
 ax.set_title(f"BLE GFSK data transmission, SS/50 post-layout (tracking-DAC layout 23bd0ec): carrier {c[1] / 1e9:.4f} GHz, "
-             f"index ~0.502, df2/df1 0.97, bits {dec} = sent {bits}", fontsize=10, loc="left")
+             f"index ~{2 * run2 / 1e3:.3f}, df2/df1 {alt / run2:.2f}, bits {dec} = sent {bits}", fontsize=10, loc="left")
 ax.legend(loc="lower right", fontsize=8.5, ncol=2)
 fig.tight_layout(); fig.savefig(png, dpi=150)
 print("bits", dec, "sent", bits)

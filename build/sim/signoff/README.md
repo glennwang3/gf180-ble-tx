@@ -27,7 +27,8 @@ How to read these results:
 * **Data runs were not on channel 37.** They used the old, too high VCTRL values, so the carriers were at 2.536 GHz
   (TT/27), 2.604 GHz (FF/−40) and 2.534 GHz (SS/85), above the BLE band.
 * **Only TT/27 meets the BLE modulation index** (0.45 to 0.55): 0.489. FF/−40 gives 0.671 and SS/85 gives 0.361 without
-  DAC calibration. The frequency deviation ratio is at least 0.86 at all three (BLE needs 0.8).
+  DAC calibration. The frequency deviation ratio is at least 0.86 at all three (BLE needs 0.8). These values come from the
+  FFT demodulator used until 2026-12-26, which moved the index of later runs by up to 0.011 (see `slotfreq.py`).
 * **Monte Carlo used fast VCTRL sweeps.** VDD_VCO, the frequency and the prescaler ratio are usable. The VCTRL, power and
   harmonics in the raw files are not: the regulator lags, and the carrier moves during each 40 ns window.
   `mc_sum.py` leaves them out.
@@ -56,7 +57,7 @@ These are short checks, not the full sign-off. `slotrun.sh` limits the number of
 
 ## Scripts
 
-`stair.py` (settled tuning), `tx_corner.py` and `fmdemod.py` (data), `mc_sum.py` (Monte Carlo summary; the runs use
+`stair.py` (settled tuning), `tx_corner.py`, `fmdemod.py` and `slotfreq.py` (data), `mc_sum.py` (Monte Carlo summary; the runs use
 `../tx_tt/rframp.py` with `MC_MODE=m`), `slips.py` (lost cycles), `../chip5/chip_tb.py` with `MODE=op` (DC).
 `queue.sh` and `queue2.sh` are the queues as they were run, with the old hot corners. `results_3d9ad43/` has the
 settled tuning and data results from the current analysis scripts, run on the same waveforms. The first output files

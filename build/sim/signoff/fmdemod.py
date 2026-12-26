@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""FM demodulation of a tx_corner run (or any RF transient with v(out)): band-pass around the carrier (+-60 MHz) in
-the frequency domain, analytic signal, unwrapped phase -> frequency per 125 ns code slot (phase difference across
-the slot, no zero-crossing counting, so harmonics / glitches cannot add or drop cycles).  The carrier and its slow
+"""FM demodulation of a tx_corner run (or any RF transient with v(out)): frequency per 125 ns code slot from the
+rising zero crossings (slotfreq.py, which also checks that no cycle was added or lost).  Until 2026-12-26 a +-60 MHz FFT
+band-pass was used; it wraps around at the end of the record, which put the last slot up to 130 kHz off and the
+modulation index up to 0.011 off.  The carrier and its slow
 drift (polynomial order 2) are fitted together with the deviation per code over the slots from T_FROM (VCO start-up
 excluded).  BLE metrics on symbol averages (1 us, as a receiver integrates) and at symbol centres.
     python3 fmdemod.py RUNDIR [BITS] [T_FROM_us]
@@ -11,7 +12,9 @@ import os
 import sys
 import numpy as np
 sys.path.insert(0, "/foss/designs/pll_compact/sim")
+sys.path.insert(1, os.path.dirname(os.path.abspath(__file__)))
 from rawread import read_raw  # noqa: E402
+from slotfreq import slot_freq  # noqa: E402
 
 run = sys.argv[1]
 bits = sys.argv[2] if len(sys.argv) > 2 else "01010011"
@@ -34,19 +37,8 @@ X = np.fft.rfft(x)
 fq = np.fft.rfftfreq(len(x), dt)
 band = (fq > 1.5e9) & (fq < 3.5e9)
 fc = fq[band][np.argmax(np.abs(X[band]))]
-H = np.zeros(len(fq))
-H[(fq > fc - 60e6) & (fq < fc + 60e6)] = 2.0                      # analytic: positive frequencies only, doubled
-z = np.fft.irfft(X * H, n=len(x)) + 1j * np.fft.irfft(-1j * X * H, n=len(x))
-ph = np.unwrap(np.angle(z))
 slots = TS + np.arange(len(code)) * TC
-
-
-def fslot(a):
-    i0, i1 = int((a + 5e-9) / dt), int((a + TC - 5e-9) / dt)
-    return (ph[i1] - ph[i0]) / (2 * np.pi * (i1 - i0) * dt)
-
-
-fs = np.array([fslot(a) for a in slots])
+fs = slot_freq(t, w["v(out)"], slots, TC)
 sel = (slots >= tfrom) & np.isfinite(fs)
 xn = (slots - slots[sel].mean()) / 4e-6
 A = np.column_stack([code, np.ones(len(code)), xn, xn ** 2])

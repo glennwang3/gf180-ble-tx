@@ -329,7 +329,7 @@ settles at a lower VCTRL with nearly the same dynamics.
    TT/50 replaces TT/125 as well, so no corner is hotter than 50 °C; the new runs are not done yet.
    Outside issue 9, the SS/85 results in this README are older and use earlier layouts.
 2. **Harmonics need an off-chip low-pass** (H2 about −26 dBc, H3 −30 to −36 dBc without one).
-3. **GFSK deviation depends on the corner.** On 791335c the modulation index was 0.597 at FF/−40 and 0.366 at SS/50
+3. **GFSK deviation depends on the corner.** On 791335c the modulation index was 0.592 at FF/−40 and 0.370 at SS/50
    (limits 0.45–0.55), mostly because the VCO's MHz/V falls as VDD_VCO rises; no fixed-step DAC fits both. This layout
    makes the DAC full scale follow VDD_VCO (`E03_TRKDAC`). With the extracted DAC partition, the data runs' codes and
    VDD_VCO held at each corner's channel-37 value (`sim/signoff/trkpex.py`): **0.480 at FF/−40, 0.507 at SS/50**,

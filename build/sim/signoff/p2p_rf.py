@@ -3,8 +3,8 @@
 DAC -> DAC_M, extracted, transistor level) gives DAC_M(t) for the whole packet.  A window of it drives the RF partition
 of the same layout (layout/trk/out_res4/pex_rf: VCO, chain, PA, VTN, TRKSEN at the pins: vdd / vss / ANT, RC extracted)
 through sim/bars/bars.py exactly as the data runs (tx_trk.py) do: 1.2 nH bond wires, board capacitors, VCTRL held at
-the corner's channel-37 value.  The RF output at the ANT pin is FM-demodulated as fmdemod.py does it (band-pass around
-the carrier, analytic signal, phase difference per 125 ns code slot, carrier + 2nd-order drift fitted with the
+the corner's channel-37 value.  The RF output at the ANT pin is FM-demodulated as fmdemod.py does it (zero
+crossings, slotfreq.py: frequency per 125 ns code slot, carrier + 2nd-order drift fitted with the
 deviation per code), each symbol averaged over its 1 us, and compared with the packet's air bits for that window.
 A whole packet (128 us) at ~2.8 s per ns is ~4 days, so the RF part runs on windows (bits B0 .. B0+N-1).
     python3 p2p_rf.py PART1_TAG WTAG B0 N        env VCTRL (1.4684), IPRE (0.505), ICS (1.0), TS_US (1.0), TMAX (4p),
@@ -17,7 +17,9 @@ import sys
 import numpy as np
 sys.path.insert(0, "/foss/designs/pll_compact/sim")
 sys.path.insert(0, "/foss/designs/pll_compact/sim/tx/model")
+sys.path.insert(1, os.path.dirname(os.path.abspath(__file__)))
 from rawread import read_raw  # noqa: E402
+from slotfreq import slot_freq  # noqa: E402
 from ble_adv import air_bits, frequency_trajectory, fine_codes  # noqa: E402
 
 S = "/foss/designs/pll_compact/sim"
@@ -58,16 +60,8 @@ def demod(run, code, bits, ts_, lead, tfrom):
     fq = np.fft.rfftfreq(len(x), dt)
     band = (fq > 1.5e9) & (fq < 3.5e9)
     fc = fq[band][np.argmax(np.abs(X[band]))]
-    H = np.zeros(len(fq))
-    H[(fq > fc - 60e6) & (fq < fc + 60e6)] = 2.0
-    z = np.fft.irfft(X * H, n=len(x)) + 1j * np.fft.irfft(-1j * X * H, n=len(x))
-    ph = np.unwrap(np.angle(z))
     slots = ts_ + np.arange(len(code)) * TC
-    i0 = ((slots + 5e-9) / dt).astype(int)
-    i1 = ((slots + TC - 5e-9) / dt).astype(int)
-    ok = i1 < len(ph)
-    fs = np.full(len(code), np.nan)
-    fs[ok] = (ph[i1[ok]] - ph[i0[ok]]) / (2 * np.pi * (i1[ok] - i0[ok]) * dt)
+    fs = slot_freq(t, w["v(out)"], slots, TC)
     sel = (slots >= tfrom) & np.isfinite(fs)
     xn = (slots - slots[sel].mean()) / 4e-6
     A = np.column_stack([code, np.ones(len(code)), xn, xn ** 2])
