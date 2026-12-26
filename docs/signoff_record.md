@@ -19,7 +19,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Metal stack / top metal | 5 metals / 11 kÅ Metal5 |
 | MIM option | B (between Metal4 and Metal5) |
 | PDK | open_pdks `7b70722e33c03fcb5dabcf4d479fb0822d9251c9` (April 2026, unmodified) |
-| DRC decks | Current rules: `gf180mcu_fd_pv` `0df548b2ba5a255b6a914b107d89bd7ed1063a39` (2026-11-17). October 2025 rules: `50cc2fe338c8` (2025-10-20), SHA-256 of `run_drc.py` + `rule_decks/*.drc`: `4d05c9d48189a5fed225a568fa70c8280bb44eb4c94543b51dec118f783df28c` |
+| DRC decks | Newest rules: `gf180mcu_fd_pv` `b3eb7dd810646bf8f6b570626cee62048a799c9f` (2026-12-15). Also run: `0df548b2ba5a255b6a914b107d89bd7ed1063a39` (2026-11-17). October 2025 rules, in the PDK: `50cc2fe338c8` (2025-10-20), SHA-256 of `run_drc.py` + `rule_decks/*.drc`: `4d05c9d48189a5fed225a568fa70c8280bb44eb4c94543b51dec118f783df28c` |
 | LVS | Magic with `build/layout/lm5/tech/gf180mcuD_sk.tech` (the PDK's tech file plus [a Schottky diode fix](integration_notes.md#lvs-schottky-diodes)) and Netgen with the PDK's `gf180mcuD_setup.tcl` |
 | Container | `hpretl/iic-osic-tools:chipathon26` (2026.04), image `sha256:b3a754709b6d…` |
 | KLayout / Magic / ngspice | 0.30.8 / 8.3.636 / ngspice-46 |
@@ -31,17 +31,17 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 
 | Gate | Status |
 |---|---|
-| Final GDS DRC clean | **KLayout: done. Calibre: to be rerun by the organizers.** Their second run, on c029088, left 40 results in the block (39 MSLOT.9d, 1 IO.0). The layout is changed for both, and our checks find nothing left in the block ([details](calibre_drc.md)). KLayout: 0 layout errors with the current rules (`0df548b2`) and with the October 2025 rules. Fill and density are in their own row |
+| Final GDS DRC clean | **KLayout: done. Calibre: to be rerun by the organizers.** Their second run, on c029088, left 40 results in the block (39 MSLOT.9d, 1 IO.0). The layout is changed for both, and our checks find nothing left in the block ([details](calibre_drc.md)). KLayout: 0 layout errors with the newest rules (`b3eb7dd8`), with `0df548b2` and with the October 2025 rules. Magic: no real errors. Fill and density are in their own row |
 | Final GDS LVS clean | **Clean with our tech file, fails with the PDK's own.** Ours matches uniquely (23,425 devices, 12,850 nets, no property errors). The PDK's differs only in the Schottky diodes |
 | ERC / latch-up | **Connectivity done on ad94b28 (same netlist). Latch-up: the PA's guard rings (IO.1, IO.2) and the distances to the taps (LU.1 – LU.4) pass our own checks** ([details](calibre_drc.md#recheck-2026-12-21)). In a flat extraction every pin is connected and every pad-control output is driven. There is no undriven gate, no net with one connection, no node without a DC path and no floating well ([details](signoff_tests.md#1-layout-checks)) |
-| Antenna clean | Done: 0 errors with both rule versions |
+| Antenna clean | Done: 0 errors with all three rule versions |
 | Density and fill | **Organizers.** The block has no fill, so these rules are not met by the block alone |
 | Appendix B (rules not coded) | **Not reviewed** |
 | ESD for every pad | **Not reviewed as a whole.** All pads are GF I/O cells. `v_ctrl` has 100 kΩ in series |
 | Electromigration and current | Checked with average-current limits. **Some metal is over them**, including `ANT` ([details](../build/README.md#power-ground-and-pa-wiring)) |
 | Post-layout simulation | **On this file: one TT/27 data run, passed. The layout before it (c029088) passed the same run and two RF runs** ([results](calibre_drc.md#second-calibre-run-2026-12-25)). **The full set was done on ad94b28 at 3.3 V** ([all tests](signoff_tests.md)): lock, RF, power-up, prescaler, Monte Carlo, DC and data runs pass at all four corners (run R, 2026-12-07), as do DAC mismatch and pad to pad (TT/27). **Open:** the full-chip transient from the pins only is running, and SS/50 needs `vdd` ≥ about 3.15 V |
 | Package, pad and bond map | **Organizers** (package) |
-| Exact PDK and deck versions frozen | Recorded above. DRC was also run with the current rules, but **the rest of the PDK is older than the organizers' current one** |
+| Exact PDK and deck versions frozen | Recorded above. DRC was also run with the newest rules, but **the rest of the PDK is older than the organizers' current one** |
 | Submitted GDS is the verified GDS | Yes: DRC, antenna, LVS, pad fit and the salicide check all used this file (checksums above) |
 | No warnings treated as harmless without review | **Open.** See [Open items](#open-items) |
 
@@ -49,8 +49,9 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 
 | Check | Result |
 |---|---|
-| DRC and antenna, current rules (`0df548b2`, all 777 rules, [steps](reproduce.md#current-drc-rules)) | 0 layout errors and 0 antenna errors. The only violations are 35 for fill and density: 27 of DCF.1a and one each of DCF.1b, PL.8, M1.4–M5.4 and MT.3. Two control layouts contain three planted errors, and the rules found all three |
+| DRC and antenna, newest rules (`b3eb7dd8`, all rule decks, [steps](reproduce.md#newest-drc-rules)) | 0 layout errors and 0 antenna errors, the same as with `0df548b2`. The only violations are 35 for fill and density: 27 of DCF.1a and one each of DCF.1b, PL.8, M1.4–M5.4 and MT.3. Two control layouts contain three planted errors, and the rules found all three |
 | DRC, October 2025 rules | 0 errors |
+| Magic DRC, full rules | Six rules reported, none of them an error in the drawn layout ([details](calibre_drc.md#klayout-and-magic-drc-2026-12-26)) |
 | The rules of the organizers' Calibre runs, re-created in KLayout (`build/verification/calibre_checks.py`) | 0 findings in the block ([details](calibre_drc.md)). Calibre has not been rerun |
 | Latch-up (LU.1 – LU.4) and Schottky (SK.1 – SK.17) rules, which the KLayout decks do not contain | Pass, with our own scripts ([details](calibre_drc.md#recheck-2026-12-21)) |
 | Antenna, October 2025 rules | 0 errors |

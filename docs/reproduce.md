@@ -55,16 +55,16 @@ LVS_TECH=stock STEPS=lvs scripts/verify_e03.sh e03_check
 
 **Newer PDKs:** the DRC rules were rewritten after the version above. Current PDKs have `gf180mcu.drc` instead of
 `run_drc.py`, so the script's `drc`, `antenna` and `density` steps only work with the PDK listed above. The next
-section runs the current rules.
+section runs the newest rules.
 
-## Current DRC rules
+## Newest DRC rules
 
-This runs all the rules at `gf180mcu_fd_pv` commit `0df548b2` (2026-11-17), including antenna, fill and density. Get
+This runs all the rules at `gf180mcu_fd_pv` commit `b3eb7dd8` (2026-12-15), including antenna, fill and density. Get
 them once:
 
 ```sh
 git clone https://github.com/fossi-foundation/globalfoundries-pdk-libs-gf180mcu_fd_pv.git rules
-git -C rules checkout 0df548b2ba5a255b6a914b107d89bd7ed1063a39
+git -C rules checkout b3eb7dd810646bf8f6b570626cee62048a799c9f
 ```
 
 Then, from the root of this repository inside the container (about 2 minutes):
@@ -92,6 +92,31 @@ run e03_check/control_ant.gds CONTROL_ANT control_ant
   planted antenna error (x = 1 to 101 µm). The rest come from the simple test layout: DF.14_LV twice (no substrate
   tap), MSLOT1.1 once (the metal plate has no slots), and eight for fill and density. The good gate (x ≈ 151.5 µm)
   has no antenna error.
+
+Commit `0df548b2ba5a255b6a914b107d89bd7ed1063a39` (2026-11-17) gives the same results. Neither version has Calibre's MSLOT.9d,
+IO.0 and IO.1 rules; [`calibre_checks.py`](calibre_drc.md#repeat-the-checks) covers those.
+
+## Magic DRC
+
+From the root of this repository inside the container (less than a minute):
+
+```sh
+magic -dnull -noconsole -rcfile "$PDK_ROOT/gf180mcuD/libs.tech/magic/gf180mcuD.magicrc" << 'EOF' | grep '^RULE'
+gds read build/gds/A01_topcell.gds
+load E03
+select top cell
+drc euclidean on
+drc style drc(full)
+drc on
+drc check
+drc catchup
+foreach {why boxes} [drc listall why] { puts "RULE [llength [lsort -unique $boxes]] $why" }
+quit -noprompt
+EOF
+```
+
+Expected: six rules, PP.8a (926), HRES.7 (388), NP.8a (136), DF.3a (6), CO.1 (2) and DN.11 (1). They are
+[not errors in the layout](calibre_drc.md#klayout-and-magic-drc-2026-12-26).
 
 ## Tests
 

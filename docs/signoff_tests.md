@@ -59,7 +59,8 @@ On the submitted file, except the last four rows (ad94b28). `scripts/verify_e03.
 | Antenna, October 2025 rules | 0 errors | Pass |
 | LVS, Magic + Netgen, our tech file (`gf180mcuD_sk.tech`) | Circuits match uniquely, 23,425 devices, 12,850 nets, no property errors | Pass |
 | Salicide shorts (`buttedchk.py`) | No n+ / p+ diffusion shorted; the check's five control layouts give the right answers | Pass |
-| DRC and antenna, current rules (`gf180mcu_fd_pv` `0df548b2`, all rule decks) | 0 layout and 0 antenna errors. 35 fill and density violations (27 DCF.1a, one each of DCF.1b, PL.8, M1.4–M5.4, MT.3). The control layouts' planted errors are all found | Pass |
+| DRC and antenna, newest rules (`gf180mcu_fd_pv` `b3eb7dd8`, 2026-12-15) and `0df548b2`, all rule decks | The same with both: 0 layout and 0 antenna errors. 35 fill and density violations (27 DCF.1a, one each of DCF.1b, PL.8, M1.4–M5.4, MT.3). The control layouts' planted errors are all found | Pass |
+| Magic DRC (8.3.636, full rules) | Six rules reported, none of them an error in the drawn layout ([details](calibre_drc.md#klayout-and-magic-drc-2026-12-26)). The control layout's two planted errors are found | Pass |
 | Density (whole-chip rules) | Not met by the block alone; the organizers add fill | Organizers |
 | LVS with the PDK's own Magic tech file | Fails on the two Schottky diodes only: 23,426 against 23,425 devices ([why](integration_notes.md#lvs-schottky-diodes)) | Open |
 | Pad fit with the PDK pad cells (`ev2fit.py`) | 23 of 23 pins join their own pad; no opens or shorts | Pass |

@@ -27,7 +27,7 @@ sign-off was then run on it (23bd0ec); [`docs/signoff_tests.md`](../docs/signoff
 |---|---|
 | Process / PDK | **gf180mcuD** (open_pdks 1.0.575-2-g7b70722) |
 | Metal stack | 5 metals: Metal1..Metal5, Metal5 = 11 kÅ top metal; MIM option B between Metal4 (bottom plate) and Metal5 (FuseTop + Via4 top contact), device `cap_mim_2f0_m4m5_noshield`. No MetalTop / Via5. |
-| DRC decks | GF180MCU KLayout DRC, **variant D**: `gf180mcu_fd_pv` `50cc2fe338c8` (2025-10-20) and the current `0df548b2` (2026-11-17) |
+| DRC decks | GF180MCU KLayout DRC, **variant D**: `gf180mcu_fd_pv` `50cc2fe338c8` (2025-10-20), `0df548b2` (2026-11-17) and the newest `b3eb7dd8` (2026-12-15) |
 | Extraction / LVS | magic with the stock gf180mcuD 5LM tech plus the Schottky import fixes of the VCO flow (`layout/lm5/tech/gf180mcuD_sk.tech`, made by `layout/lm5/make_tech.py` from `gf180mcuD.tech`), netgen with `gf180mcuD_setup.tcl` |
 | Device models | gf180mcuD ngspice models (`sm141064.ngspice`, `design.ngspice`) |
 | Standard cells | `gf180mcu_fd_sc_mcu7t5v0` (LibreLane, PDK gf180mcuD) |
@@ -252,8 +252,9 @@ connections at the block's pins) for new RF runs.
 
 | Check | Result |
 |---|---|
-| DRC, KLayout, variant D, deep: October 2025 rules and current rules (`0df548b2`) | 0 layout errors with both. Fill and density are left to the organizers |
-| Antenna, variant D, both rule versions | 0 |
+| DRC, KLayout, variant D, deep: October 2025 rules, `0df548b2` and the newest rules (`b3eb7dd8`) | 0 layout errors with all three. Fill and density are left to the organizers |
+| Antenna, variant D, all three rule versions | 0 |
+| Magic DRC | No real errors ([details](../docs/calibre_drc.md#klayout-and-magic-drc-2026-12-26)) |
 | The organizers' five Calibre rules, re-created in KLayout (`verification/calibre_checks.py`) | 0 in the block, [rechecked on 2026-12-21](../docs/calibre_drc.md#recheck-2026-12-21). Calibre has not been rerun |
 | LVS: flat magic extraction (`layout/lm5/tech/gf180mcuD_sk.tech`) vs `spice/`, netgen | Circuits match uniquely, 23,425 devices, 12,850 nets, no property errors. **With the PDK's own magic tech file LVS fails on the two Schottky diodes** ([why, and the patch](../docs/integration_notes.md#lvs-schottky-diodes)) |
 | Salicide shorts (touching n+ / p+ diffusion; `verification/buttedchk.py`) | None. `verification/buttedtest.py` tests the check on five layouts with known answers |

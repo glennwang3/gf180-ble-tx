@@ -50,16 +50,45 @@ about 80 Ω) would be in series with the 2.4 GHz output and the PA's 7–9 mA. `
 | Test | Result |
 |---|---|
 | DRC and antenna, October 2025 rules | 0 errors |
-| DRC, current rules (`0df548b2`) | 0 layout errors, 0 antenna errors, 35 fill and density violations (the same as c029088) |
+| DRC, newest rules (`b3eb7dd8`, 2026-12-15) and `0df548b2` | 0 layout errors, 0 antenna errors, 35 fill and density violations with both ([details](#klayout-and-magic-drc-2026-12-26)) |
+| Magic DRC | No real errors ([details](#klayout-and-magic-drc-2026-12-26)) |
 | LVS | Matches uniquely: 23,425 devices, 12,850 nets, no property errors, against unchanged netlists |
 | Pad fit | 23 of 23 pins |
 | `calibre_checks.py` with the pad cells | 0 in the block |
 | Differences from c029088 | Only at the capacitor contacts and the PA marker |
+| [Recheck of 2026-12-21](#recheck-2026-12-21), repeated on 2026-12-26 | Passes again: capacitor contacts, metal slots, guard rings, latch-up, Schottky diodes, and the same circuit as ad94b28 with KLayout's LVS deck |
 | Extracted capacitance against c029088 | Signal nets within 0.25 fF, `vdd` and `vss` +9 fF |
 | **Data transmission, TT/27** (same bits and settings as before) | **Pass** (2026-12-26). Modulation index 0.522 (limits 0.45 – 0.55), df2/df1 0.92 (limit 0.8), bits 01010011 all decoded, 2.4042 GHz, +2.19 dBm, second harmonic −24.7 dBc, prescaler divides by 33. c029088 in the same test: 0.522, 0.92, 2.4041 GHz, +2.19 dBm, −24.7 dBc |
 
 **Not repeated on this file:** the data runs at the other three corners, lock, prescaler, power-up, Monte Carlo, DAC mismatch and pad to pad. They passed on
 ad94b28 ([sign-off tests](signoff_tests.md)), which has the same circuit.
+
+### KLayout and Magic DRC, 2026-12-26
+
+**KLayout with the newest rules** (`gf180mcu_fd_pv` commit `b3eb7dd8`, 2026-12-15). They now check MIMTM.10 on the whole bottom
+plate, as Calibre does:
+
+| Layout | Layout errors | Antenna errors | Fill and density |
+|---|---|---|---|
+| ad94b28 | 910 MIMTM.10, all at the positions of Calibre's 910 markers | 0 | 36 |
+| c029088 | 0 | 0 | 35 |
+| **This file** | **0** | **0** | 35 |
+
+The rules also find the three errors planted in the two control layouts. **They do not replace Calibre:** they miss its
+other findings, which are MSLOT.1 and IO.1 on ad94b28 and MSLOT.9d and IO.0 on c029088. Only `calibre_checks.py` covers those.
+
+**Magic DRC** (8.3.636, the PDK's tech file, full rules) reports six rules, and it reports the same six on ad94b28. None of them is an
+error in the drawn layout:
+
+| Magic's message | Markers | What is drawn there |
+|---|---|---|
+| PP.8a / NP.8a, implant area | 926 / 136 | Magic makes its own implant shapes. The smallest drawn ones are 0.61 and 0.50 µm² (limit 0.35 µm²) |
+| PRES/LRES/HRES.7, resistor to contact | 388 | 0.22 – 0.25 µm. The rule asks for at least 0.22 µm, but Magic wants exactly that |
+| DF.3a / DN.11, diffusion space and deep n-well | 6 / 1 | The two Schottky diodes, which the PDK's tech file misreads. Both messages are gone with [our tech file](integration_notes.md#lvs-schottky-diodes) |
+| CO.1, contact width | 2 | Two contacts side by side with a small offset. Each is 0.22 × 0.22 µm and enclosed by at least 0.07 µm |
+
+Magic's messages at the MIM capacitors of c029088 ([below](#two-tools-that-report-errors-here)) are gone, because the contacts are now 0.64 µm
+from FuseTop. In a control layout Magic finds both planted errors. [`reproduce.md`](reproduce.md#newest-drc-rules) has the commands.
 
 # First fix (2026-12-19, rechecked 2026-12-21)
 
@@ -95,7 +124,8 @@ The Metal4 bottom plate of a MIM capacitor may only be contacted from above (Via
 ad94b28). `calibre_checks.py` is stricter: with the connectivity built only up to Metal4, it allows no Via3 on the plate's whole net (1087 in
 ad94b28).
 
-The PDK's KLayout deck only looks for Via3 under FuseTop, so it found nothing.
+The PDK's KLayout deck only looks for Via3 under FuseTop, so it found nothing. The rules of 2026-12-15 check the whole plate and find
+the same 910 ([results](#klayout-and-magic-drc-2026-12-26)).
 
 All 40 MIM capacitors were contacted from below. Each plate now goes Via4 → Metal5 patch → a separate Metal4 island at least
 1.2 µm away → Via3 → the same Metal3 wire as before. The capacitor sizes are unchanged. To make room, the loop filter's C1 row moved up by
@@ -143,7 +173,7 @@ the PA's 7–9 mA and its 2.4 GHz output.
 | Test | Result |
 |---|---|
 | DRC, October 2025 rules | 0 errors |
-| DRC, current rules (`0df548b2`) | 0 layout errors, 0 antenna errors. 35 fill and density violations, which the organizers' fill handles (36 before) |
+| DRC, rules of 2026-11-17 (`0df548b2`) | 0 layout errors, 0 antenna errors. 35 fill and density violations, which the organizers' fill handles (36 before) |
 | Antenna | 0 errors |
 | LVS | Matches uniquely: 23,425 devices, 12,850 nets, no property errors, against unchanged netlists |
 | Pad fit | 23 of 23 pins |
@@ -173,7 +203,8 @@ not in this repository.
 
 ### Two tools that report errors here
 
-These messages come from the tools, not from the layout.
+These messages come from the tools, not from the layout. On the current file Magic no longer reports the capacitors
+([new results](#klayout-and-magic-drc-2026-12-26)); KLayout LVS still does.
 
 - **Magic DRC** (the PDK's tech file, full rules) gives 2,793 messages at the new bottom-plate contacts: 2,093 for MIMTM.3 and 700 for
   Via4 width. Magic wants 0.6 µm between these vias and FuseTop, but the manual asks for 0.4 µm (MIMTM.5). It also ignores Via4 inside

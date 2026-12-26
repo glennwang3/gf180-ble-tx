@@ -53,12 +53,12 @@ STEPS=lvs scripts/verify_e03.sh out                    # with the patch: matches
 LVS_TECH=stock STEPS=lvs scripts/verify_e03.sh out     # stock tech: fails on the diodes
 ```
 
-## Magic DRC and KLayout LVS: MIM capacitors
+## Magic DRC and KLayout LVS: false errors
 
-Both tools report errors at the MIM capacitors that are not in the layout ([why](calibre_drc.md#two-tools-that-report-errors-here)):
+Both tools report errors that are not in the layout:
 
-- **Magic DRC** gives 2,793 messages for MIMTM.3 and Via4 width at the contacts of the bottom plates.
-- **The PDK's KLayout LVS deck** shows 7 capacitors as open. It needs two lines changed.
+- **Magic DRC** gives about 1,460 messages from six rules ([what they are](calibre_drc.md#klayout-and-magic-drc-2026-12-26)).
+- **The PDK's KLayout LVS deck** shows 7 MIM capacitors as open. It needs two lines changed ([why](calibre_drc.md#two-tools-that-report-errors-here)).
 
 ## Power and current
 
