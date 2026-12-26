@@ -25,12 +25,12 @@ scripts/verify_e03.sh e03_check
 The script reads `lvs_config.json`, so it checks the GDS, top cell and netlists that are submitted. It does not change the
 repository. Results and logs go to `e03_check/`. It takes about 10 minutes.
 
-Expected result for the submitted layout (tracking DAC in `EV2` with the [Calibre DRC fix](calibre_drc.md)):
+Expected result for the submitted layout (tracking DAC in `EV2` with the [Calibre DRC fixes](calibre_drc.md)):
 
 ```
 GDS        build/gds/A01_topcell.gds, top cell E03
-           md5 e0ea7c68f51ff4cc095fa832c0cd9dee
-           sha256 a6b9f0d250b8043aeffd21c76ee41a05ba34f23a3c67ed4e04409e06cc6bae9c
+           md5 c847d73657adb3a21dc7d00704e0c432
+           sha256 e9ee9156a0d3f065b0b92579b2a495222c7fa304cb17505261c20f251fe1732f
 drc       PASS  0 errors (variant D: 5LM, MIM-B, 11 kA top metal)
 antenna   PASS  0 errors (variant D: 5LM, MIM-B, 11 kA top metal)
 lvs       PASS  circuits match uniquely, 23425 devices, no property errors (magic tech: gf180mcuD_sk.tech)

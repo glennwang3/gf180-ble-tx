@@ -10,9 +10,9 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 |---|---|
 | Project | BLE 4.0 LE Transmitter, team E03 (Brown University Group 3) |
 | Tapeout / shuttle | SSCS Chipathon 2026, Chip 13 (GF180MCU) |
-| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (11,829,948 bytes). Layout: ad94b28 with the [Calibre DRC fix](calibre_drc.md) (2026-12-19) |
-| SHA-256 | `a6b9f0d250b8043aeffd21c76ee41a05ba34f23a3c67ed4e04409e06cc6bae9c` |
-| MD5 | `e0ea7c68f51ff4cc095fa832c0cd9dee` |
+| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (11,834,972 bytes). Layout: ad94b28 with the [Calibre DRC fixes](calibre_drc.md) (2026-12-19 and 2026-12-25) |
+| SHA-256 | `e9ee9156a0d3f065b0b92579b2a495222c7fa304cb17505261c20f251fe1732f` |
+| MD5 | `c847d73657adb3a21dc7d00704e0c432` |
 | Top cell | `E03` (232 cells including `E03`, database unit 0.001 µm, no undefined cells) |
 | Size | 1005 × 605 µm (`EV2`), PR boundary on 0/0 |
 | GF180MCU option | `gf180mcuD`, KLayout DRC variant D |
@@ -31,7 +31,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 
 | Gate | Status |
 |---|---|
-| Final GDS DRC clean | **KLayout: done. Calibre: to be rerun by the organizers.** Their run on ad94b28 found five rules; the layout is changed for all of them, and a stricter recheck on 2026-12-21 found nothing left in the block ([details](calibre_drc.md)). KLayout: 0 layout errors with the current rules (`0df548b2`) and with the October 2025 rules. Fill and density are in their own row |
+| Final GDS DRC clean | **KLayout: done. Calibre: to be rerun by the organizers.** Their second run, on c029088, left 40 results in the block (39 MSLOT.9d, 1 IO.0). The layout is changed for both, and our checks find nothing left in the block ([details](calibre_drc.md)). KLayout: 0 layout errors with the current rules (`0df548b2`) and with the October 2025 rules. Fill and density are in their own row |
 | Final GDS LVS clean | **Clean with our tech file, fails with the PDK's own.** Ours matches uniquely (23,425 devices, 12,850 nets, no property errors). The PDK's differs only in the Schottky diodes |
 | ERC / latch-up | **Connectivity done on ad94b28 (same netlist). Latch-up: the PA's guard rings (IO.1, IO.2) and the distances to the taps (LU.1 – LU.4) pass our own checks** ([details](calibre_drc.md#recheck-2026-12-21)). In a flat extraction every pin is connected and every pad-control output is driven. There is no undriven gate, no net with one connection, no node without a DC path and no floating well ([details](signoff_tests.md#1-layout-checks)) |
 | Antenna clean | Done: 0 errors with both rule versions |
@@ -39,7 +39,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Appendix B (rules not coded) | **Not reviewed** |
 | ESD for every pad | **Not reviewed as a whole.** All pads are GF I/O cells. `v_ctrl` has 100 kΩ in series |
 | Electromigration and current | Checked with average-current limits. **Some metal is over them**, including `ANT` ([details](../build/README.md#power-ground-and-pa-wiring)) |
-| Post-layout simulation | **One TT/27 data run and two RF runs on this file, all pass** ([results](calibre_drc.md#tests-on-this-file)). **The full set was done on ad94b28 at 3.3 V** ([all tests](signoff_tests.md)): lock, RF, power-up, prescaler, Monte Carlo, DC and data runs pass at all four corners (run R, 2026-12-07), as do DAC mismatch and pad to pad (TT/27). **Open:** the full-chip transient from the pins only is running, and SS/50 needs `vdd` ≥ about 3.15 V |
+| Post-layout simulation | **On this file: a TT/27 data run is in progress. The layout before it (c029088) passed one TT/27 data run and two RF runs** ([results](calibre_drc.md#second-calibre-run-2026-12-25)). **The full set was done on ad94b28 at 3.3 V** ([all tests](signoff_tests.md)): lock, RF, power-up, prescaler, Monte Carlo, DC and data runs pass at all four corners (run R, 2026-12-07), as do DAC mismatch and pad to pad (TT/27). **Open:** the full-chip transient from the pins only is running, and SS/50 needs `vdd` ≥ about 3.15 V |
 | Package, pad and bond map | **Organizers** (package) |
 | Exact PDK and deck versions frozen | Recorded above. DRC was also run with the current rules, but **the rest of the PDK is older than the organizers' current one** |
 | Submitted GDS is the verified GDS | Yes: DRC, antenna, LVS, pad fit and the salicide check all used this file (checksums above) |
@@ -51,7 +51,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 |---|---|
 | DRC and antenna, current rules (`0df548b2`, all 777 rules, [steps](reproduce.md#current-drc-rules)) | 0 layout errors and 0 antenna errors. The only violations are 35 for fill and density: 27 of DCF.1a and one each of DCF.1b, PL.8, M1.4–M5.4 and MT.3. Two control layouts contain three planted errors, and the rules found all three |
 | DRC, October 2025 rules | 0 errors |
-| The organizers' five Calibre rules, re-created in KLayout (`build/verification/calibre_checks.py`) | 0 findings in the block ([details](calibre_drc.md)). Calibre has not been rerun |
+| The rules of the organizers' Calibre runs, re-created in KLayout (`build/verification/calibre_checks.py`) | 0 findings in the block ([details](calibre_drc.md)). Calibre has not been rerun |
 | Latch-up (LU.1 – LU.4) and Schottky (SK.1 – SK.17) rules, which the KLayout decks do not contain | Pass, with our own scripts ([details](calibre_drc.md#recheck-2026-12-21)) |
 | Antenna, October 2025 rules | 0 errors |
 | Density, October 2025 rules | 8 whole-chip rules not met: DCF.1b, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4, MT.3. Block coverage: COMP 12.0 %, Poly2 11.6 %, Metal1 13.4 %, Metal2 3.2 %, Metal3 6.9 %, Metal4 12.9 %, Metal5 17.5 % |

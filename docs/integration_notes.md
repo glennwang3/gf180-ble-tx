@@ -12,10 +12,11 @@ For the people who integrate Chip 13. The chip file is `build/gds/A01_topcell.gd
 2. **LVS needs a magic tech fix for the two Schottky diodes** ([below](#lvs-schottky-diodes)). With the PDK's own tech file
    (open_pdks 7b70722e), LVS fails on these diodes only.
 
-3. **Please rerun the Calibre DRC.** The layout was changed on 2026-12-19 for the five rules of your last run (IO.1a1, IO.1a2, IO.1b,
-   MIMTM.10, MSLOT.1_M1). The pins, the frame and the circuit are the same ([what changed](calibre_drc.md)). If IO.1a2 or IO.1b
-   results remain, check where they are. Results inside the `asig_5p0` pad cells do not come from this block
-   ([what may still be reported](calibre_drc.md#what-calibre-may-still-report)).
+3. **Please rerun the Calibre DRC.** The layout was changed on 2026-12-25 for the 40 results your second run had in this block
+   (39 MSLOT.9d_OptionB, 1 IO.0_deck). The pins, the frame and the circuit are the same ([what changed](calibre_drc.md#second-calibre-run-2026-12-25)).
+   The 176 MIMTM.10 of that run are in other blocks: E03 has none.
+   If IO.0_deck still marks the PA on `ANT`, please tell us before adding an `io_secondary` cell there. Its 80 Ω resistor would be in
+   series with the antenna and the PA's 7–9 mA.
 
 ## Pins
 

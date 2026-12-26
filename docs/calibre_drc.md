@@ -1,22 +1,67 @@
-# Calibre DRC errors and their fix (2026-12-19, rechecked 2026-12-21)
+# Calibre DRC errors and their fixes (2026-12-19 and 2026-12-25)
 
-The organizers' Calibre run on `E03` (commit ad94b28, GDS md5 `8cf84dbb…`) reported five rules that the open KLayout decks do not
-check, or check differently. The layout is changed for all five. The circuit is not changed: every LVS netlist in
-`build/spice/` is the same as before, and LVS matches them uniquely.
+The organizers have run Calibre on this chip twice. The team has no Calibre licence, so
+[`calibre_checks.py`](../build/verification/calibre_checks.py) re-creates the reported rules in KLayout. **Calibre has not been run on the
+current file.** The circuit never changed: the LVS netlists in `build/spice/` are the same throughout, and LVS matches them uniquely.
 
-**Calibre has not been run on the fixed file.** The team has no Calibre licence, so
-[`calibre_checks.py`](../build/verification/calibre_checks.py) re-creates the five rules in KLayout. On the old file, its counts match
-Calibre's for three rules (MIMTM.10 to within one). For IO.1a2 and IO.1b they differ
-([details](#io1a1-io1a2-io1b-latch-up-rules-for-diffusion-on-a-pad)). A [recheck on 2026-12-21](#recheck-2026-12-21) with stricter checks and
-other tools found nothing left to fix in the block.
+Results inside `E03`. The numbers of the first run come from its marker database, those of the second run from its totals and picture:
 
-| Rule | Calibre, old file | `calibre_checks.py`, old file | `calibre_checks.py`, this file |
+| Rule | First run, ad94b28 | Second run, c029088 | `calibre_checks.py`, ad94b28 / c029088 / **this file** |
 |---|---|---|---|
-| MIMTM.10 | 1086 | 1087 | **0** |
-| MSLOT.1_M1 | 1 | 1 (same place) | **0** |
-| IO.1a1 | 1 | 1 | **0** |
-| IO.1a2 | 5 | 1 (see below) | **0** |
-| IO.1b | 24 | 15 in the block, 4 in the pad cells | **0** in the block, 4 in the pad cells |
+| MIMTM.10 | 910 | 0 | 910 / 0 / **0** (on the plate's whole net: 1087 / 0 / **0**) |
+| MSLOT.1_M1 | 1 | 0 | 1 / 0 / **0** |
+| IO.1a1 | 1 | 0 | 1 / 0 / **0** |
+| IO.1a2 | 1 | 0 | 1 / 0 / **0** |
+| IO.1b | 24 | 0 | 15 (counted per PMOS) / 0 / **0** |
+| MSLOT.9d_OptionB | 0 | 39 | 0 / 39 / **0** |
+| IO.0_deck | not listed | 1 | – / 1 / **0** |
+
+## Second Calibre run (2026-12-25)
+
+The second run lists 236 results for the whole chip: 176 MIMTM.10, 47 MSLOT.9d_OptionB and 13 IO.0_deck. **40 of them are in `E03`.** The rest
+are in other blocks, at the places of the first run's marker database: its 1086 MIMTM.10 were 910 in `E03` and 176 elsewhere, and all 8 of
+its MSLOT.9d were elsewhere.
+
+### MSLOT.9d_OptionB: 39 in `E03`
+
+Metal5 may not end inside the MIM top plate (FuseTop, 75/0). The first fix caused these errors: to make room for the new
+bottom-plate contacts it pulled Metal5 back by 0.3 µm along one edge of 39 of the 40 capacitors. The 40th kept its Metal5 and
+was not reported.
+
+Metal5 now reaches the FuseTop edge on every side of all 40, as it did in ad94b28, where Calibre reported none. The bottom-plate contacts
+moved outwards: the Metal5 patch starts 0.60 µm from FuseTop, the Via4 0.64 µm, and the Metal4 plate ends at 1.30 µm. In the two
+5 µm gaps between plate rows, the contacts of the lower and the upper row now alternate. The C1 row moved by another 0.14 µm and the regulator's
+plates by another 0.16 µm. The capacitor sizes are unchanged.
+
+### IO.0_deck: 1 in `E03`
+
+The design manual (IO.0) asks for the layer `Latchup_MK` (137/5) exactly on diffusion that is wired directly to a pad. The PDK's
+`asig_5p0`, `bi_t` and `in_c` pad cells do this on their own diodes. In `E03` only the PA on `ANT` is such a diffusion, and it had no marker. It has
+one now. Its guard rings (IO.1, IO.2) were added on 2026-12-19.
+
+**This one is a reading of the rule, not a reproduced result.** It fits the counts: the 13 results are the 13 diffusions that the first run
+listed under IO.1a2 (5) and IO.3a2 (8), and the marked pad cells are not among them.
+
+The organizers suggest an `io_secondary` cell for signals on analog pads. It is not used on `ANT`: its resistor (4 × 16 µm unsalicided poly,
+about 80 Ω) would be in series with the 2.4 GHz output and the PA's 7–9 mA. `v_ctrl` already has 100 kΩ in series.
+
+### Tests on this file
+
+| Test | Result |
+|---|---|
+| DRC and antenna, October 2025 rules | 0 errors |
+| DRC, current rules (`0df548b2`) | 0 layout errors, 0 antenna errors, 35 fill and density violations (the same as c029088) |
+| LVS | Matches uniquely: 23,425 devices, 12,850 nets, no property errors, against unchanged netlists |
+| Pad fit | 23 of 23 pins |
+| `calibre_checks.py` with the pad cells | 0 in the block |
+| Differences from c029088 | Only at the capacitor contacts and the PA marker |
+| Extracted capacitance against c029088 | Signal nets within 0.25 fF, `vdd` and `vss` +9 fF |
+| **Data transmission, TT/27** (same bits and settings as before) | **Running** (started 2026-12-26), no result yet. c029088 passed the same test: modulation index 0.516, df2/df1 0.92, all bits decoded |
+
+# First fix (2026-12-19, rechecked 2026-12-21)
+
+The rest of this page was written for the first fix. "This file" and "the new file" there mean c029088 (md5 `e0ea7c68…`), and the counts of the first run
+are those of the whole chip.
 
 ## Where the errors were
 
@@ -43,13 +88,9 @@ wired to a Via3 except through Metal5, so both kinds are gone.
 
 ### MIMTM.10: MIM bottom plates
 
-The Metal4 bottom plate of a MIM capacitor may only be contacted from above (Via4). The organizers' run fits two readings of this rule.
-This file passes both:
-
-| Reading | Old file | What it fits | This file |
-|---|---|---|---|
-| No Via3 on the plate's net, with the connectivity built only up to Metal4 | 1087 | Calibre's count (1086) | 0 |
-| No Via3 that touches the plate | 910 | The picture | 0 |
+The Metal4 bottom plate of a MIM capacitor may only be contacted from above (Via4). Calibre reports every Via3 that touches a plate (910 in
+ad94b28). `calibre_checks.py` is stricter: with the connectivity built only up to Metal4, it allows no Via3 on the plate's whole net (1087 in
+ad94b28).
 
 The PDK's KLayout deck only looks for Via3 under FuseTop, so it found nothing.
 
@@ -68,9 +109,7 @@ n+ diffusion wired directly to a pad needs a closed p+ ring (IO.1a1) and a close
 PMOS within 15 µm needs its n-well tap within 2 µm (IO.1b). Only one device in the block is wired directly to a signal pad: the PA
 transistor, whose drain is `ANT` (`v_ctrl` has 100 kΩ in series). It had neither ring, and 15 PMOS were within 15 µm.
 
-- **IO.1a2 = 5 is not reproduced.** In the block, only the PA is found. The other four could be the ESD diodes in the `ANT` pad cell
-  (`asig_5p0`), which have their own rings, or one result for each side of the PA. The organizers' picture covers only the block, so
-  it does not settle this.
+- **IO.1a2 = 5:** one result is the PA. The marker database shows the other four in another block.
 - **IO.1b = 24 is not reproduced either, but the picture shows what Calibre measures.** Marking the p+ source and drain strips within
   15 µm of the PA's drains (33 strips) gives the picture with 1 wrong pixel of 744. Measuring from the whole transistor, or to or from
   implant edges, leaves at least 7.
@@ -96,7 +135,7 @@ the PA's 7–9 mA and its 2.4 GHz output.
 | PA drain to the `ANT` pin / PA source to the `vss` pin (`solve5.py`) | 1.55 / 1.34 Ω | 1.47 / 1.33 Ω |
 | Highest current in an `ANT` via at 7.7 mA (limit 0.18 mA) | 0.166 mA | 0.169 mA |
 
-## Tests on this file
+## Tests of the first fix (c029088)
 
 | Test | Result |
 |---|---|
@@ -120,7 +159,7 @@ not in this repository.
 
 | Check | Result |
 |---|---|
-| DRC with both rule versions, antenna, LVS, salicide | Same results as [above](#tests-on-this-file) |
+| DRC with both rule versions, antenna, LVS, salicide | Same results as [above](#tests-of-the-first-fix-c029088) |
 | MIMTM.10: space around the bottom plates | The nearest Via3 is 1.28 µm away and the nearest other Metal4 1.2 µm. No Via3 touches the `CAP_MK` marker |
 | MSLOT.1 on every metal | No 30 µm square fits in Metal1 – Metal4. In Metal5 one fits in 8 places (largest 31.85 µm). The same 8 are in ad94b28, and Calibre did not report them |
 | The PA's guard rings (IO.1, IO.2) | Both are closed, and every edge of the transistor is within 3 µm of them. The n+ in the n-well ring is 2.00 µm wide, and contacts cover 13.9 % of it (IO.2: 2 µm, more than 5 %). The rings are in the same order as in the PDK's own pad cells |
@@ -144,9 +183,8 @@ These messages come from the tools, not from the layout.
 ### What Calibre may still report
 
 - **IO.1b:** one result in each `asig_5p0` pad cell. A PMOS there is within 15 µm of an ESD diode and more than 2 µm from its tap.
-- **IO.1a2:** four results in the `ANT` pad cell, if that is where the old ones came from.
 
-Both would be inside the PDK's pad cells, outside the outline of `E03`.
+This would be inside the PDK's pad cells, outside the outline of `E03`.
 
 ## Repeat the checks
 

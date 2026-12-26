@@ -92,12 +92,12 @@ block has a GDS and an extracted SPICE netlist. Details are in
 - **Checks:** DRC (variant D) finds no layout or antenna errors with the October 2025 rules or with the current ones
   (`0df548b2`, 2026-11-17). Fill and density are left to the organizers. With this repository's magic tech file, LVS against `build/spice/` matches uniquely (23,425 devices, 12,850 nets). The PDK's
   own file does not read the two Schottky diodes correctly ([details](docs/integration_notes.md#lvs-schottky-diodes)). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/A01_topcell.gds`.
-- **Calibre DRC:** the organizers' run on ad94b28 found five rules the open decks do not check. The layout is changed for all five, and a
-  recheck on 2026-12-21 found nothing left to fix in the block. Calibre has not been rerun yet ([docs/calibre_drc.md](docs/calibre_drc.md)).
+- **Calibre DRC:** the organizers' second run (on c029088) left 40 results in this block, from two rules. The layout is changed for both, and our
+  look-alike checks find nothing left. Calibre has not been run on the current file yet ([docs/calibre_drc.md](docs/calibre_drc.md)).
 - **Sign-off simulations:** [docs/signoff_tests.md](docs/signoff_tests.md). The loop locks on channel 37 at all four
   corners, the output is +0.5 to +3.4 dBm into 100 Ω, and the data runs pass at all four corners (index 0.496 – 0.528),
-  all on the layout before the Calibre fix (ad94b28, same circuit). On the submitted file, a TT/27
-  data run and two 400 ns RF runs pass. A pad-to-pad run at TT/27 sends a whole packet from the pins with the right bits and CRC.
+  all on the layout before the Calibre fixes (ad94b28, same circuit). The first fix (c029088) passed a TT/27
+  data run and two 400 ns RF runs; the TT/27 data run on the submitted file is in progress. A pad-to-pad run at TT/27 sends a whole packet from the pins with the right bits and CRC.
   At `vdd` 3.0 V the SS/50 corner cannot reach channel 37 (it needs about 3.15 V).
 - **After PEX (earlier layouts):** BLE channel 37 is reached at TT/27 (+3.7 dBm), FF/−40 (+0.2 dBm), TT/125 (+3.8 dBm) and SS/85
   (+3.3 dBm). A pins-only DC run of the whole extracted chip gives VTUNE 1.20 V. With the on-chip 1 MHz reference

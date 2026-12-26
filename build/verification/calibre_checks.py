@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""The five rules that only the organizers' Calibre deck reported on E03 (main ad94b28, GDS md5 8cf84dbb), as KLayout checks:
+"""The rules that only the organizers' Calibre deck reported on E03, as KLayout checks.  Counts are for the block E03 alone, taken from the
+marker database of the first run (the 1086 MIMTM.10, 5 IO.1a2 of the whole chip include other blocks).
 
-  MIMTM.10   a MIM bottom plate (Metal4 under FuseTop) must go up through Via4 first: on the connectivity below Via4 its net may hold
-             no Via3.  ad94b28: 1087 here, 1086 in Calibre (a check of "Via3 on the plate itself" gives 910)
+  MIMTM.10   a MIM bottom plate (Metal4 under FuseTop) must go up through Via4 first.  Calibre reports the Via3 on the plate itself
+             (ad94b28: 910, and 910 here).  The target here is stricter: no Via3 on the plate's net below Via4 (ad94b28: 1087)
   MSLOT.1_M1 no Metal1 that holds a 30 x 30 um square (Metal1 slot layer 34/3 and drawn openings count as openings).  ad94b28: 1 / 1
+  MSLOT.9d   Metal5 must cover the whole FuseTop; coincident edges pass.  ad94b28: 0 / 0, c029088: 39 / 39
+  IO.0       n+ or p+ diffusion wired straight to a pad carries Latchup_MK (137/5), overlap 0, as in the PDK pad cells.  c029088: 1 / 1
   IO.1a1     n+ in the substrate wired straight to a signal pad needs a closed p+ ring.  ad94b28: 1 / 1 (the PA on ANT)
-  IO.1a2     ... and a closed n-well ring within 15 um.  ad94b28: 1 here (the PA), 5 in Calibre.  Not reproduced: the other 4 could be the
-             ESD diodes inside the asig_5p0 cell of ANT, or one result for each side of the PA (docs/calibre_drc.md)
-  IO.1b      every PMOS within 15 um of such n+ needs an n-well tap within 2 um.  ad94b28: 15 in the block (Calibre 24, its way of
-             counting was not found); so here the target is the strict one: no PMOS of the block within 15 um at all
+  IO.1a2     ... and a closed n-well ring within 15 um.  ad94b28: 1 / 1
+  IO.1b      every PMOS within 15 um of such n+ needs an n-well tap within 2 um.  ad94b28: 15 PMOS in the block here, 24 results in Calibre
+             (it counts diffusion strips).  The target here is stricter: no PMOS of the block within 15 um at all
 
 The IO rules need the pads: give the assembly of the block and its pad cells, build/layout/lm5/ev2fit.gds, written by ev2fit.py.
 "Wired straight" = metal only: resistor bodies (110/5) and MIM capacitors are open.  Supply pads are left out.
@@ -79,7 +81,10 @@ def block(path):
     h = 15 * UM
     wide = m1.sized(-h).sized(h).merged()
     print(f"MSLOT.1_M1  {wide.count():5d}   " + " ".join(str(p.bbox().to_dtype(ly.dbu)) for p in wide.each()))
-    return n + wide.count()
+    ft, m5 = R(75), R(81)
+    open9d = [p for p in ft.each() if not (db.Region(p) - m5).is_empty()]
+    print(f"MSLOT.9d    {len(open9d):5d}   of {ft.count()} FuseTop plates with an edge that Metal5 does not cover")
+    return n + wide.count() + len(open9d)
 
 
 def hull(p):
@@ -97,7 +102,8 @@ def pads(path):
     inst = next(i for i in top.each_inst() if i.cell.name == "E03")
     e03 = db.Region(inst.bbox())
     l2n = extract(ly, top, L, "m5")
-    cnt = {"block": [0, 0, 0], "pad cells": [0, 0, 0]}
+    cnt = {"block": [0, 0, 0, 0], "pad cells": [0, 0, 0, 0]}
+    mark = R(137, 5)
     done = set()
     for pad in R(37).each():
         net = l2n.probe_net(L["m5"], pad.bbox().center())
@@ -111,6 +117,8 @@ def pads(path):
             r = db.Region(q)
             who = "block" if not (r & e03).is_empty() else "pad cells"
             c = cnt[who]
+            whole = comp.interacting(r)                              # source, gate and drain diffusion in one piece
+            c[3] += not (whole ^ mark.interacting(whole)).is_empty()
             c[0] += not any(r.inside(h).count() for _, h in pring)
             c[1] += not any(r.inside(h).count() and not (r.sized(15 * UM, 5) & db.Region(t)).is_empty() for t, h in nring)
             near = pmos.interacting(r.sized(15 * UM, 5))
@@ -118,7 +126,7 @@ def pads(path):
                 c[2] += near.count()
             else:
                 c[2] += near.interacting(near - ntap.sized(2 * UM, 5)).count()
-    for k, rule in enumerate(("IO.1a1", "IO.1a2", "IO.1b")):
+    for k, rule in enumerate(("IO.1a1", "IO.1a2", "IO.1b", "IO.0")):
         note = "   (block: every PMOS within 15 um; pad cells: those with a tap > 2 um away)" if k == 2 else ""
         print(f"{rule:10s}  {cnt['block'][k]:5d}   in the block, {cnt['pad cells'][k]} inside the PDK pad cells{note}")
     return sum(cnt["block"])

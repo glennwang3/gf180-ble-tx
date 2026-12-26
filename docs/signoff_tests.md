@@ -1,13 +1,13 @@
 # E03 sign-off tests
 
 Every sign-off test that has been run on E03: what it checks, which layout it ran on, its result and its limit. The
-chip file is [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds), md5 `e0ea7c68f51ff4cc095fa832c0cd9dee`.
+chip file is [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds), md5 `c847d73657adb3a21dc7d00704e0c432`.
 The checksums, tool versions and open items are in the [sign-off record](signoff_record.md).
 
 Corners: TT/27 °C, FF/−40 °C, TT/50 °C and SS/50 °C. Supplies: `vdd` 3.3 V, PA from 1.5 V through the choke on
 `ANT`. Channel: BLE channel 37 (2402 MHz).
 
-**The submitted file is the Calibre DRC fix of 2026-12-19** ([what changed and what was tested](calibre_drc.md)). Sections 2 – 6
+**The submitted file has the Calibre DRC fixes of 2026-12-19 and 2026-12-25** ([what changed and what was tested](calibre_drc.md)). Sections 2 – 6
 ran on the layout before it, ad94b28, which has the same circuit.
 
 ## Summary
@@ -15,8 +15,8 @@ ran on the layout before it, ad94b28, which has the same circuit.
 | Area | Result |
 |---|---|
 | [Layout checks](#1-layout-checks) (DRC, antenna, LVS, pad fit, salicide, connectivity) | **Pass** on the submitted file |
-| [Calibre DRC errors of the organizers' run](calibre_drc.md) | Layout changed for all five rules. Our look-alike checks and a [stricter recheck](calibre_drc.md#recheck-2026-12-21) on 2026-12-21 find nothing left in the block; **Calibre itself has not been rerun** |
-| [Data transmission on the submitted file, TT/27](calibre_drc.md#tests-on-this-file) | **Pass**: index 0.516, df2/df1 0.92, all bits decoded. Two 400 ns RF runs (SS/50, FF/−40) also pass and match ad94b28 |
+| [Calibre DRC errors of the organizers' run](calibre_drc.md) | Two runs so far. The layout is changed for every rule they reported in this block, and our look-alike checks find nothing left; **Calibre has not been run on the current file** |
+| [Data transmission on the submitted file, TT/27](calibre_drc.md#second-calibre-run-2026-12-25) | **Running** (started 2026-12-26). The layout before it (c029088, same circuit) passed: index 0.516, df2/df1 0.92, all bits decoded, and two 400 ns RF runs (SS/50, FF/−40) |
 | [PLL and RF](#2-pll-and-rf) (channel search, prescaler, cold-start lock, RF, power-up, Monte Carlo, DC point) | **Pass** at all four corners, on ad94b28 |
 | [Supply range, DC point at 3.0 and 3.6 V](#2-pll-and-rf) (full chip, from the pins) | **SS/50 at 3.0 V cannot reach channel 37**: VDD_VCO reaches 2.79 V of the 2.93 V needed; about 3.15 V of `vdd` is enough. The other corners have ≥ 0.43 V to spare |
 | [Full chip from the pins only, transient](#2-pll-and-rf) | **Running** at FF/−40, TT/27 and TT/50; SS/50 queued. The first TT/27, TT/50 and SS/50 runs stopped at 0.92 – 0.93 µs because the testbench clock sat above the ramping `vdd`; with the clock following `vdd`, TT/27 runs past that point |
@@ -34,7 +34,8 @@ is still open.
 
 | Layout | What it is | Tests on it |
 |---|---|---|
-| **Submitted file** (Calibre DRC fix, 2026-12-19) | ad94b28 with the MIM contacts, one Metal1 plate and the PA's position and guard rings changed. Same circuit | Layout checks (section 1), one TT/27 data run and two RF runs ([results](calibre_drc.md#tests-on-this-file)) |
+| c029088 (first Calibre fix, 2026-12-19) | ad94b28 with the MIM contacts, one Metal1 plate and the PA's position and guard rings changed. Same circuit | One TT/27 data run and two RF runs ([results](calibre_drc.md#tests-of-the-first-fix-c029088)) |
+| **Submitted file** (second Calibre fix, 2026-12-25) | c029088 with Metal5 over every MIM top plate and a marker layer on the PA. Same circuit | Layout checks (section 1); a TT/27 data run is in progress ([status](calibre_drc.md#second-calibre-run-2026-12-25)) |
 | ad94b28, md5 `8cf84dbb…` (DAC mismatch fix) | `EV2` frame; `E03_DACR4` / `E03_VTN4` with segmented resistors | Every test in sections 2 – 6 |
 | a93fc7e | `EV2` frame, tracking DAC with `E03_DACR2` / `E03_VTN` | None (layout checks only, repeated here) |
 | 23bd0ec | v9 frame (`CV7`), tracking DAC with `E03_DACR2` / `E03_VTN` | The first PLL, RF and data runs (run letter T), kept for comparison |
@@ -65,7 +66,7 @@ On the submitted file, except the last four rows (ad94b28). `scripts/verify_e03.
 | DRC of the block with its pad cells | 609 violations, all CUP.3 inside the PDK pad cells | Organizers |
 | Blocks on their own (`PLL_C5`) | DRC 0, LVS unique | Pass |
 | Differences from ad94b28 (`calfix/xor_cal.py`) | All inside the 12 intended areas | Pass |
-| The organizers' five Calibre rules (`calibre_checks.py`) | 0 in the block; 1105 findings on ad94b28 | Pass here, Calibre not rerun |
+| The organizers' Calibre rules (`calibre_checks.py`) | 0 in the block; 40 findings on c029088, as in Calibre | Pass here, Calibre not rerun |
 | Latch-up (LU.1 – LU.4) and Schottky (SK.1 – SK.17) rules, own scripts | 0 violations ([details](calibre_drc.md#recheck-2026-12-21)) | Pass |
 | Circuit against ad94b28, extracted with the PDK's KLayout LVS deck ([corrected](calibre_drc.md#two-tools-that-report-errors-here)) | The same: 25,462 devices (before merging), 12,978 nets, all sizes equal | Pass |
 | Only the DAC cells changed (`xor_res4.py`, ad94b28 against a93fc7e) | 2 areas differ, both inside `E03_DACR4` / `E03_VTN4` | Pass |

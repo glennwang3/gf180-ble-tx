@@ -7,6 +7,10 @@
   MSLOT.1_M1 (1)   the 31.0 x 32.9 um Metal1 plate of TRKDAC's output MOS cap gets a 2 x 27 um opening
   IO.1a1/a2/b (30) the PA (drain on the ANT pad) moves by (-1.4, +13.95) um, away from every PMOS (> 15 um), and gets a closed P+ ring
                    (VSS) and a closed 2 um N-well ring (VDD).  Same device, same finger count; D1's wire grows by ~14 um, ANT's strap shrinks
+  2026-12-25, second Calibre run:
+  MSLOT.9d (39)    the Metal5 of a top plate may not end inside its FuseTop: the 12-19 patches had pulled it back by 0.3 um.  Metal5 now ends
+                   on the FuseTop edge again (as in ad94b28, 0 errors there); each bottom-plate patch starts 0.6 um outside it
+  IO.0_deck (1)    Latchup_MK (137/5) exactly on the PA's COMP, as the PDK pad cells mark their own pad-connected COMP
 No device changes: the netlist is the one of main ad94b28.
     python3 eco_cal.py IN.gds OUT.gds          (IN = trk/out_res4/PLL_C5.gds; then export_cal.sh)
 Coordinates: PLL frame; e(...) takes E03 coordinates (E03 = PLL + (685.25, 374.18))."""
@@ -17,7 +21,7 @@ sys.path.insert(0, "/foss/designs/pll_compact/layout")
 SRC, DST = sys.argv[1:3]
 EX, EY = 685.25, 374.18
 LD = {"nw": (21, 0), "comp": (22, 0), "pp": (31, 0), "np": (32, 0), "co": (33, 0), "m1": (34, 0), "v1": (35, 0), "m2": (36, 0),
-      "v2": (38, 0), "m3": (42, 0), "v3": (40, 0), "m4": (46, 0), "v4": (41, 0), "m5": (81, 0), "ft": (75, 0)}
+      "v2": (38, 0), "m3": (42, 0), "v3": (40, 0), "m4": (46, 0), "v4": (41, 0), "m5": (81, 0), "ft": (75, 0), "lu": (137, 5)}
 ly = db.Layout(); ly.read(SRC)
 dbu = ly.dbu
 assert abs(dbu - 0.001) < 1e-9
@@ -91,7 +95,7 @@ def patch5(cell, box, sp=0.6):
 
 
 # ------------------------------------------------------------------------------------------------ MIM pcells -> their parent cell
-moved = {"PLL_LF_L10": ("MIM_28p16x25p45", 0.0, 0.32), "VCO_REG_L": ("MIM_", 0.16, 0.0)}
+moved = {"PLL_LF_L10": ("MIM_28p16x25p45", 0.0, 0.46), "VCO_REG_L": ("MIM_", 0.32, 0.0)}
 for m in ("PLL_LF_L10", "DECAP_100P", "VCO_REG_L", "RF_CHAIN_PA"):
     n = 0
     for i in [i for i in CELL[m].each_inst() if i.cell.name.startswith("MIM_")]:
@@ -102,65 +106,84 @@ for m in ("PLL_LF_L10", "DECAP_100P", "VCO_REG_L", "RF_CHAIN_PA"):
         i.flatten(); n += 1
     print(f"{m}: {n} MIM cells opened")
 
+# ---- contact edge of a bottom plate, distances from the FuseTop edge: Metal5 patch 0.60, Via4 0.64 .. 0.90, end of the Metal4 plate 1.30,
+#      island >= 2.50 (MIMTM.1: 1.2 um); a plate edge without contacts ends at 0.60 (MIMTM.3)
+VC4, PL4, PT5 = 0.77, 1.30, 0.60
+
+
+def patches5(cell, boxes, sp=0.6):
+    """one Metal5 patch made of several overlapping boxes"""
+    r = db.Region(); [r.insert(q) for q in boxes]; r.merge()
+    cut("m5", r.sized(g(sp)))
+    add(cell, "m5", *boxes)
+
+
+def rowgap(cell, yL, yU, c, d0, n, pitch=0.66):
+    """5 um gap between two plate rows: left half of plate pair `c` contacts the lower plate, right half the upper one"""
+    for s, y0, u in ((-1, yL, 1), (1, yU, -1)):
+        xs = [c + s * (d0 + pitch * k) for k in range(n)]
+        xa, xb = min(xs), max(xs)
+        Y = lambda v: y0 + u * v
+        def bx(x0, v0, x1, v1):
+            return e(x0, min(Y(v0), Y(v1)), x1, max(Y(v0), Y(v1)))
+        add(cell, "m4", bx(xa - 0.53, 0.50, xb + 0.53, PL4), bx(xa - 0.25, 2.52, xb + 0.25, 3.18))
+        for x in xs:
+            add(cell, "v4", es(x, Y(VC4)), es(x, Y(2.85)))
+            add(cell, "v3", es(x, Y(2.85)))
+        yield bx(xa - 0.20, PT5, xb + 0.20, 3.05)
+
+
 # ------------------------------------------------------------------------------------------------ loop filter C2: 2 x 6 plates
 LF, yL, yU = "PLL_LF_L10", 307.24, 312.24                            # FuseTop edges of the row gap
 fx = [385.57 + 31.16 * i for i in range(6)]
-cut("m4", e(384.5, yL + 1.06, 570.6, yU - 1.06), [LF])
+cut("m4", e(384.5, yL + 0.60, 570.6, yU - 0.60), [LF])
 rmvia("v3", e(384.5, yL + 0.1, 570.6, yU - 0.1), [LF], 360)
-add(LF, "m4", e(386.9, yL + 2.26, 568.2, yU - 2.26))
+ps = []
 for x0 in fx:
-    for k in range(27):
-        x = x0 + 2.38 + 0.9 * k
-        add(LF, "v4", es(x, yL + 0.53), es(x, yU - 0.53), es(x, (yL + yU) / 2))
-        add(LF, "v3", es(x, (yL + yU) / 2))
-patch5(LF, e(387.1, yL + 0.3, 568.0, yU - 0.3))
+    ps += rowgap(LF, yL, yU, x0 + 14.08, 1.78, 18)
+patches5(LF, ps + [e(387.1, yL + 2.0, 568.0, yU - 2.0)])
 # ---- C1X: the row moves up by 0.32 um
-yC2, yB = 393.48, 397.085 + 0.32                                     # C2's plate edge, C1X's FuseTop edge
-cut("m4", e(384.5, yC2 + 0.05, 570.6, yB - 1.06), [LF])
+yC2, yB = 393.48, 397.085 + 0.46                                     # C2's plate edge, C1X's FuseTop edge
+cut("m4", e(384.5, yC2 + 0.05, 570.6, yB - PL4), [LF])
 rmvia("v3", e(384.5, 394.9, 570.6, 396.6), [LF], 180)
 for x0 in fx:
-    add(LF, "m4", e(x0 - 0.6, yB - 1.06, x0 + 28.76, yB + 0.1))
+    add(LF, "m4", e(x0 - 0.6, yB - PL4, x0 + 28.76, yB + 0.1))
     for k in range(27):
         x = x0 + 2.38 + 0.9 * k
-        add(LF, "v4", es(x, yB - 0.53), es(x, yC2 + 1.43))
-        add(LF, "v3", es(x, yC2 + 1.43))
-add(LF, "m4", e(386.9, yC2 + 1.2, 568.2, yC2 + 1.66))
+        add(LF, "v4", es(x, yB - VC4), es(x, yC2 + 1.38))
+        add(LF, "v3", es(x, yC2 + 1.38))
+add(LF, "m4", e(386.9, yC2 + 1.2, 568.2, yC2 + 1.56))
 add(LF, "m3", e(386.9, 394.55, 568.2, 395.4))
-patch5(LF, e(387.1, yC2 + 1.1, 568.0, yB - 0.3))
+patch5(LF, e(387.1, yC2 + 1.1, 568.0, yB - PT5))
 
 # ------------------------------------------------------------------------------------------------ decap: 2 x 6 plates
 DC, yL, yU = "DECAP_100P", 150.72, 155.72
-cut("m4", e(605.6, yL + 1.06, 792.1, yU - 1.06), [DC])
+cut("m4", e(605.6, yL + 0.60, 792.1, yU - 0.60), [DC])
 rmvia("v3", e(605.6, yL + 0.1, 792.1, yU - 0.1), [DC], 360)
 for i in range(6):
     c = 606.85 + 31.16 * i + 14.08
-    add(DC, "m4", e(c - 7, yL + 2.26, c + 7, yU - 2.26))
-    for k in range(20):
-        x = c - 6.27 + 0.66 * k
-        add(DC, "v4", es(x, yL + 0.53), es(x, yU - 0.53), es(x, (yL + yU) / 2))
-        add(DC, "v3", es(x, (yL + yU) / 2))
-    patch5(DC, e(c - 7, yL + 0.3, c + 7, yU - 0.3))
+    patches5(DC, [*rowgap(DC, yL, yU, c, 1.02, 14), e(c - 9.8, yL + 2.0, c + 9.8, yU - 2.0)])
 
-# ------------------------------------------------------------------------------------------------ regulator: 5 plates (moved 0.16 um)
-RG, fl = "VCO_REG_L", 634.71 + 0.16
+# ------------------------------------------------------------------------------------------------ regulator: 5 plates (moved 0.32 um)
+RG, fl = "VCO_REG_L", 634.71 + 0.32
 for y, yc in ((239.90, 239.86), (262.95, 262.95), (291.25, 291.25), (319.55, 319.55), (347.85, 347.85)):     # M3 wire, tab centre
-    cut("m4", e(632.0, y - 1.1, fl - 1.06, y + 1.1), [RG])
+    cut("m4", e(632.0, y - 1.1, fl - PL4, y + 1.1), [RG])
     rmvia("v3", e(632.9, y - 0.2, 633.3, y + 0.2), [RG], 1)
-    add(RG, "m4", e(fl - 1.06, yc - 0.9, fl - 0.4, yc + 0.9), e(632.20, y - 0.25, 632.61, y + 0.25))
+    add(RG, "m4", e(fl - PL4, yc - 0.9, fl - 0.4, yc + 0.9), e(632.20, y - 0.25, 632.53, y + 0.25))
     rmvia("v4", e(631.4, y - 0.95, 632.05, y + 0.95))                 # the crossing VSS strap loses these where it is notched
-    add(RG, "v4", es(fl - 0.53, y), es(632.395, y))
-    add(RG, "v3", es(632.395, y))
-    patch5(RG, e(632.1, y - 0.3, fl - 0.34, y + 0.3))
+    add(RG, "v4", es(fl - VC4, y), es(632.365, y))
+    add(RG, "v3", es(632.365, y))
+    patch5(RG, e(632.17, y - 0.3, fl - PT5, y + 0.3))
 
 # ------------------------------------------------------------------------------------------------ TRKDAC Miller cap 22 x 22
 TD, x, fb = "TRKDAC", 517.80, 491.005
-cut("m4", e(516.0, 488.0, 520.0, fb - 1.06), [TD])
+cut("m4", e(516.0, 488.0, 520.0, fb - PL4), [TD])
 rmvia("v3", es(x, 489.405, 0.1), [TD], 1)
-add(TD, "m4", e(x - 0.25, 488.285, x + 0.25, 488.745))
-add(TD, "v4", es(x, fb - 0.53), es(x, 488.515))
-add(TD, "v3", es(x, 488.515))
-add(TD, "m3", e(x - 0.2, 488.3, x + 0.2, 489.5))
-patch5(TD, e(x - 0.4, 488.25, x + 0.4, fb - 0.29))
+add(TD, "m4", e(x - 0.25, 488.04, x + 0.25, 488.50))
+add(TD, "v4", es(x, fb - VC4), es(x, 488.27))
+add(TD, "v3", es(x, 488.27))
+add(TD, "m3", e(x - 0.2, 488.06, x + 0.2, 489.5))
+patch5(TD, e(x - 0.4, 488.0, x + 0.4, fb - PT5))
 # ---- MSLOT.1: the Metal1 plate over the 32 x 32 um MOS cap (contacts only along its top and bottom edges)
 assert cut("m1", e(515.2, 490.2, 517.2, 517.2), [TD]) >= 1
 
@@ -176,34 +199,33 @@ cut("m4", e(676.58, 377.0, 678.0, 379.3), [VC])
 rmvia("v3", es(676.93, 378.155, 0.1), [VC], 1)
 rmvia("v2", es(676.93, 378.155, 0.1), [VC], 1)
 cut("m3", e(676.6, 377.8, 677.25, 378.5), [VC])
-add(VC, "m4", e(670.9, fb - 1.06, 672.1, fb - 0.3), e(671.25, fb - 2.725, 671.75, fb - 2.265))
-add(VC, "v4", es(671.5, fb - 0.53), es(671.5, fb - 2.495))
-add(VC, "v3", es(671.5, fb - 2.495))
-add(VC, "m3", e(671.3, fb - 2.70, 671.7, 378.355))
+add(VC, "m4", e(670.9, fb - PL4, 672.1, fb - 0.3), e(671.25, fb - 2.965, 671.75, fb - 2.505))
+add(VC, "v4", es(671.5, fb - VC4), es(671.5, fb - 2.735))
+add(VC, "v3", es(671.5, fb - 2.735))
+add(VC, "m3", e(671.3, fb - 2.94, 671.7, 378.355))
 add(VC, "v2", es(671.5, 378.155))
 add(VC, "m2", es(671.5, 378.155, 0.4))
-patch5(VC, e(671.15, fb - 2.76, 671.85, fb - 0.30))
+patch5(VC, e(671.15, fb - 3.0, 671.85, fb - PT5))
 
 # ------------------------------------------------------------------------------------------------ RF chain: two 6 x 6 coupling caps
 CH = "RF_CHAIN_PA"
 x, fb = 651.65, 395.98
-cut("m4", e(645.5, 392.5, 653.8, fb - 1.06), [CH])
+cut("m4", e(645.5, 392.5, 653.8, fb - PL4), [CH])
 rmvia("v3", es(x, 393.88, 0.1), [CH], 1)
-add(CH, "m4", e(x - 0.25, 393.25, x + 0.25, 393.71))
-add(CH, "v4", es(x, fb - 0.53), es(x, 393.48))
-add(CH, "v3", es(x, 393.48))
-add(CH, "m3", e(x - 0.2, 393.25, x + 0.2, 394.1))
-patch5(CH, e(x - 0.35, 393.2, x + 0.35, fb - 0.30))
-cut("m5", e(x + 0.9, fb - 0.1, 652.75, fb + 0.30), [CH])
+add(CH, "m4", e(x - 0.25, 393.01, x + 0.25, 393.47))
+add(CH, "v4", es(x, fb - VC4), es(x, 393.24))
+add(CH, "v3", es(x, 393.24))
+add(CH, "m3", e(x - 0.2, 393.03, x + 0.2, 394.1))
+patch5(CH, e(x - 0.35, 392.97, x + 0.35, fb - PT5))
 fr, y = 652.65, 424.60
 cut("m4", e(645.5, 429.44, 653.8, 432.2), [CH])
 rmvia("v3", es(x, 430.94, 0.1), [CH], 1)
 cut("m3", e(651.3, y + 0.2, 652.0, 431.4), [CH])
-add(CH, "m3", e(651.45, y - 0.2, 655.35, y + 0.2))
-add(CH, "m4", e(fr + 0.3, y - 0.53, fr + 1.06, y + 0.53), e(654.91, y - 0.28, 655.33, y + 0.28))
-add(CH, "v4", es(fr + 0.53, y), es(655.12, y))
-add(CH, "v3", es(655.12, y))
-patch5(CH, e(fr + 0.30, y - 0.33, 655.38, y + 0.33))
+add(CH, "m3", e(651.45, y - 0.2, 655.57, y + 0.2))
+add(CH, "m4", e(fr + 0.3, y - 0.53, fr + PL4, y + 0.53), e(655.16, y - 0.28, 655.58, y + 0.28))
+add(CH, "v4", es(fr + VC4, y), es(655.37, y))
+add(CH, "v3", es(655.37, y))
+patch5(CH, e(fr + PT5, y - 0.33, 655.54, y + 0.33))
 
 # ================================================================================================ PA: move + guard rings
 DX, DY = -1.4, 13.95
@@ -260,6 +282,7 @@ def put(lay, reg):
     add(CH, lay, *[p for p in reg.each()])
 
 
+add(CH, "lu", ncomp)                                                 # IO.0: pad-connected COMP is marked, overlap 0
 put("comp", frame(PO, PI)); put("pp", frame(grow(PO, 0.16), grow(PI, -0.16)))
 put("comp", frame(NO, NI)); put("np", frame(grow(NO, 0.16), grow(NI, -0.16)))
 put("nw", frame(WO, WI))
@@ -357,7 +380,7 @@ def prune():
 prune()
 for y in drains:
     add("top", "v1", sq(-30.06, y))                                   # P+ ring -> Metal2 ground plate
-ly.write("/tmp/eco_cal_stage1.gds")
+ly.write("/tmp/eco_cal2_stage1.gds")
 
 # ---- ground plates over the rings and into Metal5 (clipped to clear every other net, like power_fix5.py)
 import pwrmetal  # noqa: E402
@@ -365,7 +388,7 @@ import json  # noqa: E402
 import power_fix5 as PF  # noqa: E402
 j = json.load(open("/foss/designs/pll_compact/layout/trk/out_res4/pins_c5.json"))
 pin = {n: (l, x, y) for n, l, x, y in j["p8_labels"]}
-keep = pwrmetal.power_metal("/tmp/eco_cal_stage1.gds", "PLL_C5", {"VDD": pin["vdd"], "VSS": pin["vss"], "ANT": pin["ANT"]})
+keep = pwrmetal.power_metal("/tmp/eco_cal2_stage1.gds", "PLL_C5", {"VDD": pin["vdd"], "VSS": pin["vss"], "ANT": pin["ANT"]})
 fly, nets = keep[0], keep[2]
 flat = fly.top_cell()
 K = PF.LD
