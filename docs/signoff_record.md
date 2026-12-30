@@ -10,9 +10,9 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 |---|---|
 | Project | BLE 4.0 LE Transmitter, team E03 (Brown University Group 3) |
 | Tapeout / shuttle | SSCS Chipathon 2026, Chip 13 (GF180MCU) |
-| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (11,834,972 bytes). Layout: ad94b28 with the [Calibre DRC fixes](calibre_drc.md) (2026-12-19 and 2026-12-25) |
-| SHA-256 | `e9ee9156a0d3f065b0b92579b2a495222c7fa304cb17505261c20f251fe1732f` |
-| MD5 | `c847d73657adb3a21dc7d00704e0c432` |
+| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (11,834,844 bytes). Layout: ad94b28 with the [Calibre DRC fixes](calibre_drc.md) (2026-12-19 and 2026-12-25) and without [two shapes that had no area](calibre_drc.md#zero-area-shapes-2026-12-30) (2026-12-30) |
+| SHA-256 | `4235b5e38aa0b0c796eab7176fa0b76da3e556f4aba97c01c25f2a84adc71bf8` |
+| MD5 | `30640d5210660947a3a5780402efcf72` |
 | Top cell | `E03` (232 cells including `E03`, database unit 0.001 µm, no undefined cells) |
 | Size | 1005 × 605 µm (`EV2`), PR boundary on 0/0 |
 | GF180MCU option | `gf180mcuD`, KLayout DRC variant D |
@@ -39,7 +39,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Appendix B (rules not coded) | **Not reviewed** |
 | ESD for every pad | **Not reviewed as a whole.** All pads are GF I/O cells. `v_ctrl` has 100 kΩ in series |
 | Electromigration and current | Checked with average-current limits. **Some metal is over them**, including `ANT` ([details](../build/README.md#power-ground-and-pa-wiring)) |
-| Post-layout simulation | **On this file: one TT/27 data run, passed. The layout before it (c029088) passed the same run and two RF runs** ([results](calibre_drc.md#second-calibre-run-2026-12-25)). **The full set was done on ad94b28 at 3.3 V** ([all tests](signoff_tests.md)): lock, RF, power-up, prescaler, Monte Carlo, DC and data runs pass at all four corners (run R, 2026-12-07), as do DAC mismatch and pad to pad (TT/27). **Open:** the full-chip transient from the pins only is running, and SS/50 needs `vdd` ≥ about 3.15 V |
+| Post-layout simulation | **One TT/27 data run on a70d889, which has the same shapes as this file, passed. The layout before it (c029088) passed the same run and two RF runs** ([results](calibre_drc.md#second-calibre-run-2026-12-25)). **The full set was done on ad94b28 at 3.3 V** ([all tests](signoff_tests.md)): lock, RF, power-up, prescaler, Monte Carlo, DC and data runs pass at all four corners (run R, 2026-12-07), as do DAC mismatch and pad to pad (TT/27). **Open:** the full-chip transient from the pins only is running, and SS/50 needs `vdd` ≥ about 3.15 V |
 | Package, pad and bond map | **Organizers** (package) |
 | Exact PDK and deck versions frozen | Recorded above. DRC was also run with the newest rules, but **the rest of the PDK is older than the organizers' current one** |
 | Submitted GDS is the verified GDS | Yes: DRC, antenna, LVS, pad fit and the salicide check all used this file (checksums above) |
@@ -53,6 +53,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | DRC, October 2025 rules | 0 errors |
 | Magic DRC, full rules | Six rules reported, none of them an error in the drawn layout ([details](calibre_drc.md#klayout-and-magic-drc-2026-12-26)) |
 | The rules of the organizers' Calibre runs, re-created in KLayout (`build/verification/calibre_checks.py`) | 0 findings in the block ([details](calibre_drc.md)). Calibre has not been rerun |
+| Shapes without area, in every cell (`build/verification/calibre_checks.py`) | None. The two in a70d889 were [removed](calibre_drc.md#zero-area-shapes-2026-12-30) |
 | Latch-up (LU.1 – LU.4) and Schottky (SK.1 – SK.17) rules, which the KLayout decks do not contain | Pass, with our own scripts ([details](calibre_drc.md#recheck-2026-12-21)) |
 | Antenna, October 2025 rules | 0 errors |
 | Density, October 2025 rules | 8 whole-chip rules not met: DCF.1b, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4, MT.3. Block coverage: COMP 12.0 %, Poly2 11.6 %, Metal1 13.4 %, Metal2 3.2 %, Metal3 6.9 %, Metal4 12.9 %, Metal5 17.5 % |

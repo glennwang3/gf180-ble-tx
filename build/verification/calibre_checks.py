@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The rules that only the organizers' Calibre deck reported on E03, as KLayout checks.  Counts are for the block E03 alone, taken from the
-marker database of the first run (the 1086 MIMTM.10, 5 IO.1a2 of the whole chip include other blocks).
+marker database of the first run (the 1086 MIMTM.10, 5 IO.1a2 of the whole chip include other blocks).  Also the zero-area check.
 
   MIMTM.10   a MIM bottom plate (Metal4 under FuseTop) must go up through Via4 first.  Calibre reports the Via3 on the plate itself
              (ad94b28: 910, and 910 here).  The target here is stricter: no Via3 on the plate's net below Via4 (ad94b28: 1087)
@@ -11,6 +11,7 @@ marker database of the first run (the 1086 MIMTM.10, 5 IO.1a2 of the whole chip 
   IO.1a2     ... and a closed n-well ring within 15 um.  ad94b28: 1 / 1
   IO.1b      every PMOS within 15 um of such n+ needs an n-well tap within 2 um.  ad94b28: 15 PMOS in the block here, 24 results in Calibre
              (it counts diffusion strips).  The target here is stricter: no PMOS of the block within 15 um at all
+  zero area  no shape without area (a box or path of width 0, for example) in any cell.  a70d889: 2 / 2
 
 The IO rules need the pads: give the assembly of the block and its pad cells, build/layout/lm5/ev2fit.gds, written by ev2fit.py.
 "Wired straight" = metal only: resistor bodies (110/5) and MIM capacitors are open.  Supply pads are left out.
@@ -84,7 +85,10 @@ def block(path):
     ft, m5 = R(75), R(81)
     open9d = [p for p in ft.each() if not (db.Region(p) - m5).is_empty()]
     print(f"MSLOT.9d    {len(open9d):5d}   of {ft.count()} FuseTop plates with an edge that Metal5 does not cover")
-    return n + wide.count() + len(open9d)
+    flat = [f"{c.name} {ly.get_info(i)} {s.dbbox()}" for c in ly.each_cell() for i in ly.layer_indexes() for s in c.shapes(i).each()
+            if not s.is_text() and s.area() == 0]
+    print(f"zero area   {len(flat):5d}   shapes without area" + "".join("\n              " + t for t in flat))
+    return n + wide.count() + len(open9d) + len(flat)
 
 
 def hull(p):

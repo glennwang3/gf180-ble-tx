@@ -2,6 +2,9 @@
 
 Final chip block for the Chipathon 2026 GF180MCU shuttle, team E03: block **`EV2`** (1005 × 605 µm) of the organizers' padframe template, pads N07–N14 in `info.yaml` order.
 
+**2026-12-30: two shapes without area removed** from `E03_32_33_Complete_Prescaler` ([`docs/calibre_drc.md`](../docs/calibre_drc.md#zero-area-shapes-2026-12-30)).
+The masks and the circuit are unchanged.
+
 **2026-12-25: second Calibre DRC fix** ([`docs/calibre_drc.md`](../docs/calibre_drc.md#second-calibre-run-2026-12-25)). Metal5 covers every MIM
 top plate again (MSLOT.9d) and the PA's diffusion carries `Latchup_MK` (IO.0). The circuit and its netlists are unchanged.
 

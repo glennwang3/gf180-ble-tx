@@ -11,6 +11,9 @@
   MSLOT.9d (39)    the Metal5 of a top plate may not end inside its FuseTop: the 12-19 patches had pulled it back by 0.3 um.  Metal5 now ends
                    on the FuseTop edge again (as in ad94b28, 0 errors there); each bottom-plate patch starts 0.6 um outside it
   IO.0_deck (1)    Latchup_MK (137/5) exactly on the PA's COMP, as the PDK pad cells mark their own pad-connected COMP
+  2026-12-30, zero-area check:
+  zero area (2)    32_33_Complete_Prescaler had two boxes without width and height, from its original drawing: Via1 at (22.44, 15.11) and
+                   Metal2 at (22.96, 10.45).  Every shape without area is removed.  They were on no mask, so nothing else changes
 No device changes: the netlist is the one of main ad94b28.
     python3 eco_cal.py IN.gds OUT.gds          (IN = trk/out_res4/PLL_C5.gds; then export_cal.sh)
 Coordinates: PLL frame; e(...) takes E03 coordinates (E03 = PLL + (685.25, 374.18))."""
@@ -419,6 +422,11 @@ for v, lo, hi, win, nmax in (("v1", "m1", "m2", b(-35.8, 71.8, -29.7, 87.9), Non
     top.shapes(ly.layer(*LD[v])).insert(r)
     print(f"ground {v}: {r.count()} vias")
 prune()
+for c in ly.each_cell():
+    for li in ly.layer_indexes():
+        for s in [s for s in c.shapes(li).each() if not s.is_text() and s.area() == 0]:
+            print("no area, removed:", c.name, ly.get_info(li), s)
+            c.shapes(li).erase(s)
 assert len(ly.top_cells()) == 1
 ly.write(DST)
 print("wrote", DST, top.dbbox())

@@ -16,6 +16,20 @@ Results inside `E03`. The numbers of the first run come from its marker database
 | MSLOT.9d_OptionB | 0 | 39 | 0 / 39 / **0** |
 | IO.0_deck | not listed | 1 | – / 1 / **0** |
 
+## Zero-area shapes (2026-12-30)
+
+A check of the chip file reported two "zero-area geometry" errors in `E03_32_33_Complete_Prescaler`: a Via1 box at (22.44, 15.11) µm
+and a Metal2 box at (22.96, 10.45) µm of that cell, both 0 µm wide and 0 µm high. They came with the original drawing of the prescaler and
+were in every version of the chip. **Both are removed, and no other shape in the file is without area.**
+
+Nothing else changed. The file is the one of a70d889 (md5 `c847d736…`) without these two 64-byte records:
+
+- **Shapes:** all other 174,626 shapes and labels are the same, and a comparison of every layer finds no difference. A shape without area is on no mask.
+- **Checks:** all layout checks below were repeated on this file, with the same results.
+- **Simulation:** not repeated. The netlists extracted for the TT/27 data run are the same circuit as before.
+
+`eco_cal.py` now removes such shapes, and `calibre_checks.py` reports them.
+
 ## Second Calibre run (2026-12-25)
 
 The second run lists 236 results for the whole chip: 176 MIMTM.10, 47 MSLOT.9d_OptionB and 13 IO.0_deck. **40 of them are in `E03`.** The rest
@@ -58,7 +72,7 @@ about 80 Ω) would be in series with the 2.4 GHz output and the PA's 7–9 mA. `
 | Differences from c029088 | Only at the capacitor contacts and the PA marker |
 | [Recheck of 2026-12-21](#recheck-2026-12-21), repeated on 2026-12-26 | Passes again: capacitor contacts, metal slots, guard rings, latch-up, Schottky diodes, and the same circuit as ad94b28 with KLayout's LVS deck |
 | Extracted capacitance against c029088 | Signal nets within 0.25 fF, `vdd` and `vss` +9 fF |
-| **Data transmission, TT/27** (same bits and settings as before) | **Pass** (2026-12-26). Modulation index 0.522 (limits 0.45 – 0.55), df2/df1 0.92 (limit 0.8), bits 01010011 all decoded, 2.4042 GHz, +2.19 dBm, second harmonic −24.7 dBc, prescaler divides by 33. c029088 in the same test: 0.522, 0.92, 2.4041 GHz, +2.19 dBm, −24.7 dBc |
+| **Data transmission, TT/27** (same bits and settings as before), run on a70d889 | **Pass** (2026-12-26). Modulation index 0.522 (limits 0.45 – 0.55), df2/df1 0.92 (limit 0.8), bits 01010011 all decoded, 2.4042 GHz, +2.19 dBm, second harmonic −24.7 dBc, prescaler divides by 33. c029088 in the same test: 0.522, 0.92, 2.4041 GHz, +2.19 dBm, −24.7 dBc |
 
 **Not repeated on this file:** the data runs at the other three corners, lock, prescaler, power-up, Monte Carlo, DAC mismatch and pad to pad. They passed on
 ad94b28 ([sign-off tests](signoff_tests.md)), which has the same circuit.

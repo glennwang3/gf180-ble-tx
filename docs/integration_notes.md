@@ -15,6 +15,7 @@ For the people who integrate Chip 13. The chip file is `build/gds/A01_topcell.gd
 3. **Please rerun the Calibre DRC.** The layout was changed on 2026-12-25 for the 40 results your second run had in this block
    (39 MSLOT.9d_OptionB, 1 IO.0_deck). The pins, the frame and the circuit are the same ([what changed](calibre_drc.md#second-calibre-run-2026-12-25)).
    The 176 MIMTM.10 of that run are in other blocks: E03 has none.
+   The two zero-area shapes in `E03_32_33_Complete_Prescaler` (Via1 and Metal2) were [removed on 2026-12-30](calibre_drc.md#zero-area-shapes-2026-12-30).
    If IO.0_deck still marks the PA on `ANT`, please tell us before adding an `io_secondary` cell there. Its 80 Ω resistor would be in
    series with the antenna and the PA's 7–9 mA.
 

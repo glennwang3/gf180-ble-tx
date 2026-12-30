@@ -29,8 +29,8 @@ Expected result for the submitted layout (tracking DAC in `EV2` with the [Calibr
 
 ```
 GDS        build/gds/A01_topcell.gds, top cell E03
-           md5 c847d73657adb3a21dc7d00704e0c432
-           sha256 e9ee9156a0d3f065b0b92579b2a495222c7fa304cb17505261c20f251fe1732f
+           md5 30640d5210660947a3a5780402efcf72
+           sha256 4235b5e38aa0b0c796eab7176fa0b76da3e556f4aba97c01c25f2a84adc71bf8
 drc       PASS  0 errors (variant D: 5LM, MIM-B, 11 kA top metal)
 antenna   PASS  0 errors (variant D: 5LM, MIM-B, 11 kA top metal)
 lvs       PASS  circuits match uniquely, 23425 devices, no property errors (magic tech: gf180mcuD_sk.tech)
