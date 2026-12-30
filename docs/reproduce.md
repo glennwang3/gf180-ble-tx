@@ -29,8 +29,8 @@ Expected result for the submitted layout (tracking DAC in `EV2` with the [Calibr
 
 ```
 GDS        build/gds/A01_topcell.gds, top cell E03
-           md5 30640d5210660947a3a5780402efcf72
-           sha256 4235b5e38aa0b0c796eab7176fa0b76da3e556f4aba97c01c25f2a84adc71bf8
+           md5 6f94e2f5fb94e38a8f7b6bba0c4683af
+           sha256 f248812926a80f42343bf67533bd7a4b65125da0e3c2de20eb23c3bd0fe16a74
 drc       PASS  0 errors (variant D: 5LM, MIM-B, 11 kA top metal)
 antenna   PASS  0 errors (variant D: 5LM, MIM-B, 11 kA top metal)
 lvs       PASS  circuits match uniquely, 23425 devices, no property errors (magic tech: gf180mcuD_sk.tech)
@@ -56,6 +56,16 @@ LVS_TECH=stock STEPS=lvs scripts/verify_e03.sh e03_check
 **Newer PDKs:** the DRC rules were rewritten after the version above. Current PDKs have `gf180mcu.drc` instead of
 `run_drc.py`, so the script's `drc`, `antenna` and `density` steps only work with the PDK listed above. The next
 section runs the newest rules.
+
+## The organizers' LVS scripts
+
+These extract cell by cell and read `lvs_config.json`. From the root of this repository inside the container (about 3 minutes each):
+
+```sh
+git clone --depth 1 --branch wafer.space-run1 https://github.com/d-m-bailey/extra_be_checks.git ../extra_be_checks
+scripts/organizers_lvs.sh ../extra_be_checks e03_lvs                       # our Magic tech file: circuits match uniquely
+LVS_TECH=stock scripts/organizers_lvs.sh ../extra_be_checks e03_lvs_stock  # the PDK's: fails on the two Schottky diodes only
+```
 
 ## Newest DRC rules
 

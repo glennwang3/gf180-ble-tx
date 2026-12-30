@@ -16,19 +16,43 @@ Results inside `E03`. The numbers of the first run come from its marker database
 | MSLOT.9d_OptionB | 0 | 39 | 0 / 39 / **0** |
 | IO.0_deck | not listed | 1 | – / 1 / **0** |
 
-## Zero-area shapes (2026-12-30)
+## Recheck and clean-up (2026-12-30)
 
-A check of the chip file reported two "zero-area geometry" errors in `E03_32_33_Complete_Prescaler`: a Via1 box at (22.44, 15.11) µm
-and a Metal2 box at (22.96, 10.45) µm of that cell, both 0 µm wide and 0 µm high. They came with the original drawing of the prescaler and
-were in every version of the chip. **Both are removed, and no other shape in the file is without area.**
+Two "zero-area geometry" errors were reported for the chip file, by the format of the message by the organizers' project audit. They were
+removed first (a652886). The layout was then checked against everything else that the organizers' tools, the wafer.space pre-check and our own scripts can report. This file differs from a70d889
+(md5 `c847d736…`) as follows:
 
-Nothing else changed. The file is the one of a70d889 (md5 `c847d736…`) without these two 64-byte records:
+| Change | Why | Masks |
+|---|---|---|
+| Two boxes without area removed from `E03_32_33_Complete_Prescaler`: Via1 at (22.44, 15.11) µm and Metal2 at (22.96, 10.45) µm of that cell | The two reported errors. They came with the original drawing | Same |
+| 32 Metal1 boxes in the prescaler's transistor cells changed from 0.380 × 0.382 µm to 0.380 × 0.380 µm | Two edges were 1 nm off the 5 nm grid. Other Metal1 covers them, so the mask was always on the grid | Same |
+| Removed: one empty label, one empty cell (`E03_pfet$1`), three repeated path points, and the second copy of 252 shapes drawn twice. Two polygons with more than 200 points were cut | A tool that reads the raw file can report them. Magic did report the label | Same |
+| 14 strips of substrate taps (49 of the 1,815 taps) tied to `vss` | They lie beside resistors in the RF chain, the bias block, the VCO, `E03_DACR4`, `E03_VTN4` and `E03_TRKDAC`, and reached `vss` only through the substrate (guideline LU.10). LVS joins all substrate taps, so it never showed this. Nothing but taps was on these strips | Metal1 – Metal4, Via1 – Via4 |
+| `lvs_config.json`: `E03_via_dev*` added to `EXTRACT_FLATGLOB` | The organizers' LVS extracts cell by cell. The prescaler's tap cells do not contain the n-well, so its 26 PMOS looked unconnected to `vdd`. In the layout 15 taps connect this n-well | – |
 
-- **Shapes:** all other 174,626 shapes and labels are the same, and a comparison of every layer finds no difference. A shape without area is on no mask.
-- **Checks:** all layout checks below were repeated on this file, with the same results.
-- **Simulation:** not repeated. The netlists extracted for the TT/27 data run are the same circuit as before.
+The six strips of the RF chain share one Metal3 wire at x = 637.5 µm. **It crosses places where the chip file of 2026-12-26 has fill, so the
+fill has to be generated again.** The organizers' build does that after every assembly.
 
-`eco_cal.py` now removes such shapes, and `calibre_checks.py` reports them.
+No device changed, and no signal net of the RF and DAC partitions changed by more than 0.05 fF.
+
+### Results on this file
+
+| Check | Result |
+|---|---|
+| Organizers' project audit (`chipathon2026-integration` 4c713c4, strict) | No errors. This version does not have the zero-area test yet |
+| Zero-area script of the wafer.space pre-check | 0. It finds the two boxes in a70d889 |
+| Organizers' project DRC (`decks=all,-cup,-density,-dummy`, rules `b3eb7dd8`) | 0 |
+| Organizers' LVS scripts (`extra_be_checks` 02b7ebd, [how to run](reproduce.md#the-organizers-lvs-scripts)) | Circuits match uniquely with [our Magic tech file](integration_notes.md#lvs-schottky-diodes). With the PDK's own, only the two Schottky diodes differ |
+| The checks [below](#tests-on-this-file) (DRC, antenna, LVS, pad fit, `calibre_checks.py`, Magic DRC, recheck of 2026-12-21) | Repeated, same results |
+| Second implementation of the design rules, written from the manual | 172 values measured on the flat masks, all within the limits. It finds every error planted in a test copy |
+| Dimensions that changed since c029088, the last layout that Calibre checked | c029088 has an equal or tighter example of each, except for one Via4 with 0.04 µm of Metal5 on one side (limit 0.01 µm) |
+| Connections that exist only through a well or the substrate | None. All 1,815 substrate taps reach `vss` through metal, and the taps of each n-well are on one net |
+| Voltage check with CVC-RV at 3.3 V | No overvoltage and no wrong bulk connection. All 105 messages are in the analog cells or at the prescaler's self-biased clock input, where current flows by design |
+| Standard cells | All 122 are identical to the PDK's library |
+| Chip file of 2026-12-26 with this block in it | Only fill lies over the block, and all 23 pins meet their pads |
+| **Data transmission, TT/27** | **Running** (started 2026-12-30). a70d889 [passed](#tests-on-this-file) |
+
+`eco_cal.py` makes these changes (the clean-up is in `tidy.py`), and `calibre_checks.py` reports what a raw-file checker could find.
 
 ## Second Calibre run (2026-12-25)
 

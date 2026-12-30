@@ -6,7 +6,7 @@
 	"TOP_SOURCE": "E03",
 	"TOP_LAYOUT": "$TOP_SOURCE",
 	"EXTRACT_FLATGLOB": [
-		""
+		"E03_via_dev*"
 	],
 	"EXTRACT_ABSTRACT": [
 		""

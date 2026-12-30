@@ -12,14 +12,18 @@ marker database of the first run (the 1086 MIMTM.10, 5 IO.1a2 of the whole chip 
   IO.1b      every PMOS within 15 um of such n+ needs an n-well tap within 2 um.  ad94b28: 15 PMOS in the block here, 24 results in Calibre
              (it counts diffusion strips).  The target here is stricter: no PMOS of the block within 15 um at all
   zero area  no shape without area (a box or path of width 0, for example) in any cell.  a70d889: 2 / 2
+  raw file   nothing left for layout/calfix/tidy.py: points off the 5 nm grid, empty labels and cells, repeated path points, long polygons
 
 The IO rules need the pads: give the assembly of the block and its pad cells, build/layout/lm5/ev2fit.gds, written by ev2fit.py.
 "Wired straight" = metal only: resistor bodies (110/5) and MIM capacitors are open.  Supply pads are left out.
 
     python3 calibre_checks.py E03.gds [EV2FIT.gds]          exit code 0 = nothing found in the block
 """
+import os
 import sys
 import klayout.db as db
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "layout", "calfix"))
+from tidy import tidy  # noqa: E402
 
 UM = 1000
 
@@ -88,7 +92,9 @@ def block(path):
     flat = [f"{c.name} {ly.get_info(i)} {s.dbbox()}" for c in ly.each_cell() for i in ly.layer_indexes() for s in c.shapes(i).each()
             if not s.is_text() and s.area() == 0]
     print(f"zero area   {len(flat):5d}   shapes without area" + "".join("\n              " + t for t in flat))
-    return n + wide.count() + len(open9d) + len(flat)
+    left = {k: v for k, v in tidy(ly, log=lambda *a: None).items() if k[0] != "shape without area removed"}
+    print(f"raw file    {sum(left.values()):5d}   things to clean up" + "".join(f"\n              {v} x {' '.join(k)}" for k, v in left.items()))
+    return n + wide.count() + len(open9d) + len(flat) + sum(left.values())
 
 
 def hull(p):

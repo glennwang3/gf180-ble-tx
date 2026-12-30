@@ -10,10 +10,10 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 |---|---|
 | Project | BLE 4.0 LE Transmitter, team E03 (Brown University Group 3) |
 | Tapeout / shuttle | SSCS Chipathon 2026, Chip 13 (GF180MCU) |
-| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (11,834,844 bytes). Layout: ad94b28 with the [Calibre DRC fixes](calibre_drc.md) (2026-12-19 and 2026-12-25) and without [two shapes that had no area](calibre_drc.md#zero-area-shapes-2026-12-30) (2026-12-30) |
-| SHA-256 | `4235b5e38aa0b0c796eab7176fa0b76da3e556f4aba97c01c25f2a84adc71bf8` |
-| MD5 | `30640d5210660947a3a5780402efcf72` |
-| Top cell | `E03` (232 cells including `E03`, database unit 0.001 µm, no undefined cells) |
+| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (11,821,070 bytes). Layout: ad94b28 with the [Calibre DRC fixes](calibre_drc.md) (2026-12-19 and 2026-12-25) and the [clean-up](calibre_drc.md#recheck-and-clean-up-2026-12-30) of 2026-12-30 |
+| SHA-256 | `f248812926a80f42343bf67533bd7a4b65125da0e3c2de20eb23c3bd0fe16a74` |
+| MD5 | `6f94e2f5fb94e38a8f7b6bba0c4683af` |
+| Top cell | `E03` (231 cells including `E03`, database unit 0.001 µm, no undefined cells) |
 | Size | 1005 × 605 µm (`EV2`), PR boundary on 0/0 |
 | GF180MCU option | `gf180mcuD`, KLayout DRC variant D |
 | Metal stack / top metal | 5 metals / 11 kÅ Metal5 |
@@ -32,14 +32,14 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Gate | Status |
 |---|---|
 | Final GDS DRC clean | **KLayout: done. Calibre: to be rerun by the organizers.** Their second run, on c029088, left 40 results in the block (39 MSLOT.9d, 1 IO.0). The layout is changed for both, and our checks find nothing left in the block ([details](calibre_drc.md)). KLayout: 0 layout errors with the newest rules (`b3eb7dd8`), with `0df548b2` and with the October 2025 rules. Magic: no real errors. Fill and density are in their own row |
-| Final GDS LVS clean | **Clean with our tech file, fails with the PDK's own.** Ours matches uniquely (23,425 devices, 12,850 nets, no property errors). The PDK's differs only in the Schottky diodes |
-| ERC / latch-up | **Connectivity done on ad94b28 (same netlist). Latch-up: the PA's guard rings (IO.1, IO.2) and the distances to the taps (LU.1 – LU.4) pass our own checks** ([details](calibre_drc.md#recheck-2026-12-21)). In a flat extraction every pin is connected and every pad-control output is driven. There is no undriven gate, no net with one connection, no node without a DC path and no floating well ([details](signoff_tests.md#1-layout-checks)) |
+| Final GDS LVS clean | **Clean with our tech file, fails with the PDK's own.** Ours matches uniquely (23,425 devices, 12,850 nets, no property errors), also in the [organizers' LVS scripts](reproduce.md#the-organizers-lvs-scripts). The PDK's differs only in the Schottky diodes |
+| ERC / latch-up | **Connectivity done. Latch-up: the PA's guard rings (IO.1, IO.2) and the distances to the taps (LU.1 – LU.4) pass our own checks** ([details](calibre_drc.md#recheck-2026-12-21)). In a flat extraction every pin is connected and every pad-control output is driven. There is no undriven gate, no net with one connection, no node without a DC path and no floating well ([details](signoff_tests.md#1-layout-checks)). Every substrate tap is [tied to `vss`](calibre_drc.md#recheck-and-clean-up-2026-12-30) through metal |
 | Antenna clean | Done: 0 errors with all three rule versions |
 | Density and fill | **Organizers.** The block has no fill, so these rules are not met by the block alone |
 | Appendix B (rules not coded) | **Not reviewed** |
 | ESD for every pad | **Not reviewed as a whole.** All pads are GF I/O cells. `v_ctrl` has 100 kΩ in series |
 | Electromigration and current | Checked with average-current limits. **Some metal is over them**, including `ANT` ([details](../build/README.md#power-ground-and-pa-wiring)) |
-| Post-layout simulation | **One TT/27 data run on a70d889, which has the same shapes as this file, passed. The layout before it (c029088) passed the same run and two RF runs** ([results](calibre_drc.md#second-calibre-run-2026-12-25)). **The full set was done on ad94b28 at 3.3 V** ([all tests](signoff_tests.md)): lock, RF, power-up, prescaler, Monte Carlo, DC and data runs pass at all four corners (run R, 2026-12-07), as do DAC mismatch and pad to pad (TT/27). **Open:** the full-chip transient from the pins only is running, and SS/50 needs `vdd` ≥ about 3.15 V |
+| Post-layout simulation | **On this file: a TT/27 data run is in progress. a70d889, which has the same circuit without the 14 substrate ties, passed it, and c029088 passed it and two RF runs** ([results](calibre_drc.md#second-calibre-run-2026-12-25)). **The full set was done on ad94b28 at 3.3 V** ([all tests](signoff_tests.md)): lock, RF, power-up, prescaler, Monte Carlo, DC and data runs pass at all four corners (run R, 2026-12-07), as do DAC mismatch and pad to pad (TT/27). **Open:** the full-chip transient from the pins only is running, and SS/50 needs `vdd` ≥ about 3.15 V |
 | Package, pad and bond map | **Organizers** (package) |
 | Exact PDK and deck versions frozen | Recorded above. DRC was also run with the newest rules, but **the rest of the PDK is older than the organizers' current one** |
 | Submitted GDS is the verified GDS | Yes: DRC, antenna, LVS, pad fit and the salicide check all used this file (checksums above) |
@@ -53,7 +53,8 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | DRC, October 2025 rules | 0 errors |
 | Magic DRC, full rules | Six rules reported, none of them an error in the drawn layout ([details](calibre_drc.md#klayout-and-magic-drc-2026-12-26)) |
 | The rules of the organizers' Calibre runs, re-created in KLayout (`build/verification/calibre_checks.py`) | 0 findings in the block ([details](calibre_drc.md)). Calibre has not been rerun |
-| Shapes without area, in every cell (`build/verification/calibre_checks.py`) | None. The two in a70d889 were [removed](calibre_drc.md#zero-area-shapes-2026-12-30) |
+| Raw file: shapes without area or drawn twice, points off the 5 nm grid, empty labels and cells (`build/verification/calibre_checks.py`) | Nothing left ([clean-up](calibre_drc.md#recheck-and-clean-up-2026-12-30)) |
+| Second implementation of the design rules, and dimensions against the last layout Calibre checked | All within the limits ([details](calibre_drc.md#recheck-and-clean-up-2026-12-30)) |
 | Latch-up (LU.1 – LU.4) and Schottky (SK.1 – SK.17) rules, which the KLayout decks do not contain | Pass, with our own scripts ([details](calibre_drc.md#recheck-2026-12-21)) |
 | Antenna, October 2025 rules | 0 errors |
 | Density, October 2025 rules | 8 whole-chip rules not met: DCF.1b, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4, MT.3. Block coverage: COMP 12.0 %, Poly2 11.6 %, Metal1 13.4 %, Metal2 3.2 %, Metal3 6.9 %, Metal4 12.9 %, Metal5 17.5 % |
@@ -62,10 +63,10 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Circuit against ad94b28, extracted with the PDK's KLayout LVS deck | The same devices, nets and sizes. The deck needs [a correction](calibre_drc.md#two-tools-that-report-errors-here); without it, 7 MIM capacitors look open |
 | Fit with the PDK pad cells (`build/layout/ev2fit.py`) | 23 of 23 pins join their own pad; nothing open or shorted. DRC of the block with its pads: 609 errors, all CUP.3 inside the pad cells |
 | Salicide shorts (`build/verification/buttedchk.py`) | None. No n+ and p+ diffusion touch, and none of the 11,354 diffusion shapes contains both. The check's five control layouts give the right answers |
-| Connectivity (`build/verification/audit/erc2.py`), on ad94b28 | Every pin connected, every pad-control output driven; 0 undriven gates, 0 nets with one connection, 0 nodes without a DC path, 0 floating wells |
-| Same-name labels (Magic `extract unique`), on ad94b28 | Identical to the plain extraction: no wires joined only by name |
+| Connectivity (`build/verification/audit/erc2.py`) | Every pin connected, every pad-control output driven; 0 undriven gates, 0 nets with one connection, 0 nodes without a DC path, 0 floating wells |
+| Same-name labels (Magic `extract unique`) | Identical to the plain extraction: no wires joined only by name |
 | Simulation netlist against ad94b28 (`build/verification/audit/lvs2.sh`) | Matches: 23,425 devices, 12,850 nets, all 23 pins on the right nets |
-| Shapes compared with ad94b28 (`build/layout/calfix/xor_cal.py`, every drawn layer, flat) | 12 areas differ, all intended. Everything else is identical |
+| Shapes compared with ad94b28 (`build/layout/calfix/xor_cal.py`, every drawn layer, flat) | The 12 areas of the Calibre fixes and the 14 substrate ties differ. Everything else is identical |
 | Digital tests (GitHub Actions) | The `model` and `sim` workflows passed on every commit from 791335c to 3988876 |
 
 [`reproduce.md`](reproduce.md) has the commands to repeat them.

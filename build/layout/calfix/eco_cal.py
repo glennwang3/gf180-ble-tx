@@ -13,7 +13,11 @@
   IO.0_deck (1)    Latchup_MK (137/5) exactly on the PA's COMP, as the PDK pad cells mark their own pad-connected COMP
   2026-12-30, zero-area check:
   zero area (2)    32_33_Complete_Prescaler had two boxes without width and height, from its original drawing: Via1 at (22.44, 15.11) and
-                   Metal2 at (22.96, 10.45).  Every shape without area is removed.  They were on no mask, so nothing else changes
+                   Metal2 at (22.96, 10.45).  They were on no mask
+  clean-up         tidy.py removes them and what else a checker of the raw file could report: boxes off the 5 nm grid that lie under other
+                   metal, empty labels and cells, repeated path points, polygons over 200 points.  No mask changes
+  LU.10            49 of the 1,815 substrate taps, 14 strips beside resistor banks, had no metal path to VSS, only the substrate.  Each strip
+                   is tied now (Metal1, for the RF chain a Metal3 wire up to the Metal5 ground).  LVS cannot see this
 No device changes: the netlist is the one of main ad94b28.
     python3 eco_cal.py IN.gds OUT.gds          (IN = trk/out_res4/PLL_C5.gds; then export_cal.sh)
 Coordinates: PLL frame; e(...) takes E03 coordinates (E03 = PLL + (685.25, 374.18))."""
@@ -421,12 +425,27 @@ for v, lo, hi, win, nmax in (("v1", "m1", "m2", b(-35.8, 71.8, -29.7, 87.9), Non
     allm[v] = (allm[v] + r).merged()
     top.shapes(ly.layer(*LD[v])).insert(r)
     print(f"ground {v}: {r.count()} vias")
+# ---- tap strips without a metal path to VSS (E03 coordinates)
+for q in ((574.51, 497.00, 574.89, 498.60),                                                        # TRKDAC: up to its VSS pad
+          (658.60, 393.00, 660.20, 393.38), (669.60, 383.19, 670.70, 383.57),                      # VCO: to the VSS metal on each side
+          (634.01, 500.00, 634.39, 502.50),                                                        # PLL_BIAS: upper right strip to the lower one
+          (457.93, 467.30, 458.31, 468.50), (447.82, 467.30, 458.31, 467.68), (447.82, 467.30, 448.20, 468.50),    # DACR4: below the heads
+          (715.71, 373.00, 716.09, 374.30), (704.00, 373.00, 716.09, 373.38), (704.00, 373.00, 704.38, 374.30),    # VTN4: the same
+          (637.30, 416.45, 641.20, 416.83)):                                                       # RF chain: the single tap, to the wire below
+    add("top", "m1", e(*q))
+add("top", "v1", es(612.40, 510.33), es(634.20, 486.93))                                           # PLL_BIAS: under its VSS Metal2 bars
+YT = (373.79, 383.04, 392.57, 402.75, 410.34, 416.64)                                              # RF chain: six strips on one Metal3 wire
+for y in YT:
+    add("top", "v1", es(637.50, y))
+    add("top", "m2", es(637.50, y, 0.40))
+    add("top", "v2", es(637.50, y))
+add("top", "m3", e(637.30, YT[0] - 0.20, 637.70, YT[-1] + 0.20))
+add("top", "v3", es(637.50, YT[0]))
+add("top", "m4", es(637.50, YT[0], 0.40))
+add("top", "v4", es(637.50, YT[0]))                                                                # the Metal5 ground lies above
 prune()
-for c in ly.each_cell():
-    for li in ly.layer_indexes():
-        for s in [s for s in c.shapes(li).each() if not s.is_text() and s.area() == 0]:
-            print("no area, removed:", c.name, ly.get_info(li), s)
-            c.shapes(li).erase(s)
+from tidy import tidy  # noqa: E402
+tidy(ly)
 assert len(ly.top_cells()) == 1
 ly.write(DST)
 print("wrote", DST, top.dbbox())

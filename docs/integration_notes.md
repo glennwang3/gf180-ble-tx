@@ -10,12 +10,16 @@ For the people who integrate Chip 13. The chip file is `build/gds/A01_topcell.gd
    this PR boundary automatically, and every pin sits on its pad terminal, so no hand routing is needed. Earlier
    versions drawn for the v9 floorplan (`CV7`, `v_ctrl` strapped to N06) are superseded.
 2. **LVS needs a magic tech fix for the two Schottky diodes** ([below](#lvs-schottky-diodes)). With the PDK's own tech file
-   (open_pdks 7b70722e), LVS fails on these diodes only.
+   (open_pdks 7b70722e), LVS fails on these diodes only. In your own scripts (`extra_be_checks`) this holds since 2026-12-30, because
+   `lvs_config.json` now flattens the prescaler's tap cells. If you cannot change the tech file, add `sc_diode` to `LVS_IGNORE`:
+   everything else then matches uniquely, but the two diodes are not checked.
 
 3. **Please rerun the Calibre DRC.** The layout was changed on 2026-12-25 for the 40 results your second run had in this block
    (39 MSLOT.9d_OptionB, 1 IO.0_deck). The pins, the frame and the circuit are the same ([what changed](calibre_drc.md#second-calibre-run-2026-12-25)).
    The 176 MIMTM.10 of that run are in other blocks: E03 has none.
-   The two zero-area shapes in `E03_32_33_Complete_Prescaler` (Via1 and Metal2) were [removed on 2026-12-30](calibre_drc.md#zero-area-shapes-2026-12-30).
+   On 2026-12-30 the two zero-area shapes in `E03_32_33_Complete_Prescaler` were removed, the rest of the file was cleaned up, and 14 strips
+   of substrate taps were tied to `vss` ([all changes](calibre_drc.md#recheck-and-clean-up-2026-12-30)). **Generate the fill again:** a new Metal3 wire crosses old
+   fill squares.
    If IO.0_deck still marks the PA on `ANT`, please tell us before adding an `io_secondary` cell there. Its 80 Ω resistor would be in
    series with the antenna and the PA's 7–9 mA.
 
@@ -79,8 +83,7 @@ Both tools report errors that are not in the layout:
 - **The block contains no fill.** The full-chip fill scripts keep 2 µm away from drawn metal on the same layer and on the
   layers directly above and below. The effect of fill on `ANT` and the VCO has not been simulated.
 - There are no dummy layers, and nothing is drawn outside the block. There is one PR boundary shape on 0/0, directly in
-  the top cell. The layout is hierarchical (232 cells), with one top cell and no undefined cells.
-- One empty cell, `E03_pfet$1`, comes from the prescaler layout. It has no shapes.
+  the top cell. The layout is hierarchical (231 cells), with one top cell and no undefined or empty cells.
 - Each netlist in `lvs_config.json` defines its cells once.
 
 ## After integration
