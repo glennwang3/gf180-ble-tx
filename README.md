@@ -94,11 +94,10 @@ block has a GDS and an extracted SPICE netlist. Details are in
   own file does not read the two Schottky diodes correctly ([details](docs/integration_notes.md#lvs-schottky-diodes)). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/A01_topcell.gds`.
 - **Calibre DRC:** the organizers' second run (on c029088) left 40 results in this block, from two rules. The layout is changed for both, and our
   look-alike checks find nothing left. Calibre has not been run on the current file yet ([docs/calibre_drc.md](docs/calibre_drc.md)).
-- **Sign-off simulations:** [docs/signoff_tests.md](docs/signoff_tests.md). The loop locks on channel 37 at all four
-  corners, the output is +0.5 to +3.4 dBm into 100 Ω, and the data runs pass at all four corners (index 0.492 – 0.520),
-  all on the layout before the Calibre fixes (ad94b28, same circuit). The layout
-  before the last clean-up (a70d889, same circuit) passed a TT/27 data run (index 0.522); the run on the submitted file is in progress. The first fix (c029088) passed the same run and two 400 ns RF runs. A pad-to-pad run at TT/27 sends a whole packet from the pins with the right bits and CRC.
-  At `vdd` 3.0 V the SS/50 corner cannot reach channel 37 (it needs about 3.15 V).
+- **Sign-off simulations:** **the post-layout results before 2026-12-30 are not valid.** Their wiring capacitance was wrong, and the layout was changed
+  after it was corrected ([docs/extraction_correction.md](docs/extraction_correction.md)). With the right values the RF part works at all four corners: it
+  divides by 33 and gives −0.18 dBm (SS/50) to +3.40 dBm (FF/−40) into 100 Ω. A TT/27 data run is in progress. Lock, power-up, Monte Carlo
+  and the other runs in [docs/signoff_tests.md](docs/signoff_tests.md) have to be repeated.
 - **After PEX (earlier layouts):** BLE channel 37 is reached at TT/27 (+3.7 dBm), FF/−40 (+0.2 dBm), TT/125 (+3.8 dBm) and SS/85
   (+3.3 dBm). A pins-only DC run of the whole extracted chip gives VTUNE 1.20 V. With the on-chip 1 MHz reference
   the TT loop locks onto channel 37 without lost cycles, within 3.2 MHz at 160 µs (±50 kHz projected at ~365 µs),

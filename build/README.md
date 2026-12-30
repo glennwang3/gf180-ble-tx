@@ -2,6 +2,10 @@
 
 Final chip block for the Chipathon 2026 GF180MCU shuttle, team E03: block **`EV2`** (1005 × 605 µm) of the organizers' padframe template, pads N07–N14 in `info.yaml` order.
 
+**2026-12-30: right wiring capacitance** ([`docs/extraction_correction.md`](../docs/extraction_correction.md)). All earlier post-layout simulations used wrong wiring
+capacitance. The VCO ring has more metal around it, the RF driver is twice as wide and the feedback resistors of the RF chain are 30 % shorter. The
+RC netlists in `build/pex/` and the results of older layouts below are not valid any more.
+
 **2026-12-30: recheck and clean-up** ([`docs/calibre_drc.md`](../docs/calibre_drc.md#recheck-and-clean-up-2026-12-30)). Two shapes without area and other leftovers in the
 file are removed, which changes no mask. 14 strips of substrate taps that had no metal path to `vss` are tied to it. The circuit and its
 netlists are unchanged.

@@ -9,7 +9,7 @@ X2 VBUF_DIFF a_n2900_4500# CORE_CLK VBUF_DIFF pfet_03v3 ad=2.6p pd=9.3u as=2.6p 
 X3 a_n4828_2940# CORE_CLK VSS ppolyf_u_1k r_width=1u r_length=9u
 X4 VSS O4N O1P VSS nfet_03v3 ad=0.915p pd=4.22u as=0.915p ps=4.22u w=1.5u l=0.28u
 X5 a_n866_2740# TAIL_BIAS VSS VSS nfet_03v3 ad=0.61p pd=3.22u as=0.61p ps=3.22u w=1u l=0.28u
-X6 RF_DRV1 MIM_TOP VSS VSS nfet_03v3 ad=0.61p pd=3.22u as=0.61p ps=3.22u w=1u l=0.28u
+X6 RF_DRV1 MIM_TOP VSS VSS nfet_03v3 w=2u l=0.28u
 X7 a_n4939_n460# a_n3466_n200# VSS ppolyf_u r_width=0.8u r_length=6.705u
 D0 O1P DOUBLER_K sc_diode pj=3.24u area=0.62p
 X8 VDD O2P O4N VDD pfet_03v3 ad=1.95p pd=7.3u as=1.95p ps=7.3u w=3u l=0.28u
@@ -42,7 +42,7 @@ X33 VSS O3N O4N VSS nfet_03v3 ad=0.915p pd=4.22u as=0.915p ps=4.22u w=1.5u l=0.2
 X34 VSS O2N O2P VSS nfet_03v3 ad=0.4697p pd=2.76u as=0.4697p ps=2.76u w=0.77u l=0.28u
 X35 a_n998_3248# O1P a_n866_2740# VSS nfet_03v3 ad=0.61p pd=3.22u as=0.61p ps=3.22u w=1u l=0.28u
 X36 VTUNE O1N cap_nmos_03v3 c_width=1u c_length=1u
-X37 VBUF_DOUBLER MIM_TOP RF_DRV1 VBUF_DOUBLER pfet_03v3 ad=1.3p pd=5.3u as=1.3p ps=5.3u w=2u l=0.28u
+X37 VBUF_DOUBLER MIM_TOP RF_DRV1 VBUF_DOUBLER pfet_03v3 w=4u l=0.28u
 X38 O1N O1P VSS VSS nfet_03v3 ad=0.4697p pd=2.76u as=0.4697p ps=2.76u w=0.77u l=0.28u
 X39 a_n4828_3980# a_n2900_3460# VSS ppolyf_u_1k r_width=1u r_length=9u
 X40 a_n1134_3368# O1N a_n866_2740# VSS nfet_03v3 ad=0.61p pd=3.22u as=0.61p ps=3.22u w=1u l=0.28u

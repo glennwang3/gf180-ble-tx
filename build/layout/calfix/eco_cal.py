@@ -443,6 +443,11 @@ add("top", "m3", e(637.30, YT[0] - 0.20, 637.70, YT[-1] + 0.20))
 add("top", "v3", es(637.50, YT[0]))
 add("top", "m4", es(637.50, YT[0], 0.40))
 add("top", "v4", es(637.50, YT[0]))                                                                # the Metal5 ground lies above
+# ---- ring load, wider RF driver, chain resistors, fill marker (2026-12-30: the wiring capacitance in the post-layout simulations had been wrong)
+from ringload import ringload, nofill  # noqa: E402
+from driver2x import driver2x  # noqa: E402
+from chainres import chainres  # noqa: E402
+ringload(ly, top); driver2x(ly); chainres(ly, 0.7); nofill(ly, top)
 prune()
 from tidy import tidy  # noqa: E402
 tidy(ly)

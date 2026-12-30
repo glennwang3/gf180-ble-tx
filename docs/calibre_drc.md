@@ -35,7 +35,9 @@ fill has to be generated again.** The organizers' build does that after every as
 
 No device changed, and no signal net of the RF and DAC partitions changed by more than 0.05 fF.
 
-### Results on this file
+### Results on this file (6f4cb78)
+
+The layout was changed once more after this, for the [right wiring capacitance](extraction_correction.md). The layout checks were repeated on the new file with the same results.
 
 | Check | Result |
 |---|---|
@@ -50,7 +52,7 @@ No device changed, and no signal net of the RF and DAC partitions changed by mor
 | Voltage check with CVC-RV at 3.3 V | No overvoltage and no wrong bulk connection. All 105 messages are in the analog cells or at the prescaler's self-biased clock input, where current flows by design |
 | Standard cells | All 122 are identical to the PDK's library |
 | Chip file of 2026-12-26 with this block in it | Only fill lies over the block, and all 23 pins meet their pads |
-| **Data transmission, TT/27** | **Running** (started 2026-12-30). a70d889 [passed](#tests-on-this-file) |
+| Data transmission, TT/27 | **Not valid:** simulated with [wrong wiring capacitance](extraction_correction.md), like all earlier runs. The layout was changed after this |
 
 `eco_cal.py` makes these changes (the clean-up is in `tidy.py`), and `calibre_checks.py` reports what a raw-file checker could find.
 

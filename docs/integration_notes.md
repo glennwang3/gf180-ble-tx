@@ -20,6 +20,8 @@ For the people who integrate Chip 13. The chip file is `build/gds/A01_topcell.gd
    On 2026-12-30 the two zero-area shapes in `E03_32_33_Complete_Prescaler` were removed, the rest of the file was cleaned up, and 14 strips
    of substrate taps were tied to `vss` ([all changes](calibre_drc.md#recheck-and-clean-up-2026-12-30)). **Generate the fill again:** a new Metal3 wire crosses old
    fill squares.
+   Later that day the layout around the VCO and in the RF chain was [changed](extraction_correction.md), because the wiring capacitance in the simulations had been wrong. **Please use
+   only the current file.** It carries the marker `PMNDMY` (152/5) over the VCO and the RF chain; please keep it, so that no fill is placed there.
    If IO.0_deck still marks the PA on `ANT`, please tell us before adding an `io_secondary` cell there. Its 80 Ω resistor would be in
    series with the antenna and the PA's 7–9 mA.
 

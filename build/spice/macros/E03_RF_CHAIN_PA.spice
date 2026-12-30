@@ -56,28 +56,28 @@ XMPA_12 PA_DRAIN D1 VSS VSS nfet_03v3 w=3.125u l=0.28u
 XMPA_13 PA_DRAIN D1 VSS VSS nfet_03v3 w=3.125u l=0.28u
 XMPA_14 PA_DRAIN D1 VSS VSS nfet_03v3 w=3.125u l=0.28u
 XMPA_15 PA_DRAIN D1 VSS VSS nfet_03v3 w=3.125u l=0.28u
-XXRS1_0 N1 XRS1_n1 VSS ppolyf_u_1k r_width=1u r_length=5.37u
-XXRS1_1 XRS1_n1 XRS1_n2 VSS ppolyf_u_1k r_width=1u r_length=5.37u
-XXRS1_2 XRS1_n2 XRS1_n3 VSS ppolyf_u_1k r_width=1u r_length=5.37u
-XXRS1_3 XRS1_n3 XRS1_n4 VSS ppolyf_u_1k r_width=1u r_length=5.37u
-XXRS1_4 XRS1_n4 XRS1_n5 VSS ppolyf_u_1k r_width=1u r_length=5.37u
-XXRS1_5 XRS1_n5 XRS1_n6 VSS ppolyf_u_1k r_width=1u r_length=5.37u
-XXRS1_6 XRS1_n6 RF_DRV1 VSS ppolyf_u_1k r_width=1u r_length=5.37u
-XXRS2_0 N2 XRS2_n1 VSS ppolyf_u_1k r_width=1u r_length=5.65u
-XXRS2_1 XRS2_n1 XRS2_n2 VSS ppolyf_u_1k r_width=1u r_length=5.65u
-XXRS2_2 XRS2_n2 XRS2_n3 VSS ppolyf_u_1k r_width=1u r_length=5.65u
-XXRS2_3 XRS2_n3 XRS2_n4 VSS ppolyf_u_1k r_width=1u r_length=5.65u
-XXRS2_4 XRS2_n4 N1 VSS ppolyf_u_1k r_width=1u r_length=5.65u
-XXRS3_0 N3 XRS3_n1 VSS ppolyf_u_1k r_width=1u r_length=6.3u
-XXRS3_1 XRS3_n1 XRS3_n2 VSS ppolyf_u_1k r_width=1u r_length=6.3u
-XXRS3_2 XRS3_n2 N2 VSS ppolyf_u_1k r_width=1u r_length=6.3u
-XXRS4_0 N4 XRS4_n1 VSS ppolyf_u_1k r_width=1u r_length=3.71u
-XXRS4_1 XRS4_n1 XRS4_n2 VSS ppolyf_u_1k r_width=1u r_length=3.71u
-XXRS4_2 XRS4_n2 N3C VSS ppolyf_u_1k r_width=1u r_length=3.71u
-XXRS5_0 N5 XRS5_n1 VSS ppolyf_u_1k r_width=1u r_length=2.42u
-XXRS5_1 XRS5_n1 XRS5_n2 VSS ppolyf_u_1k r_width=1u r_length=2.42u
-XXRS5_2 XRS5_n2 N4 VSS ppolyf_u_1k r_width=1u r_length=2.42u
-XXRS6_0 N6 N5C VSS ppolyf_u_1k r_width=1u r_length=4.68u
+XXRS1_0 N1 XRS1_n1 VSS ppolyf_u_1k r_width=1u r_length=3.76u
+XXRS1_1 XRS1_n1 XRS1_n2 VSS ppolyf_u_1k r_width=1u r_length=3.76u
+XXRS1_2 XRS1_n2 XRS1_n3 VSS ppolyf_u_1k r_width=1u r_length=3.76u
+XXRS1_3 XRS1_n3 XRS1_n4 VSS ppolyf_u_1k r_width=1u r_length=3.76u
+XXRS1_4 XRS1_n4 XRS1_n5 VSS ppolyf_u_1k r_width=1u r_length=3.76u
+XXRS1_5 XRS1_n5 XRS1_n6 VSS ppolyf_u_1k r_width=1u r_length=3.76u
+XXRS1_6 XRS1_n6 RF_DRV1 VSS ppolyf_u_1k r_width=1u r_length=3.76u
+XXRS2_0 N2 XRS2_n1 VSS ppolyf_u_1k r_width=1u r_length=3.95u
+XXRS2_1 XRS2_n1 XRS2_n2 VSS ppolyf_u_1k r_width=1u r_length=3.95u
+XXRS2_2 XRS2_n2 XRS2_n3 VSS ppolyf_u_1k r_width=1u r_length=3.95u
+XXRS2_3 XRS2_n3 XRS2_n4 VSS ppolyf_u_1k r_width=1u r_length=3.95u
+XXRS2_4 XRS2_n4 N1 VSS ppolyf_u_1k r_width=1u r_length=3.95u
+XXRS3_0 N3 XRS3_n1 VSS ppolyf_u_1k r_width=1u r_length=4.41u
+XXRS3_1 XRS3_n1 XRS3_n2 VSS ppolyf_u_1k r_width=1u r_length=4.41u
+XXRS3_2 XRS3_n2 N2 VSS ppolyf_u_1k r_width=1u r_length=4.41u
+XXRS4_0 N4 XRS4_n1 VSS ppolyf_u_1k r_width=1u r_length=2.6u
+XXRS4_1 XRS4_n1 XRS4_n2 VSS ppolyf_u_1k r_width=1u r_length=2.6u
+XXRS4_2 XRS4_n2 N3C VSS ppolyf_u_1k r_width=1u r_length=2.6u
+XXRS5_0 N5 XRS5_n1 VSS ppolyf_u_1k r_width=1u r_length=1.69u
+XXRS5_1 XRS5_n1 XRS5_n2 VSS ppolyf_u_1k r_width=1u r_length=1.69u
+XXRS5_2 XRS5_n2 N4 VSS ppolyf_u_1k r_width=1u r_length=1.69u
+XXRS6_0 N6 N5C VSS ppolyf_u_1k r_width=1u r_length=3.28u
 XCAC3 N3C N3 cap_mim_2f0_m4m5_noshield c_width=6u c_length=6u
 XCAC5 N5C N5 cap_mim_2f0_m4m5_noshield c_width=6u c_length=6u
 .ends E03_RF_CHAIN_PA
