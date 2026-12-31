@@ -39,7 +39,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Appendix B (rules not coded) | **Not reviewed** |
 | ESD for every pad | **Not reviewed as a whole.** All pads are GF I/O cells. `v_ctrl` has 100 kΩ in series |
 | Electromigration and current | Checked with average-current limits. **Some metal is over them**, including `ANT` ([details](../build/README.md#power-ground-and-pa-wiring)) |
-| Post-layout simulation | **Partly done.** All earlier post-layout runs used wrong capacitances ([details](extraction_correction.md)). With the right values the RF runs pass at all four corners on this file, and data runs at all four are in progress. **Lock, power-up, Monte Carlo, prescaler range, supply corners and pad to pad have to be repeated** |
+| Post-layout simulation | **Partly done.** All earlier post-layout runs used wrong capacitances ([details](extraction_correction.md)). With the right values the RF runs and the data runs pass at all four corners on this file. Lock, power-up, prescaler range and DAC mismatch are being repeated. **Monte Carlo of the RF part, supply corners and pad to pad have to be repeated** |
 | Package, pad and bond map | **Organizers** (package) |
 | Exact PDK and deck versions frozen | Recorded above. DRC was also run with the newest rules, but **the rest of the PDK is older than the organizers' current one** |
 | Submitted GDS is the verified GDS | Yes: DRC, antenna, LVS, pad fit and the salicide check all used this file (checksums above) |
@@ -107,7 +107,7 @@ The extracted layout has these devices, counted before parallel and series ones 
 1. **Export control form.** The organizers ask for `Export_Control_GF_Rev8.2.docx`. The form in this repository is a
    different one, and some answers are blank.
 2. **LVS with the PDK's own files.** Agree with the organizers on the Schottky diode fix.
-3. **Simulation sign-off:** the full-chip run from the pins only is still running. Decide whether `vdd` below about
+3. **Simulation sign-off:** repeat the [remaining tests](extraction_correction.md#not-repeated-yet) with the right capacitances. Decide whether `vdd` below about
    3.15 V at SS/50 matters ([what is open](signoff_tests.md#8-not-done-failed-or-open)).
 4. **Current limits on `ANT`.** Accept them, or widen the strap.
 5. Review Appendix B of the design manual, latch-up, and ESD.

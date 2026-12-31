@@ -20,10 +20,10 @@ layout before the fixes, ad94b28, which has the same circuit.
 |---|---|
 | [Layout checks](#1-layout-checks) (DRC, antenna, LVS, pad fit, salicide, connectivity) | **Pass** on the submitted file |
 | [Calibre DRC errors of the organizers' run](calibre_drc.md) | Two runs so far. The layout is changed for every rule they reported in this block, and our look-alike checks find nothing left; **Calibre has not been run on the current file** |
-| [Data transmission on the submitted layout, four corners](extraction_correction.md#tests-on-this-file) | **Running** (started 2026-12-31). The RF runs pass at all four corners |
+| [Data transmission on the submitted layout, four corners](extraction_correction.md#data-transmission) | **Pass** at all four corners (index 0.49 – 0.51, every bit right), and so do the RF runs |
 | [PLL and RF](#2-pll-and-rf) (channel search, prescaler, cold-start lock, RF, power-up, Monte Carlo, DC point) | **Pass** at all four corners, on ad94b28 |
 | [Supply range, DC point at 3.0 and 3.6 V](#2-pll-and-rf) (full chip, from the pins) | **SS/50 at 3.0 V cannot reach channel 37**: VDD_VCO reaches 2.79 V of the 2.93 V needed; about 3.15 V of `vdd` is enough. The other corners have ≥ 0.43 V to spare |
-| [Full chip from the pins only, transient](#2-pll-and-rf) | **Running** at FF/−40, TT/27 and TT/50; SS/50 queued. The first TT/27, TT/50 and SS/50 runs stopped at 0.92 – 0.93 µs because the testbench clock sat above the ramping `vdd`; with the clock following `vdd`, TT/27 runs past that point |
+| [Full chip from the pins only, 6 µs start-up](#2-pll-and-rf) | **Pass** at all four corners, on ad94b28: biases, regulator, VCO, reference and divider start by themselves |
 | [Data transmission, full RF transient](#3-data-transmission) | **Pass** at all four corners, on ad94b28 (index 0.492 – 0.520) |
 | [Modulation index from the extracted DAC](#3-data-transmission) | **Pass** at all four corners (0.483 – 0.518) |
 | [DAC mismatch Monte Carlo](#4-dac-mismatch-monte-carlo) | 258 of 260 dies pass, 0 bit errors. Two TT/27 dies reach index 0.5517 / 0.5515 |
@@ -43,7 +43,7 @@ is still open.
 | a652886 (2026-12-30) | a70d889 without two shapes that had no area. Same masks | Layout checks |
 | 6f4cb78 (2026-12-30) | a652886 with the file [cleaned up](calibre_drc.md#recheck-and-clean-up-2026-12-30) and 14 strips of substrate taps tied to `vss`. **Misses its specification with the right wiring capacitance** | Layout checks |
 | d0cd1e3 (2026-12-30) | 6f4cb78 with metal around the VCO ring, a wider RF driver and shorter feedback resistors in the RF chain. **Its VCO is [too slow](extraction_correction.md#what-it-did-to-the-chip); do not use it** | Layout checks, RF runs that lacked two junctions |
-| **Submitted file** (2026-12-31) | 6f4cb78 with the [changes for the right capacitances](extraction_correction.md#what-changed-in-the-layout): higher tuning voltage, a wider RF driver, wider first stages and shorter feedback resistors in the RF chain | Layout checks (section 1), RF runs at four corners; data runs at four corners are in progress |
+| **Submitted file** (2026-12-31) | 6f4cb78 with the [changes for the right capacitances](extraction_correction.md#what-changed-in-the-layout): higher tuning voltage, a wider RF driver, wider first stages and shorter feedback resistors in the RF chain | Layout checks (section 1), [RF and data runs at four corners](extraction_correction.md#tests-on-this-file) |
 | ad94b28, md5 `8cf84dbb…` (DAC mismatch fix) | `EV2` frame; `E03_DACR4` / `E03_VTN4` with segmented resistors | Every test in sections 2 – 6 |
 | a93fc7e | `EV2` frame, tracking DAC with `E03_DACR2` / `E03_VTN` | None (layout checks only, repeated here) |
 | 23bd0ec | v9 frame (`CV7`), tracking DAC with `E03_DACR2` / `E03_VTN` | The first PLL, RF and data runs (run letter T), kept for comparison |
@@ -109,7 +109,7 @@ The limits are the same as for the 791335c sign-off and the 23bd0ec runs.
 | Monte Carlo, 10 seeds (`mcR_*`) | every seed follows the VCO | 10 / 10 | 10 / 10 | 10 / 10 | 10 / 10 |
 | DC point, full chip from the pins (`chip_tb.py`) | expected levels | VTUNE 1.2114 V | VTUNE 1.2008 V | VTUNE 1.1993 V | VTUNE 1.1976 V |
 | DC point at `vdd` 3.0 / 3.6 V, full chip from the pins (`chip5/dcv_run.sh`) | VDD_VCO can reach the channel-37 value | 2.79 / 3.39 V (needs 1.80) | 2.81 / 3.40 V (needs 2.33) | 2.83 / 3.42 V (needs 2.40) | **2.79** / 3.37 V (needs 2.93) |
-| Full chip from the pins only, 6 µs (`chip5/pins_run.sh`, clock follows `vdd`) | biases, regulator, VCO and divider start by themselves | Running (clock at a fixed 3.3 V; past 3.6 µs) | Running (past 0.94 µs) | Running | Queued |
+| Full chip from the pins only, 6 µs (`chip5/pins_run.sh`, clock follows `vdd`) | biases, regulator, VCO and divider start by themselves | Starts (VDD_VCO 1.70 V, VTUNE 1.21 V; clock at a fixed 3.3 V) | Starts (1.71 V, 1.20 V) | Starts (1.69 V, 1.20 V) | Starts (1.76 V, 1.20 V) |
 
 All four corners pass every finished row at 3.3 V.
 
@@ -151,13 +151,15 @@ A transistor-level lock of the whole chip (250 – 1,400 µs at a 2.4 GHz VCO) i
   about 150 s per simulated ns, so 6 µs would take about 10 days. It was stopped at 8.4 ns.
 - **Clock pin during the supply ramp:** with the 8 MHz clock at a fixed 3.3 V, the clock pin sits above the ramping `vdd`
   (0.25 V above at 924 ns). The TT/27, TT/50 and SS/50 runs stopped there with "timestep too small" (924 / 930 ns). With
-  the clock's high level following `vdd`, as from an oscillator on the same supply (`CLKTRK=1`), TT/27 runs past that point.
+  the clock's high level following `vdd`, as from an oscillator on the same supply (`CLKTRK=1`), all three run to the end.
   On the board, a clock that is present before `vdd` drives current into the clock pad's protection diode to `vdd`.
 
-**First results of the pins-only transient** (supply ramp of 1 µs, `reset_n` held low until 2 µs):
+**Results of the pins-only transient** (supply ramp of 1 µs, `reset_n` held low until 2 µs, finished 2026-12-08):
 
 - **Biases:** TAIL_BIAS follows 0.70 × `vdd` from the start. CP_IBIAS forms at about 1.4 V of `vdd`.
 - **VCO:** it starts by itself.
+- **Reference and divider:** the 1 MHz reference starts at 2.41 µs, and the divider runs at every corner. The loop then raises VCTRL at TT/27, TT/50 and SS/50. At FF/−40 it stays
+  at 0 V, because the VCO of this netlist runs too fast there (see the limits above).
 - **VDD_VCO overshoot:**
   - In these runs every node starts at 0 V, including the regulator's 15 pF compensation capacitor. VDD_VCO follows `vdd`
     and is still 3.23 V at 1.5 µs at FF/−40, with VCTRL at 0 V.
@@ -317,7 +319,7 @@ currents within 0.03 mA.
 
 | Item | State |
 |---|---|
-| Full chip from the pins only, transient | **Running**: 6 µs at each corner (supply ramp, reset release, the first reference cycles). The first TT/27, TT/50 and SS/50 runs stopped at 0.92 – 0.93 µs (testbench clock above the ramping `vdd`); they are being rerun with the clock following `vdd`. A transistor-level lock of the whole chip is not feasible; the lock runs use a behavioural VCO |
+| Lock of the full chip from the pins only | The 6 µs start-up runs pass at every corner (section 2). A transistor-level lock of the whole chip is not feasible; the lock runs use a behavioural VCO |
 | `vdd` below about 3.15 V at SS/50 | VDD_VCO cannot reach channel 37 (2.79 of 2.93 V at 3.0 V). The other corners are fine at 3.0 V |
 | DAC mismatch at TT/27 | 2 of 100 dies just over 0.55 at 6 %·µm. A 1 % lower DAC gain would centre the index (about 99.9 % at every corner); not made |
 | `ANT` current with the VCO off | 12 – 13 mA at FF/−40, over the pad's 10 mA |

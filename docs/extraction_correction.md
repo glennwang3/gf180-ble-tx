@@ -89,8 +89,22 @@ The loop is not in these runs, so the frequency is a little off the channel. The
 | VCO alone, channel 37 | VDD_VCO 1.84 / 2.36 / 2.42 / 2.91 V (FF/−40, TT/27, TT/50, SS/50), inside the regulator's range of 1.70 V (FF/−40) to 3.07 V (SS/50) |
 | Tuning sensitivity at `VTUNE` | −237 / −195 / −190 / −154 MHz/V |
 | Modulation index, estimate from these | 0.52 / 0.52 / 0.51 / 0.49 (limits 0.45 – 0.55) |
-| **Data transmission** | **Running at all four corners** (started 2026-12-31) |
+| **Data transmission** | **Pass at all four corners** (index 0.49 – 0.51, every bit right, [table](#data-transmission)) |
 | Layout checks | All pass ([list](signoff_record.md#checks-on-this-file)); the organizers' Calibre has not run on this file |
 
-**The results of the older layouts in [signoff_tests.md](signoff_tests.md) are kept for reference only.** Not repeated yet with the right capacitances: lock, power-up,
-Monte Carlo, the prescaler over its whole range, supply corners and pad to pad. The new `VTUNE` resistors are shorter, so the spread of the DAC gain from mismatch grows from about 2 % to 2.4 % (estimate).
+### Data transmission
+
+The extracted DAC drives the RF part for 9.5 µs with the bits 01010011 at 1 Mb/s (vdd 3.3 V, PA supply 1.5 V, with bond wires and board,
+[`tx6.sh`](../build/sim/signoff/tx6.sh)). `VCTRL` is held at the channel, because the loop needs hundreds of µs to lock. Limits: index 0.45 – 0.55, Δf2/Δf1 ≥ 0.80, every bit right, ÷33.
+
+| Corner | Modulation index | Δf2/Δf1 | Bits | Output | Half-frequency line | PA current | 3.3 V current | Result |
+|---|---|---|---|---|---|---|---|---|
+| FF/−40 | 0.512 | 0.91 | all right | +3.39 dBm | −32.2 dBc | 8.4 mA | 8.2 mA | **Pass** |
+| TT/27 | 0.510 | 0.92 | all right | +2.25 dBm | −28.5 dBc | 7.5 mA | 7.3 mA | **Pass** |
+| TT/50 | 0.510 | 0.91 | all right | +1.81 dBm | −28.3 dBc | 7.4 mA | 7.4 mA | **Pass** |
+| SS/50 | 0.488 | 0.91 | all right | −0.47 dBm | −14.2 dBc | 7.2 mA | 6.4 mA | **Pass** |
+
+### Not repeated yet
+
+**The results of the older layouts in [signoff_tests.md](signoff_tests.md) are kept for reference only.** Lock, power-up, the prescaler over its whole range and
+the DAC mismatch are being repeated with the right capacitances. Monte Carlo of the RF part, supply corners and pad to pad have not been repeated. The new `VTUNE` resistors are shorter, so the spread of the DAC gain from mismatch grows from about 2 % to 2.4 % (estimate).

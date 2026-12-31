@@ -5,9 +5,10 @@ BLE 4.0 transmitter, SSCS Chipathon 2026, team E03 (Brown University Group 3), G
 **Status: ready for team review.** The tests and tools are complete. What is still needed, from the team and the
 organizers, is in [section 9](#9-still-to-do). Items marked **TBD** need information from the organizers.
 
-The expected values come from simulations. The carrier, harmonics and PA current in T6 are from 15–45 ns runs on the
-submitted layout (commit 791335c). Some other values are from earlier layouts, and the settled PLL lock has not
-been simulated. Use them as estimates, not guaranteed limits. Details are in [`build/README.md`](../build/README.md).
+The expected values come from simulations. The values in T6 and the modulation index in T10 are from the
+[data runs on the submitted file](extraction_correction.md#data-transmission) (2026-12-31), and `v_ctrl` in T3 is from a DC simulation of
+the same file. Some other values are from earlier layouts, and the settled PLL lock has not been simulated. Use them as
+estimates, not guaranteed limits. Details are in [`build/README.md`](../build/README.md).
 
 ## 1. What we want to show
 
@@ -51,7 +52,7 @@ Package and pin numbers: **TBD** (organizers).
 - RF frequency = 300.25 × `clk` (2402 MHz at 8 MHz)
 - Divider clock on `clk_fdbk` = RF frequency / 2402
 
-**`ANT` current:** the pad of `ANT` is rated for **10 mA** average. On channel 37 the PA is expected to draw 7–9.4 mA from the
+**`ANT` current:** the pad of `ANT` is rated for **10 mA** average. On channel 37 the PA is expected to draw 7.2–8.4 mA from the
 1.5 V supply. When the VCO is not running it can draw 12–13 mA, so **turn off 1.5 V if the current stays above 10 mA
 for more than 10 seconds**.
 
@@ -161,10 +162,10 @@ Measure:
 
 | | Simulated |
 |---|---|
-| Carrier power (100 Ω load, before matching and filtering) | about 0 to +3 dBm |
-| 1.5 V supply current | about 7–9.4 mA (highest when cold and fast) |
-| Second / third harmonic, without a filter | −22 to −32 / −32 to −49 dBc |
-| Half-carrier line | −27 to −35 dBc (about −17 dBc at the slow corner) |
+| Carrier power (100 Ω load, before matching and filtering) | about −0.5 dBm (slow, hot) to +3.4 dBm (fast, cold) |
+| 1.5 V supply current | about 7.2–8.4 mA (highest when cold and fast) |
+| Second / third harmonic, without a filter | −21 to −36 / −31 to −51 dBc |
+| Half-carrier line | −28 to −32 dBc (about −14 dBc at the slow, hot corner) |
 
 *Pass:* the carrier is at 300.25 × `clk` within 1 kHz, at −10 dBm or more, and is the strongest line. Harmonics and the
 half-carrier line meet the local limits with the filter fitted.
@@ -242,8 +243,8 @@ BLE analyzer for the limits below. Measure at least 100 packets of each at 3.3 V
 Check these limits against the current Bluetooth RF PHY test specification before testing.
 
 **Deviation may miss its limit on some chips.** It changes with the manufacturing process, and the chip has no pin to
-adjust it. In simulations of an earlier layout, the modulation index was 0.49 at the typical corner (within the 0.45–0.55
-limit), 0.67 at the fast, cold corner and 0.36 at the slow, hot corner (SS, 85 °C). Those runs were not at channel 37.
+adjust it. In simulation the modulation index is 0.49 at the slow, hot corner (SS, 50 °C) and 0.51 at the other three corners
+(limits 0.45–0.55). Small differences between the DAC's resistors spread it by about 2.4 % from chip to chip (standard deviation, estimate).
 A chip outside the limit can still pass T8.
 
 **T11. Supply and temperature.** At 3.3 V, repeat T2, T3 and T5–T8 at −40, 25 and 50 °C. At 25 °C, also repeat them at

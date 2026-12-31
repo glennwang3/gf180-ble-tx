@@ -343,8 +343,8 @@ settles at a lower VCTRL with nearly the same dynamics.
    makes the DAC full scale follow VDD_VCO (`E03_TRKDAC`). With the extracted DAC partition, the data runs' codes and
    VDD_VCO held at each corner's channel-37 value (`sim/signoff/trkpex.py`): **0.480 at FF/−40, 0.507 at SS/50**,
    TT/27 and TT/50 about 0.50–0.52 (rough: their RF response is not an accepted value), df2/df1 0.92, all bits decoded.
-   VTUNE before the packet is unchanged (within 0.8 mV). **Not yet confirmed by a full RF data run or the corner sign-off
-   on this layout.**
+   VTUNE before the packet is unchanged (within 0.8 mV). **Confirmed by the data runs on the submitted file: 0.49 – 0.51 at all
+   four corners** ([results](../docs/extraction_correction.md#data-transmission)).
 4. **FF cycle slip** seen once in the earlier 6-metal FF closed loop. It has not been re-run on this layout.
 5. **Lock time.** With the on-chip reference the TT loop settles on a ~50 µs tail (±50 kHz projected at ~365 µs
    from a 1.60 V precharge). A cold start takes longer, because the

@@ -101,7 +101,8 @@ about 80 Ω) would be in series with the 2.4 GHz output and the PA's 7–9 mA. `
 | **Data transmission, TT/27** (same bits and settings as before), run on a70d889 | **Pass** (2026-12-26). Modulation index 0.522 (limits 0.45 – 0.55), df2/df1 0.92 (limit 0.8), bits 01010011 all decoded, 2.4042 GHz, +2.19 dBm, second harmonic −24.7 dBc, prescaler divides by 33. c029088 in the same test: 0.522, 0.92, 2.4041 GHz, +2.19 dBm, −24.7 dBc |
 
 **Not repeated on this file:** the data runs at the other three corners, lock, prescaler, power-up, Monte Carlo, DAC mismatch and pad to pad. They passed on
-ad94b28 ([sign-off tests](signoff_tests.md)), which has the same circuit.
+ad94b28 ([sign-off tests](signoff_tests.md)), which has the same circuit. **All these simulations, and the data transmission in the table, used
+[wrong capacitances](extraction_correction.md) and do not count for the current file.**
 
 ### KLayout and Magic DRC, 2026-12-26
 
@@ -222,7 +223,8 @@ the PA's 7–9 mA and its 2.4 GHz output.
 | RF, 400 ns, SS/50 and FF/−40 (`rf_cal.sh`) | Pass. SS/50: 2.4042 GHz, +0.38 dBm, second harmonic −31.3 dBc (ad94b28: 2.4029 GHz, +0.50 dBm, −31.2 dBc). FF/−40: 2.3981 GHz, +3.36 dBm, −21.2 dBc (ad94b28: 2.3970 GHz, +3.35 dBm, −21.3 dBc). The prescaler divides by 33 and the output follows the VCO in both |
 
 **Not repeated on this file:** lock, prescaler, power-up, Monte Carlo, DAC mismatch, pad to pad, and the data runs at the other three
-corners. They passed on ad94b28 ([sign-off tests](signoff_tests.md)).
+corners. They passed on ad94b28 ([sign-off tests](signoff_tests.md)). **All these simulations, and the ones in the table, used
+[wrong capacitances](extraction_correction.md) and do not count for the current file.**
 
 ## Recheck, 2026-12-21
 
