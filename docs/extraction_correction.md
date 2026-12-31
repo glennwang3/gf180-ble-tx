@@ -114,6 +114,10 @@ The extracted DAC drives the RF part for 9.5 µs with the bits 01010011 at 1 Mb/
 | TT/50 | 0.510 | 0.91 | all right | +1.81 dBm | −28.3 dBc | 7.4 mA | 7.4 mA | **Pass** |
 | SS/50 | 0.488 | 0.91 | all right | −0.47 dBm | −14.2 dBc | 7.2 mA | 6.4 mA | **Pass** |
 
+Each dot is the output frequency in one 125 ns slot, relative to the carrier. This plot and the DAC's are also available as PDF ([all plots](plots/README.md)).
+
+![Data transmission on channel 37 at all four corners](plots/ch37_data_transmission.png)
+
 ### Prescaler
 
 `VDD_VCO` is swept from 1.6 to 3.2 V in 0.9 µs, so the VCO runs from far below channel 37 to far above it. The transistor-level prescaler has to count 33 VCO cycles in every
@@ -160,7 +164,10 @@ gives the index of the data run.
   without mismatch is lower at TT/27 (0.510 instead of 0.518), which leaves more room to the upper limit.
 - **Expected yield** (normal fit, worst corner FF/−40): about 99 % at 6 %·µm, and about 100 % at 3 %·µm.
 
-![DAC mismatch on the submitted layout](img/dac_mismatch_gain_submitted.png)
+Each dot is one chip. Shaded: the gain changes that keep the index within 0.45 – 0.55. The [other DAC plots](plots/README.md#dac-modulation-index) show the index and the linearity of
+every chip.
+
+![DAC gain mismatch on the submitted layout](plots/dac_mismatch_gain.png)
 
 ### Not repeated yet
 

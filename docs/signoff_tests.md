@@ -22,7 +22,7 @@ layout before the fixes, ad94b28, which has the same circuit.
 |---|---|
 | [Layout checks](#1-layout-checks) (DRC, antenna, LVS, pad fit, salicide, connectivity) | **Pass** on the submitted file |
 | [Calibre DRC errors of the organizers' run](calibre_drc.md) | Two runs so far. The layout is changed for every rule they reported in this block, and our look-alike checks find nothing left; **Calibre has not been run on the current file** |
-| [Simulations with the right capacitances](extraction_correction.md#tests-on-this-file) | RF output, data transmission (index 0.49 – 0.51, every bit right), prescaler range, power-up and DAC mismatch (190 of 190 chips) **pass** at all four corners. The PLL lock is running |
+| [Simulations with the right capacitances](extraction_correction.md#tests-on-this-file) ([plots](plots/README.md)) | RF output, data transmission (index 0.49 – 0.51, every bit right), prescaler range, power-up and DAC mismatch (190 of 190 chips) **pass** at all four corners. The PLL lock is running |
 | [Digital](#7-digital) (GitHub Actions, static timing at 3.3 V) | **Pass** |
 
 **Older layouts, simulated with wrong capacitances** (for reference only):

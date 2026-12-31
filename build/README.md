@@ -43,7 +43,7 @@ sign-off was then run on it (23bd0ec); [`docs/signoff_tests.md`](../docs/signoff
 | Block frame | layer **0/0**: (0, 0) .. (1005, 605) µm, origin at its lower-left corner. The design (307 µm tall) sits below an 80 µm pin band at the top, with the decoupling capacitor under it. |
 | LVS reference | Schematic netlists ([`spice/`](spice/README.md)): `spice/E03_lvs.spice` + `spice/macros/E03_<cell>.spice`; root `lvs_config.json` (`TOP_SOURCE` = `TOP_LAYOUT` = `E03`, `LAYOUT_FILE` `$UPRJ_ROOT/build/gds/A01_topcell.gds`) |
 
-![E03 block](doc/E03_5LM.png)
+![E03 block, submitted layout](../docs/plots/chip_layout_transparent.png)
 
 ## Pins (on the frame's top edge, y = 605 µm; x from its west edge)
 
@@ -408,7 +408,7 @@ settles at a lower VCTRL with nearly the same dynamics.
 | `macros/glue/` | glue_a / glue_b RTL, LibreLane configs and hardened GDS / LEF / netlists |
 | `macros/ble_tx_uart/` | Gate-level netlist and RTL of [the `ble_tx_uart` version in the chip](macros/ble_tx_uart/README.md) |
 | `sim/` | `chip5/` pins-only full chip, `tx_tt/` RF corners, `lock/` lock and cold start, `sta_uart/` UART timing at 3.3 V, `bars/` RF runs with the board at the pins: inductance and bond wires (`tt27_*`, layout 4ca4131), decoupling capacitor (`decap_*_results.txt`), `signoff/` corner tests that passed on the earlier layout 3d9ad43 (Monte Carlo, settled tuning, data, DC), and what did not |
-| `doc/` | Layout renders (`E03_5LM.png`, `E03_5LM_m4m5.png`) |
+| `doc/` | Layout renders of the first 5-metal version, 2026-11-28 (`E03_5LM.png`, `E03_5LM_m4m5.png`). The submitted layout is in [docs/plots/](../docs/plots/README.md#chip-layout) |
 
 The scripts ran in the IIC-OSIC-TOOLS container with absolute paths: the design folder at
 `/foss/designs/pll_compact` (= this folder's `layout/`, `sim/`, …) and this repository at
