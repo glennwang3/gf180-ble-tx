@@ -14,4 +14,7 @@ capacitance to the substrate on the others ([details](../../../docs/extraction_c
 4. `python3 junctions.py FINAL.spice SIM.spice` replaces the VCO's varactors by transistors and adds the junction of the Schottky diodes' well. The PDK's
    two-terminal models leave both out ([why it matters](../../../docs/extraction_correction.md#2-varactors)).
 
+The loop partition of the lock runs goes through `rebuild.py` in the same way, then through `../../sim/lock/linmoscap.py`, `../../sim/signoff/rreduce.py` and
+`../../sim/lock/mosq.py` (MOS capacitors with the PDK's C(V)).
+
 `barsv.py` is the RF test bench `build/sim/bars/bars.py` with the supply voltage as an extra setting (`VDDV`).

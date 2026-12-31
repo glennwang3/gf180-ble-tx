@@ -390,7 +390,8 @@ settles at a lower VCTRL with nearly the same dynamics.
      layouts); 3 nH costs about 3 dB more. Keep the bond wires short, and use several in parallel on `vss`.
    * **With the VCO stopped, the chain oscillates on its own** at 0.4–0.5 GHz (ideal 50 pF at TT, 50 and 100 pF at
      FF/−40). Once the VCO starts (restarted with a small kick after 10 ns), the output follows it within about 5–8 ns.
-     So the chip may transmit unwanted signals at power-up until the VCO runs; a real power-up was not simulated.
+     So the chip may transmit unwanted signals at power-up until the VCO runs. The later
+     [power-up simulations](../docs/extraction_correction.md#power-up) show them for the first 2 µs.
    * The ground at the PA moves 0.3–0.85 V peak to peak against the board.
    * No full-length run of this layout yet.
 

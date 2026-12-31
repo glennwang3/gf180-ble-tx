@@ -57,7 +57,10 @@ These are short checks, not the full sign-off. `slotrun.sh` limits the number of
 
 ## Scripts
 
-`stair.py` (settled tuning), `tx_corner.py`, `fmdemod.py` and `slotfreq.py` (data), `mc_sum.py` (Monte Carlo summary; the runs use
+**Submitted layout, right capacitances** ([results](../../../docs/extraction_correction.md#tests-on-this-file)): `tx6.sh` with `mkstream.py` (data transmission), `so_h.sh`
+with `vcotab.py` (prescaler over the VCO's range, power-up, cold-start lock), `mmH.sh`, `mmHfull.py` and `dacmm_plot.py` (DAC mismatch).
+
+**3d9ad43 and later:** `stair.py` (settled tuning), `tx_corner.py`, `fmdemod.py` and `slotfreq.py` (data), `mc_sum.py` (Monte Carlo summary; the runs use
 `../tx_tt/rframp.py` with `MC_MODE=m`), `slips.py` (lost cycles), `../chip5/chip_tb.py` with `MODE=op` (DC).
 `queue.sh` and `queue2.sh` are the queues as they were run, with the old hot corners. `results_3d9ad43/` has the
 settled tuning and data results from the current analysis scripts, run on the same waveforms. The first output files

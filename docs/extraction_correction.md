@@ -73,6 +73,17 @@ The metal that d0cd1e3 had around the ring is gone. The outline, the pins and th
 The netlists take every wiring capacitance once, from the capacitance-only extraction, with the field solver's values on the ring. The varactors are `nfet_03v3`, and the well junction is in
 ([scripts](../build/pex/single_count/)). The ground is the wiring alone in the DAC part, without a path through the substrate.
 
+| Test | FF/−40 | TT/27 | TT/50 | SS/50 |
+|---|---|---|---|---|
+| [RF output](#rf-output) | **Pass** | **Pass** | **Pass** | **Pass** |
+| [Data transmission](#data-transmission) | **Pass** | **Pass** | **Pass** | **Pass** |
+| [Prescaler over the VCO's range](#prescaler) | **Pass** | **Pass** | **Pass** | **Pass** |
+| [Power-up](#power-up) | **Pass** | **Pass** | **Pass** | **Pass** |
+| [DAC mismatch](#dac-mismatch), chips that pass | **30 of 30** | **100 of 100** | **30 of 30** | **30 of 30** |
+| PLL lock from a cold start | Running | Running | Running | Running |
+
+### RF output
+
 RF runs at channel 37 (`barsv.py`, 200 ns, vdd 3.3 V, with bond wires and board). Limits: ÷33, output locked to the VCO.
 
 | Corner | VDD_VCO | Output frequency | Output | Half-frequency line | Strongest other line | PA current | Prescaler |
@@ -89,7 +100,6 @@ The loop is not in these runs, so the frequency is a little off the channel. The
 | VCO alone, channel 37 | VDD_VCO 1.84 / 2.36 / 2.42 / 2.91 V (FF/−40, TT/27, TT/50, SS/50), inside the regulator's range of 1.70 V (FF/−40) to 3.07 V (SS/50) |
 | Tuning sensitivity at `VTUNE` | −237 / −195 / −190 / −154 MHz/V |
 | Modulation index, estimate from these | 0.52 / 0.52 / 0.51 / 0.49 (limits 0.45 – 0.55) |
-| **Data transmission** | **Pass at all four corners** (index 0.49 – 0.51, every bit right, [table](#data-transmission)) |
 | Layout checks | All pass ([list](signoff_record.md#checks-on-this-file)); the organizers' Calibre has not run on this file |
 
 ### Data transmission
@@ -104,7 +114,55 @@ The extracted DAC drives the RF part for 9.5 µs with the bits 01010011 at 1 Mb/
 | TT/50 | 0.510 | 0.91 | all right | +1.81 dBm | −28.3 dBc | 7.4 mA | 7.4 mA | **Pass** |
 | SS/50 | 0.488 | 0.91 | all right | −0.47 dBm | −14.2 dBc | 7.2 mA | 6.4 mA | **Pass** |
 
+### Prescaler
+
+`VDD_VCO` is swept from 1.6 to 3.2 V in 0.9 µs, so the VCO runs from far below channel 37 to far above it. The transistor-level prescaler has to count 33 VCO cycles in every
+period ([`so_h.sh`](../build/sim/signoff/so_h.sh), `pmap2.py`).
+
+| Corner | VDD_VCO | Output frequency | Channel 37 at | Periods with 33 cycles | Result |
+|---|---|---|---|---|---|
+| FF/−40 | 1.60 – 3.20 V | 1.90 – 4.54 GHz | 1.83 V | 43 of 43 | **Pass** |
+| TT/27 | 1.62 – 3.19 V | 1.29 – 3.37 GHz | 2.35 V | 30 of 30 | **Pass** |
+| TT/50 | 1.61 – 3.18 V | 1.25 – 3.24 GHz | 2.41 V | 29 of 29 | **Pass** |
+| SS/50 | 1.63 – 3.19 V | 0.91 – 2.66 GHz | 2.90 V | 23 of 23 | **Pass** |
+
+### Power-up
+
+`vdd` rises from 0 to 3.3 V in 100 ns, and `VCTRL` goes from 0 to its channel-37 value between 150 and 300 ns. Every node starts at 0 V. The run passes if the output follows the VCO
+at the end of 3 µs and the prescaler divides by 33.
+
+| Corner | Output follows the VCO from | VDD_VCO at the end | Output frequency | Output | Result |
+|---|---|---|---|---|---|
+| FF/−40 | 1.6 µs | 1.83 V | 2.407 GHz | +3.7 dBm | **Pass** |
+| TT/27 | 1.9 µs | 2.35 V | 2.403 GHz | +2.7 dBm | **Pass** |
+| TT/50 | 1.8 µs | 2.42 V | 2.414 GHz | +2.2 dBm | **Pass** |
+| SS/50 | 0.1 µs | 2.92 V | 2.414 GHz | −0.9 dBm | **Pass** |
+
+- **The first 2 µs:** the regulator starts at its upper end, 3.2 V, at every corner, so the VCO first runs at its highest frequency. Except at SS/50 the RF chain is too slow for twice that
+  frequency. The output then carries the VCO's own frequency instead (1.5 – 2.3 GHz).
+- **After that:** at these three corners VDD_VCO dips at 1.5 – 1.9 µs (lowest at FF/−40, 0.91 V) and settles, and the output follows. ad94b28 did the same. The PLL needs hundreds of µs
+  to lock, so this is over long before.
+
+### DAC mismatch
+
+Every resistor and transistor of the extracted DAC gets random mismatch ([`mmH.sh`](../build/sim/signoff/mmH.sh), `mmHfull.py`), with the same assumptions and limits as in the
+[earlier test](signoff_tests.md#4-dac-mismatch-monte-carlo): poly resistors match to 6 %·µm, which is pessimistic. The VCO's sensitivity is set at each corner so that the chip without mismatch
+gives the index of the data run.
+
+| Corner | Chips | Pass | Gain spread (σ) | Index, data run | Index, 11110000 pattern | Bit errors |
+|---|---|---|---|---|---|---|
+| FF/−40 | 30 | 30 | 2.6 % | 0.485 – 0.538 | 0.493 – 0.546 | 0 |
+| TT/27 | 100 | 100 | 2.4 % | 0.482 – 0.536 | 0.490 – 0.545 | 0 |
+| TT/50 | 30 | 30 | 2.7 % | 0.483 – 0.536 | 0.490 – 0.545 | 0 |
+| SS/50 | 30 | 30 | 2.7 % | 0.462 – 0.513 | 0.469 – 0.521 | 0 |
+
+- **All 190 chips pass.** On ad94b28, 258 of 260 did. The gain spread is larger than there (2.4 % instead of 1.8 % at TT/27), because the new `VTUNE` resistors are shorter. The index
+  without mismatch is lower at TT/27 (0.510 instead of 0.518), which leaves more room to the upper limit.
+- **Expected yield** (normal fit, worst corner FF/−40): about 99 % at 6 %·µm, and about 100 % at 3 %·µm.
+
+![DAC mismatch on the submitted layout](img/dac_mismatch_gain_submitted.png)
+
 ### Not repeated yet
 
-**The results of the older layouts in [signoff_tests.md](signoff_tests.md) are kept for reference only.** Lock, power-up, the prescaler over its whole range and
-the DAC mismatch are being repeated with the right capacitances. Monte Carlo of the RF part, supply corners and pad to pad have not been repeated. The new `VTUNE` resistors are shorter, so the spread of the DAC gain from mismatch grows from about 2 % to 2.4 % (estimate).
+**The results of the older layouts in [signoff_tests.md](signoff_tests.md) are kept for reference only.** The PLL lock is being repeated
+with the right capacitances. Monte Carlo of the RF part, supply corners and pad to pad have not been repeated.

@@ -16,11 +16,19 @@ layout before the fixes, ad94b28, which has the same circuit.
 
 ## Summary
 
+**Submitted file:**
+
 | Area | Result |
 |---|---|
 | [Layout checks](#1-layout-checks) (DRC, antenna, LVS, pad fit, salicide, connectivity) | **Pass** on the submitted file |
 | [Calibre DRC errors of the organizers' run](calibre_drc.md) | Two runs so far. The layout is changed for every rule they reported in this block, and our look-alike checks find nothing left; **Calibre has not been run on the current file** |
-| [Data transmission on the submitted layout, four corners](extraction_correction.md#data-transmission) | **Pass** at all four corners (index 0.49 – 0.51, every bit right), and so do the RF runs |
+| [Simulations with the right capacitances](extraction_correction.md#tests-on-this-file) | RF output, data transmission (index 0.49 – 0.51, every bit right), prescaler range, power-up and DAC mismatch (190 of 190 chips) **pass** at all four corners. The PLL lock is running |
+| [Digital](#7-digital) (GitHub Actions, static timing at 3.3 V) | **Pass** |
+
+**Older layouts, simulated with wrong capacitances** (for reference only):
+
+| Area | Result |
+|---|---|
 | [PLL and RF](#2-pll-and-rf) (channel search, prescaler, cold-start lock, RF, power-up, Monte Carlo, DC point) | **Pass** at all four corners, on ad94b28 |
 | [Supply range, DC point at 3.0 and 3.6 V](#2-pll-and-rf) (full chip, from the pins) | **SS/50 at 3.0 V cannot reach channel 37**: VDD_VCO reaches 2.79 V of the 2.93 V needed; about 3.15 V of `vdd` is enough. The other corners have ≥ 0.43 V to spare |
 | [Full chip from the pins only, 6 µs start-up](#2-pll-and-rf) | **Pass** at all four corners, on ad94b28: biases, regulator, VCO, reference and divider start by themselves |
@@ -29,7 +37,6 @@ layout before the fixes, ad94b28, which has the same circuit.
 | [DAC mismatch Monte Carlo](#4-dac-mismatch-monte-carlo) | 258 of 260 dies pass, 0 bit errors. Two TT/27 dies reach index 0.5517 / 0.5515 |
 | [Pad to pad, TT/27](#5-pad-to-pad-tt27) | **Pass**: the whole packet from the pins, 1024 of 1024 codes, 128 of 128 bits, CRC correct; packet start and end decoded at `ANT` |
 | [Supply current](#6-supply-current) | **Pass**: at most 7.34 mA on `vdd` and 15.8 mA on `vss` (limit 60 mA each). `ANT` uses 88 % of its 10 mA |
-| [Digital](#7-digital) (GitHub Actions, static timing at 3.3 V) | **Pass** |
 
 **E03 is not signed off yet.** [Section 8](#8-not-done-failed-or-open) lists what failed, what was not run and what
 is still open.
@@ -43,7 +50,7 @@ is still open.
 | a652886 (2026-12-30) | a70d889 without two shapes that had no area. Same masks | Layout checks |
 | 6f4cb78 (2026-12-30) | a652886 with the file [cleaned up](calibre_drc.md#recheck-and-clean-up-2026-12-30) and 14 strips of substrate taps tied to `vss`. **Misses its specification with the right wiring capacitance** | Layout checks |
 | d0cd1e3 (2026-12-30) | 6f4cb78 with metal around the VCO ring, a wider RF driver and shorter feedback resistors in the RF chain. **Its VCO is [too slow](extraction_correction.md#what-it-did-to-the-chip); do not use it** | Layout checks, RF runs that lacked two junctions |
-| **Submitted file** (2026-12-31) | 6f4cb78 with the [changes for the right capacitances](extraction_correction.md#what-changed-in-the-layout): higher tuning voltage, a wider RF driver, wider first stages and shorter feedback resistors in the RF chain | Layout checks (section 1), [RF and data runs at four corners](extraction_correction.md#tests-on-this-file) |
+| **Submitted file** (2026-12-31) | 6f4cb78 with the [changes for the right capacitances](extraction_correction.md#what-changed-in-the-layout): higher tuning voltage, a wider RF driver, wider first stages and shorter feedback resistors in the RF chain | Layout checks (section 1), [RF, data, prescaler, power-up and DAC mismatch at four corners](extraction_correction.md#tests-on-this-file) |
 | ad94b28, md5 `8cf84dbb…` (DAC mismatch fix) | `EV2` frame; `E03_DACR4` / `E03_VTN4` with segmented resistors | Every test in sections 2 – 6 |
 | a93fc7e | `EV2` frame, tracking DAC with `E03_DACR2` / `E03_VTN` | None (layout checks only, repeated here) |
 | 23bd0ec | v9 frame (`CV7`), tracking DAC with `E03_DACR2` / `E03_VTN` | The first PLL, RF and data runs (run letter T), kept for comparison |
@@ -321,9 +328,9 @@ currents within 0.03 mA.
 |---|---|
 | Lock of the full chip from the pins only | The 6 µs start-up runs pass at every corner (section 2). A transistor-level lock of the whole chip is not feasible; the lock runs use a behavioural VCO |
 | `vdd` below about 3.15 V at SS/50 | VDD_VCO cannot reach channel 37 (2.79 of 2.93 V at 3.0 V). The other corners are fine at 3.0 V |
-| DAC mismatch at TT/27 | 2 of 100 dies just over 0.55 at 6 %·µm. A 1 % lower DAC gain would centre the index (about 99.9 % at every corner); not made |
+| DAC mismatch at TT/27 | On ad94b28, 2 of 100 dies are just over 0.55 at 6 %·µm. On the submitted file all 190 chips pass ([results](extraction_correction.md#dac-mismatch)) |
 | `ANT` current with the VCO off | 12 – 13 mA at FF/−40, over the pad's 10 mA |
-| FF/−40 power-up | VDD_VCO dips to 0.90 V at 1.5 µs before it recovers; the output follows the VCO at the end |
+| FF/−40 power-up | VDD_VCO dips to 0.90 V at 1.5 µs before it recovers (0.91 V on the submitted file); the output follows the VCO at the end |
 | LVS with the PDK's own tech file | Fails on the Schottky diodes; the fix has to be agreed with the organizers |
 | Latch-up, Appendix B, ESD review | Not run. The connectivity check is done (section 1); see the [sign-off record](signoff_record.md#status-of-the-final-gate) |
 | Pad to pad at other corners | Only TT/27 was run |
@@ -335,6 +342,7 @@ not run from a fresh clone ([details](reproduce.md#rebuilding-the-chip-and-the-s
 
 | Test | Scripts |
 |---|---|
+| Submitted file, right capacitances | `signoff/tx6.sh`, `mkstream.py` (data transmission); `so_h.sh`, `vcotab.py` (prescaler, power-up, lock); `mmH.sh`, `mmHfull.py`, `dacmm_plot.py` (DAC mismatch); `barsv.py` and the netlists: `build/pex/single_count/` |
 | PLL and RF | `signoff/so_res4.sh` (log `so_res4_results.txt`), `rerun_mc_abstol.sh`; 23bd0ec: `so_trk.sh`. Both use `tune37_trk.py`, `tvT.py`, `pmap2.py`, `pupchk.py`, `pup5chk.py`, `slips.py`, `bars/bars.py`, `bars2c.py`, `bars3.py`, `quickres.py`, `speccmp.py`, `lock/lock.py`, `moscap_series.py`, `strap_eval.py` |
 | Full chip from the pins | `chip5/chip_tb.py`, `pins_run.sh`, `dcv_run.sh` (results `dcv_results.txt`); wire-resistance extraction `chip5/chip_rc/ext_rc.sh`; solver-settings check `bars/bars_numtest.py` |
 | Data transmission | `signoff/tx_trk.py` (run by `so_res4.sh`), `tx_trk_queue.sh`, `tt27_fix.sh`, `tt50_fix.sh`, `fmdemod.py`, `slotfreq.py`, `tx_plot.py`, `trkpex.py` |

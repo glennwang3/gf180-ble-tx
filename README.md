@@ -96,8 +96,9 @@ block has a GDS and an extracted SPICE netlist. Details are in
   look-alike checks find nothing left. Calibre has not been run on the current file yet ([docs/calibre_drc.md](docs/calibre_drc.md)).
 - **Sign-off simulations:** **the post-layout results before 2026-12-31 are not valid.** Their capacitances were wrong, and the layout was changed
   after they were corrected ([docs/extraction_correction.md](docs/extraction_correction.md)). With the right values the RF part works at all four corners: it
-  divides by 33 and gives −0.38 dBm (SS/50) to +3.37 dBm (FF/−40) into 100 Ω. The data runs pass at all four corners
-  (index 0.49 – 0.51, every bit right). Lock, power-up, Monte Carlo and the other runs in [docs/signoff_tests.md](docs/signoff_tests.md) have to be repeated.
+  divides by 33 and gives −0.38 dBm (SS/50) to +3.37 dBm (FF/−40) into 100 Ω. Data transmission (index 0.49 – 0.51,
+  every bit right), prescaler range, power-up and DAC mismatch pass at all four corners too. The PLL lock is being repeated. Monte Carlo of the RF part, supply corners and pad to pad
+  have to be repeated.
 - **After PEX (earlier layouts):** BLE channel 37 is reached at TT/27 (+3.7 dBm), FF/−40 (+0.2 dBm), TT/125 (+3.8 dBm) and SS/85
   (+3.3 dBm). A pins-only DC run of the whole extracted chip gives VTUNE 1.20 V. With the on-chip 1 MHz reference
   the TT loop locks onto channel 37 without lost cycles, within 3.2 MHz at 160 µs (±50 kHz projected at ~365 µs),

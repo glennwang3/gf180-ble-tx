@@ -171,6 +171,8 @@ Measure:
 half-carrier line meet the local limits with the filter fitted.
 
 **T7. Startup.** Some simulations of earlier layouts showed the output stage oscillating when the VCO was not running.
+In the [power-up simulations](extraction_correction.md#power-up) of the submitted layout, the strongest line is at
+1.5–2.3 GHz for up to 1.9 µs before the output follows the VCO.
 Use the fastest zero-span and max-hold sweeps from 10 MHz to 3 GHz. Record the output:
 
 1. during power-up, 20 times, with `vdd` ramps of 1 ms and 100 ms
@@ -244,7 +246,7 @@ Check these limits against the current Bluetooth RF PHY test specification befor
 
 **Deviation may miss its limit on some chips.** It changes with the manufacturing process, and the chip has no pin to
 adjust it. In simulation the modulation index is 0.49 at the slow, hot corner (SS, 50 °C) and 0.51 at the other three corners
-(limits 0.45–0.55). Small differences between the DAC's resistors spread it by about 2.4 % from chip to chip (standard deviation, estimate).
+(limits 0.45–0.55). Small differences between the DAC's resistors spread it by about 2.4 % from chip to chip (standard deviation in simulation).
 A chip outside the limit can still pass T8.
 
 **T11. Supply and temperature.** At 3.3 V, repeat T2, T3 and T5–T8 at −40, 25 and 50 °C. At 25 °C, also repeat them at

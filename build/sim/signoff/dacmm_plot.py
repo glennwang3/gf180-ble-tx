@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Chart of the DAC mismatch Monte Carlo: DAC gain change per die at each corner against the gain window that keeps the
 modulation index (data run A and BLE pattern B) inside 0.45 .. 0.55.     python3 dacmm_plot.py OUT.png
-env AD (result directory, default dacmm/ar6), TITLE (chart heading)"""
+env AD (result directory, default dacmm/ar6), TITLE (chart heading), ORDER (corners from top to bottom), SUB (text under the heading, | = new line),
+TSIZE (size of the heading; it is then centred)"""
 import json
 import os
 import sys
@@ -13,7 +14,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 AD = os.environ.get("AD", "/foss/designs/pll_compact/sim/signoff/dacmm/ar6")
 ev = json.load(open(f"{AD}/eval.json"))
 LAB = {"ff-40": "FF / -40 C", "ss50": "SS / 50 C", "tt27": "TT / 27 C", "tt50": "TT / 50 C"}
-ORDER = ["ff-40", "ss50", "tt27", "tt50"]
+ORDER = os.environ.get("ORDER", "ff-40 ss50 tt27 tt50").split()
 INK, INK2, GRID, BLUE, RED, BAND = "#191919", "#666666", "#e6e6e6", "#257de0", "#dc3c3d", "#e3f0fd"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "text.color": INK, "axes.labelcolor": INK2,
                      "xtick.color": INK2, "ytick.color": INK2})
@@ -58,11 +59,12 @@ for s in ("top", "right", "left"):
     ax.spines[s].set_visible(False)
 ax.spines["bottom"].set_color(GRID)
 ax.tick_params(axis="y", length=0)
+TS = os.environ.get("TSIZE")
 fig.suptitle(os.environ.get("TITLE", "Tracking DAC mismatch: every die decodes all bits; only the gain spread can push the "
-                            "index out of 0.45 - 0.55"), x=0.01, ha="left", fontsize=11, fontweight="bold")
-ax.set_title("Each dot is one simulated die (same die = same mismatch seed at every corner). Shaded = gain range where the index "
-             "stays in limits.\nPoly resistor matching assumed 6 %.um (pessimistic; yield scales with it). 0 bit errors in 4000 "
-             "random bits on every die.", loc="left", fontsize=8.5, color=INK2)
+                            "index out of 0.45 - 0.55"), x=0.48 if TS else 0.01, ha="center" if TS else "left", fontsize=float(TS or 11), fontweight="bold")
+ax.set_title(os.environ.get("SUB", "Each dot is one simulated die (same die = same mismatch seed at every corner). Shaded = gain range where the index "
+             "stays in limits.|Poly resistor matching assumed 6 %.um (pessimistic; yield scales with it). 0 bit errors in 4000 "
+             "random bits on every die.").replace("|", "\n"), loc="center" if TS else "left", fontsize=8.5, color=INK2)
 fig.subplots_adjust(left=0.1, right=0.86, top=0.84, bottom=0.13)
 fig.savefig(sys.argv[1])
 print("saved", sys.argv[1])
