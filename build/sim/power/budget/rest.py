@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Transmit-time supply current of the blocks outside the RF partition, plus the pad cells (user 2026-12-04: "calculate
 the total current draw while transmitting data, including the capacitance from driving the pads").
-Transistor level (LVS reference netlists of build/spice/macros, no wiring parasitics) at a corner, each block on its own
+Transistor level (the netlists of build/spice/macros as of main 96789b8, no wiring parasitics) at a corner, each block on its own
 3.3 V source so its current can be read alone:
     divider (ble_feedback_divider, clocked by PRESCALED_N at 37 MHz = 1 MHz x P 37, cfg 17), glue_b (prescaler-output
     inverter, ties, clk_fdbk buffer, PFD feedback mux), TS_PFD (REF 1 MHz from glue_a, FB from glue_b), charge pump

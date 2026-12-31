@@ -42,7 +42,7 @@ RESULT    all steps passed
 | Step | What it checks |
 |---|---|
 | `drc`, `antenna` | The PDK's KLayout rules |
-| `lvs` | Flat Magic extraction against the netlists, compared by Netgen |
+| `lvs` | Flat Magic extraction against the [schematic netlists](../build/spice/README.md), compared by Netgen |
 | `butted` | n+ and p+ diffusion that touch. Salicide shorts them, and LVS does not see it. The check is tested first on five small layouts with known answers |
 | `density` | Reported only, because the rules apply to the whole chip after fill |
 
@@ -59,7 +59,7 @@ section runs the newest rules.
 
 ## The organizers' LVS scripts
 
-These extract cell by cell and read `lvs_config.json`. From the root of this repository inside the container (about 3 minutes each):
+These extract cell by cell and read `lvs_config.json`. From the root of this repository inside the container (about half a minute each):
 
 ```sh
 git clone --depth 1 --branch wafer.space-run1 https://github.com/d-m-bailey/extra_be_checks.git ../extra_be_checks

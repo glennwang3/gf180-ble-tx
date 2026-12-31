@@ -45,6 +45,12 @@ Each input's PD and PU pins are about 60 and 65 µm from its signal pin, because
 block drives every pad control input. Nothing inside the block needs any other connection. `build/layout/ev2fit.py`
 places the PDK pad cells above the block and checks that each of the 23 pins joins its own pad and nothing else.
 
+## LVS: netlists
+
+Since 2026-12-31 all netlists in `build/spice/` are schematics, and each block can be used on its own ([where each one comes from](../build/spice/README.md)).
+Before that, seven of the 18 blocks had netlists extracted from their own layouts. The digital blocks are now netlists of the PDK's standard cells, so LVS also reads
+`gf180mcu_fd_sc_mcu7t5v0.spice`. Your `extra_be_checks` scripts do that by themselves; `lvs_config.json` did not change.
+
 ## LVS: Schottky diodes
 
 The VCO has two `sc_diode` devices. The stock `gf180mcuD.tech` (open_pdks 7b70722e) extracts them as six fragments. Netgen

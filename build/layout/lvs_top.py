@@ -2,8 +2,9 @@
 """
 Top-level LVS of PLL_COMPACT (or PLL_TSPFD with PFD_VARIANT=ts).
 
-Reference = one instance per macro, each macro's netlist taken from its own (independently verified)
-extraction / LVS reference, wired by the intended top-level net map below.
+Reference = one instance per macro, each macro's schematic netlist, wired by the intended top-level net map below.
+            Final chip (since 2026-12-31): the blocks listed in SCHEM use the netlists of build/spice/macros.  Before,
+            seven of them used an extraction of their own layout, so LVS could not find an error inside them.
 Layout    = the top cell flattened, ALL labels removed, then exactly one label per top-level net
             (so magic cannot join nets through same-name labels).
 """
@@ -95,6 +96,13 @@ DECAP_ON = lm.LM5 and BT.PINS8 and os.environ.get("DECAP_CELL", "1") != "0" and 
 if DECAP_ON:
     OWN_REF["decap"] = (f"{lm.OUT}/DECAP_100P.spice", "DECAP_100P")
     MAP["decap"] = {"VDD": "VDD", "VSS": "VSS"}
+# final chip only: blocks with a schematic netlist in the repository's build/spice/macros.  They were drawn outside these scripts, except the
+# RF chain, whose resistors calfix/chainres.py made shorter after build_chain_c.py had written its netlist
+SCH = os.path.normpath(os.path.join(HERE, "..", "spice", "macros"))
+SCHEM = {"prescaler": "32_33_Complete_Prescaler", "divider": "ble_feedback_divider", "pump": "Charge_Pump_FE",
+         "tx": "ble_tx_uart", "glue_a": "e03_glue_a", "glue_b": "e03_glue_b", "vco": "Differential_VCO_LC",
+         "tspfd": "TS_PFD", "chain": "RF_CHAIN_PA"} if lm.LM5 and BT.PINS8 else {}
+STDLIB = "/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/spice/gf180mcu_fd_sc_mcu7t5v0.spice"
 TX0 = (-340.0, -95.0)
 TOP_LABELS = [  # net, layer(l, d), x, y  -- one per net
     ("CORE_CLK", (53, 10), -8.0, 20.0), ("MC", (46, 10), 10.0, 24.26), ("FB_1M", (42, 10), 75.5, 32.10),
@@ -162,10 +170,13 @@ def subckt_ports(path, name):
 
 
 def macro_refs():
-    """self-extract the A01 macros (flattened, own labels kept)"""
+    """schematic netlists (SCHEM); older variants: self-extract the A01 macros (flattened, own labels kept)"""
     refs = {}
     for key in ("prescaler", "divider", "pfd", "pump", "tx", "glue_a", "glue_b"):
         if key not in BT.PLACE:
+            continue
+        if key in SCHEM:
+            refs[key] = (os.path.join(SCH, f"E03_{SCHEM[key]}.spice"), f"E03_{SCHEM[key]}")
             continue
         gds, cell = BT.PLACE[key][0], BT.PLACE[key][1]
         d = os.path.join(OUT, "ref_" + key)
@@ -198,11 +209,13 @@ def macro_refs():
                          "TS_PFD")
     for k, (f, n) in OWN_REF.items():
         refs[k] = (os.path.join(HERE, f), n)
+    for key in [k for k in refs if k in SCHEM]:
+        refs[key] = (os.path.join(SCH, f"E03_{SCHEM[key]}.spice"), f"E03_{SCHEM[key]}")
     return refs
 
 
 def reference(refs):
-    lines = [f"* {TOPN} top-level LVS reference"]
+    lines = [f"* {TOPN} top-level LVS reference"] + ([f".include {STDLIB}"] if SCHEM else [])
     seen = set()
     for key, (f, n) in refs.items():
         if f not in seen:

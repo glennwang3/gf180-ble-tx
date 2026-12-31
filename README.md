@@ -40,8 +40,8 @@ DAC, an RF buffer chain with the PA device, and the UART/modulator. The PLL bloc
 | `analog/`  | xschem schematics, ngspice/Xyce testbenches, layouts for DCO, PA, dividers |
 | `digital/` | Verilog modulator and UART; cocotb tests; synthesis, timing and LibreLane config |
 | `analog/pll_blocks/` | Current PLL block layouts, extracted netlists and Xschem sheets |
-| `build/`   | `E03` tapeout integration: GDS, LVS reference, build and export scripts, verification, post-PEX sims |
-| `tapeout/` | Place-and-route results of the UART / modulator block. The chip's tapeout files are in `build/` |
+| `build/`   | `E03` tapeout integration: GDS, [schematic netlists](build/spice/README.md) of all blocks, build and export scripts, verification, post-PEX sims |
+| `tapeout/` | Place-and-route results of the UART / modulator block, a later version than [the one in the chip](build/macros/ble_tx_uart/README.md). The chip's tapeout files are in `build/` |
 | `test/`    | Bench tools for the test plan, and the test results |
 | `docs/`    | Sign-off record, integration notes, test plan and project plan |
 | `scripts/` | `verify_e03.sh` (chip checks) and the CI result check |
@@ -90,7 +90,7 @@ block has a GDS and an extracted SPICE netlist. Details are in
   detector's feedback when `reset_n` rises: low or open = the on-chip divider (the pin then outputs the 1 MHz
   divider clock), held high = the pin itself drives the feedback input.
 - **Checks:** DRC (variant D) finds no layout or antenna errors with the October 2025 rules or with the newest ones
-  (`b3eb7dd8`, 2026-12-15), and Magic DRC shows no real errors. Fill and density are left to the organizers. With this repository's magic tech file, LVS against `build/spice/` matches uniquely (23,425 devices, 12,850 nets). The PDK's
+  (`b3eb7dd8`, 2026-12-15), and Magic DRC shows no real errors. Fill and density are left to the organizers. With this repository's magic tech file, LVS against the schematic netlists in [`build/spice/`](build/spice/README.md) matches uniquely (23,425 devices, 12,850 nets). The PDK's
   own file does not read the two Schottky diodes correctly ([details](docs/integration_notes.md#lvs-schottky-diodes)). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/A01_topcell.gds`.
 - **Calibre DRC:** the organizers' second run (on c029088) left 40 results in this block, from two rules. The layout is changed for both, and our
   look-alike checks find nothing left. Calibre has not been run on the current file yet ([docs/calibre_drc.md](docs/calibre_drc.md)).

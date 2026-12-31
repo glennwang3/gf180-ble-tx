@@ -41,7 +41,7 @@ sign-off was then run on it (23bd0ec); [`docs/signoff_tests.md`](../docs/signoff
 | Standard cells | `gf180mcu_fd_sc_mcu7t5v0` (LibreLane, PDK gf180mcuD) |
 | GDS / top cell | `gds/A01_topcell.gds` / top cell `E03`; every other non-standard cell carries the `E03_` prefix |
 | Block frame | layer **0/0**: (0, 0) .. (1005, 605) µm, origin at its lower-left corner. The design (307 µm tall) sits below an 80 µm pin band at the top, with the decoupling capacitor under it. |
-| LVS reference | `spice/E03_lvs.spice` + `spice/macros/E03_<cell>.spice`; root `lvs_config.json` (`TOP_SOURCE` = `TOP_LAYOUT` = `E03`, `LAYOUT_FILE` `$UPRJ_ROOT/build/gds/A01_topcell.gds`) |
+| LVS reference | Schematic netlists ([`spice/`](spice/README.md)): `spice/E03_lvs.spice` + `spice/macros/E03_<cell>.spice`; root `lvs_config.json` (`TOP_SOURCE` = `TOP_LAYOUT` = `E03`, `LAYOUT_FILE` `$UPRJ_ROOT/build/gds/A01_topcell.gds`) |
 
 ![E03 block](doc/E03_5LM.png)
 
@@ -264,7 +264,7 @@ connections at the block's pins) for new RF runs.
 | Antenna, variant D, all three rule versions | 0 |
 | Magic DRC | No real errors ([details](../docs/calibre_drc.md#klayout-and-magic-drc-2026-12-26)) |
 | The organizers' five Calibre rules, re-created in KLayout (`verification/calibre_checks.py`) | 0 in the block, [rechecked on 2026-12-21](../docs/calibre_drc.md#recheck-2026-12-21). Calibre has not been rerun |
-| LVS: flat magic extraction (`layout/lm5/tech/gf180mcuD_sk.tech`) vs `spice/`, netgen | Circuits match uniquely, 23,425 devices, 12,850 nets, no property errors. **With the PDK's own magic tech file LVS fails on the two Schottky diodes** ([why, and the patch](../docs/integration_notes.md#lvs-schottky-diodes)) |
+| LVS: flat magic extraction (`layout/lm5/tech/gf180mcuD_sk.tech`) vs the [schematic netlists](spice/README.md) in `spice/`, netgen | Circuits match uniquely, 23,425 devices, 12,850 nets, no property errors. **With the PDK's own magic tech file LVS fails on the two Schottky diodes** ([why, and the patch](../docs/integration_notes.md#lvs-schottky-diodes)) |
 | Salicide shorts (touching n+ / p+ diffusion; `verification/buttedchk.py`) | None. `verification/buttedtest.py` tests the check on five layouts with known answers |
 | 6LM-only layers (MetalTop 53/0, Via5 82/0) | 0 shapes |
 | Blocks (VCO, regulator, loop filter, chain + PA, TS_PFD, DAC cells incl. `E03_TRKDAC`, `E03_TRKSEN`, `E03_DACR4`, `E03_VTN4`) | DRC 0 (variant D) and LVS unique each |
@@ -272,8 +272,8 @@ connections at the block's pins) for new RF runs.
 | `ble_tx_uart` static timing at the chip's 3.3 V (`sim/sta_uart/sta33.sh`; signed off at 4.5–5.5 V) | setup ≥ +88.6 ns, hold ≥ +0.40 ns at SS/125 3.0 V, SS/−40 3.0 V, TT 3.3 V, FF/−40 3.6 V, FF/125 3.6 V; only 3 ns-limit slew flags at SS/125 3.0 V (worst 4.66 ns, library limit 15.6 ns) |
 | Density | Metal2..Metal5 < 30 % of the block; chip-level fill is expected from the integration flow |
 
-The VCO's LVS reference (`layout/lm5/vco/ref_5lm.spice`) is its gf180mcuD extraction
-(`layout/vco_cc/ref_mcud.py`). That extraction matches the connectivity of the team's delivered VCO uniquely.
+Until 2026-12-30 the LVS references of the VCO, the prescaler, the charge pump and the four digital blocks were extractions of these
+blocks. They are now schematic netlists ([`spice/README.md`](spice/README.md)).
 
 ## Post-layout results
 
@@ -401,10 +401,11 @@ settles at a lower VCTRL with nearly the same dynamics.
 | Path | Contents |
 |---|---|
 | `gds/A01_topcell.gds` | Tapeout GDS (self-contained, 0/0 frame) |
-| `spice/` | LVS reference used by the root `lvs_config.json` |
+| `spice/` | [Schematic netlists](spice/README.md) of the chip and its 18 blocks, used for LVS by the root `lvs_config.json`; the converter for the digital blocks; function tests |
 | `layout/` | Build, route, check and export scripts. `lm.py` holds the stack settings (gf180mcuD, 5LM, variant D, magic tech); `route5.py` is the 5LM top-level router; `export_e03.py` writes the tapeout folder; `lm5/` holds the 5LM tech, check scripts, block netlists and pin table; `trk/` holds the tracking-DAC cells and the edit of the 791335c layout |
 | `pex/` | gf180mcuD RC extractions of the 5LM layout: `RF_PART` (VCO, chain + PA, prescaler, regulator, bias + routing) and `LOOP_PART` (TS_PFD, charge pump, bias, regulator, loop filter, glue_a, glue_b + routing) |
 | `macros/glue/` | glue_a / glue_b RTL, LibreLane configs and hardened GDS / LEF / netlists |
+| `macros/ble_tx_uart/` | Gate-level netlist and RTL of [the `ble_tx_uart` version in the chip](macros/ble_tx_uart/README.md) |
 | `sim/` | `chip5/` pins-only full chip, `tx_tt/` RF corners, `lock/` lock and cold start, `sta_uart/` UART timing at 3.3 V, `bars/` RF runs with the board at the pins: inductance and bond wires (`tt27_*`, layout 4ca4131), decoupling capacitor (`decap_*_results.txt`), `signoff/` corner tests that passed on the earlier layout 3d9ad43 (Monte Carlo, settled tuning, data, DC), and what did not |
 | `doc/` | Layout renders (`E03_5LM.png`, `E03_5LM_m4m5.png`) |
 

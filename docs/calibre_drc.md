@@ -2,7 +2,7 @@
 
 The organizers have run Calibre on this chip twice. The team has no Calibre licence, so
 [`calibre_checks.py`](../build/verification/calibre_checks.py) re-creates the reported rules in KLayout. **Calibre has not been run on the
-current file.** The circuit never changed: the LVS netlists in `build/spice/` are the same throughout, and LVS matches them uniquely.
+current file.** The fixes for Calibre did not change the circuit: the same LVS netlists match before and after them.
 
 Results inside `E03`. The numbers of the first run come from its marker database, those of the second run from its totals and picture:
 

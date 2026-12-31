@@ -56,10 +56,10 @@ PY
         say "$step" FAIL "$n errors, or the run did not finish (see $d.log)"
       fi ;;
     lvs)
-      python3 - "$ROOT" "$GDS" "$TOP" "$d" <<'PY'
+      python3 - "$ROOT" "$GDS" "$TOP" "$d" "$P" <<'PY'
 import json, sys
 import klayout.db as db
-root, gds, top, out = sys.argv[1:5]
+root, gds, top, out, pdk = sys.argv[1:6]
 c = json.load(open(root + "/lvs_config.json"))
 ly = db.Layout(); ly.read(gds); t = ly.cell(top)
 # flat extraction: only the labels directly in the top cell name nets
@@ -72,8 +72,9 @@ for li, x in keep:
     t.shapes(li).insert(x)
 ly.cleanup()
 ly.write(out + "/flat.gds")
+lib = c["STD_CELL_LIBRARY"]            # the digital blocks are netlists of the PDK's standard cells
 with open(out + "/ref.spice", "w") as f:
-    for p in c["LVS_SPICE_FILES"]:
+    for p in [f"{pdk}/libs.ref/{lib}/spice/{lib}.spice"] + c["LVS_SPICE_FILES"]:
         if p:
             f.write(open(p.replace("$UPRJ_ROOT", root)).read() + "\n")
 PY

@@ -106,14 +106,9 @@ if BT.PINS8:
 
 
 if LM5:
-    # 5LM references: the macros self-extracted by lvs_top.py into its 5LM output dir, the converted analog cells
+    # 5LM references: the schematic netlists of LT.SCHEM (written by hand or by spice/digital.sh), the converted analog cells
     L5 = LT.lm.OUT
-    _sub = {"32_33_Complete_Prescaler": (f"{LT.OUT}/ref_prescaler/M_prescaler.spice", "M_prescaler"),
-            "ble_feedback_divider": (f"{LT.OUT}/ref_divider/M_divider.spice", "M_divider"),
-            "Charge_Pump_FE": (f"{LT.OUT}/ref_pump/M_pump.spice", "M_pump"),
-            "ble_tx_uart": (f"{LT.OUT}/ref_tx/M_tx.spice", "M_tx"),
-            "Differential_VCO_LC": (f"{L5}/vco/ref_5lm.spice", "Differential_VCO_LC"),
-            "RF_CHAIN_PA": (f"{L5}/RF_CHAIN_PA.spice", "RF_CHAIN_PA"),
+    _sub = {**{c: (f"{LT.SCH}/E03_{c}.spice", f"E03_{c}") for c in LT.SCHEM.values()},
             "VCO_REG_L": (f"{L5}/VCO_REG_L_r270.spice", "VCO_REG_L"),
             "PLL_LF_L10": (f"{L5}/PLL_LF_L10.spice", "PLL_LF_L10")}
     REFS = [(_sub[c][0], _sub[c][1], c) if c in _sub else (f, n, c) for f, n, c in REFS]
@@ -194,9 +189,17 @@ def export_gds():
 
 
 def rename_subckt(txt, old, new):
-    txt = re.sub(rf"^(\.subckt\s+){re.escape(old)}(\s)", rf"\g<1>{new}\2", txt, flags=re.M | re.I)
-    txt = re.sub(rf"^(\.ends)(\s+{re.escape(old)})?\s*$", rf"\g<1> {new}", txt, flags=re.M | re.I)
-    return txt
+    """every .ends gets the name of its own .subckt (until 2026-12-30 a bare .ends always got the new name)"""
+    out, cur = [], None
+    for l in txt.split("\n"):
+        k = l.split()
+        if k and k[0].lower() == ".subckt":
+            cur = new if k[1].lower() == old.lower() else k[1]
+            l = re.sub(rf"^(\.subckt\s+){re.escape(k[1])}(\s)", rf"\g<1>{cur}\2", l, flags=re.I)
+        elif k and k[0].lower() == ".ends":
+            l = f".ends {cur}"
+        out.append(l)
+    return "\n".join(out)
 
 
 def export_spice():
@@ -209,11 +212,11 @@ def export_spice():
         new = cname(cell)
         model[old] = new
         f = os.path.join(OUT, "spice", "macros", new + ".spice")
-        open(f, "w").write(f"* {new}: LVS reference of GDS cell {new} (from {os.path.basename(path)}, subckt {old})\n"
-                           + rename_subckt(txt, old, new))
+        head = "" if old == new else f"* {new}: LVS reference of GDS cell {new} (from {os.path.basename(path)}, subckt {old})\n"
+        open(f, "w", newline="\n").write((head + rename_subckt(txt, old, new)).rstrip() + "\n")     # LT.SCHEM files: copied as they are
         files.append(f)
     top = open(SRC_REF).read()
-    lines = [l for l in top.splitlines() if not l.lower().startswith(".include")]
+    lines = [l for l in top.splitlines() if not l.lower().startswith(".include")]    # macros and cells: lvs_config.json
     out = []
     for l in lines:
         if l.startswith(f".subckt {SRC_TOP} ") or l.startswith("X") or l.startswith("+"):
@@ -274,7 +277,7 @@ def check(files, ftop):
     print("layout devices:", n.strip())
     deck = os.path.join(chk, "ref_all.spice")
     with open(deck, "w") as d:
-        for f in files + [ftop]:
+        for f in ([LT.STDLIB] if LT.SCHEM else []) + files + [ftop]:
             d.write(open(f).read() + "\n")
     setup = "/foss/pdks/gf180mcuD/libs.tech/netgen/gf180mcuD_setup.tcl"
     subprocess.run(f"cd {chk} && netgen -batch lvs '{TEAM}.spice {TEAM}' '{deck} {TEAM}' {setup} lvs.report "

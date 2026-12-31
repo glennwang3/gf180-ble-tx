@@ -32,7 +32,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Gate | Status |
 |---|---|
 | Final GDS DRC clean | **KLayout: done. Calibre: to be rerun by the organizers.** Their second run, on c029088, left 40 results in the block (39 MSLOT.9d, 1 IO.0). The layout is changed for both, and our checks find nothing left in the block ([details](calibre_drc.md)). KLayout: 0 layout errors with the newest rules (`b3eb7dd8`), with `0df548b2` and with the October 2025 rules. Magic: no real errors. Fill and density are in their own row |
-| Final GDS LVS clean | **Clean with our tech file, fails with the PDK's own.** Ours matches uniquely (23,425 devices, 12,850 nets, no property errors), also in the [organizers' LVS scripts](reproduce.md#the-organizers-lvs-scripts). The PDK's differs only in the Schottky diodes |
+| Final GDS LVS clean | **Clean with our tech file, fails with the PDK's own.** Ours matches uniquely (23,425 devices, 12,850 nets, no property errors), also in the [organizers' LVS scripts](reproduce.md#the-organizers-lvs-scripts). The PDK's differs only in the Schottky diodes. Since 2026-12-31 the layout is compared with [schematic netlists](../build/spice/README.md) in every block; before, seven blocks were compared with their own extraction |
 | ERC / latch-up | **Connectivity done. Latch-up: the PA's guard rings (IO.1, IO.2) and the distances to the taps (LU.1 – LU.4) pass our own checks** ([details](calibre_drc.md#recheck-2026-12-21)). In a flat extraction every pin is connected and every pad-control output is driven. There is no undriven gate, no net with one connection, no node without a DC path and no floating well ([details](signoff_tests.md#1-layout-checks)). Every substrate tap is [tied to `vss`](calibre_drc.md#recheck-and-clean-up-2026-12-30) through metal |
 | Antenna clean | Done: 0 errors with all three rule versions |
 | Density and fill | **Organizers.** The block has no fill, so these rules are not met by the block alone |
@@ -58,7 +58,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Latch-up (LU.1 – LU.4) and Schottky (SK.1 – SK.17) rules, which the KLayout decks do not contain | Pass, with our own scripts ([details](calibre_drc.md#recheck-2026-12-21)) |
 | Antenna, October 2025 rules | 0 errors |
 | Density, October 2025 rules | 8 whole-chip rules not met: DCF.1b, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4, MT.3. Block coverage of 6f4cb78: COMP 12.0 %, Poly2 11.6 %, Metal1 13.4 %, Metal2 3.2 %, Metal3 6.9 %, Metal4 12.9 %, Metal5 17.5 % |
-| LVS (Magic + Netgen), fresh clone, our tech file | Matches uniquely, and the pin lists are equivalent |
+| LVS (Magic + Netgen), fresh clone, our tech file | Matches the [schematic netlists](../build/spice/README.md) uniquely, and the pin lists are equivalent. Six mistakes planted in the netlists were all found |
 | LVS, fresh clone, the PDK's tech file | **Fails** on the Schottky diodes only |
 | Circuit against ad94b28, extracted with the PDK's KLayout LVS deck | The same devices, nets and sizes. The deck needs [a correction](calibre_drc.md#two-tools-that-report-errors-here); without it, 7 MIM capacitors look open |
 | Fit with the PDK pad cells (`build/layout/ev2fit.py`) | 23 of 23 pins join their own pad; nothing open or shorted. DRC of the block with its pads: 609 errors, all CUP.3 inside the pad cells |
