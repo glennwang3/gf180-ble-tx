@@ -10,10 +10,10 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 |---|---|
 | Project | BLE 4.0 LE Transmitter, team E03 (Brown University Group 3) |
 | Tapeout / shuttle | SSCS Chipathon 2026, Chip 13 (GF180MCU) |
-| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (11,845,918 bytes). Layout: ad94b28 with the [Calibre DRC fixes](calibre_drc.md) (2026-12-19 and 2026-12-25) the [clean-up](calibre_drc.md#recheck-and-clean-up-2026-12-30) and the [changes for the right wiring capacitance](extraction_correction.md) of 2026-12-30 |
-| SHA-256 | `e2c8c8e0d6500aa8f30632d6397a2ed8fddbdeae7ea06afdadee0d169988ba02` |
-| MD5 | `46c004429c899947656d4a7ce8859f62` |
-| Top cell | `E03` (231 cells including `E03`, database unit 0.001 µm, no undefined cells) |
+| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (11,818,190 bytes). Layout: ad94b28 with the [Calibre DRC fixes](calibre_drc.md) (2026-12-19 and 2026-12-25), the [clean-up](calibre_drc.md#recheck-and-clean-up-2026-12-30) of 2026-12-30 and the [changes for the right capacitances](extraction_correction.md) of 2026-12-31 |
+| SHA-256 | `70789c2384f70cbd79125b2a127ae4e721ece619ca251ab8333af873c05131bd` |
+| MD5 | `518dbb59f015861bb6866dd4e9014026` |
+| Top cell | `E03` (227 cells including `E03`, database unit 0.001 µm, no undefined cells) |
 | Size | 1005 × 605 µm (`EV2`), PR boundary on 0/0 |
 | GF180MCU option | `gf180mcuD`, KLayout DRC variant D |
 | Metal stack / top metal | 5 metals / 11 kÅ Metal5 |
@@ -39,7 +39,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Appendix B (rules not coded) | **Not reviewed** |
 | ESD for every pad | **Not reviewed as a whole.** All pads are GF I/O cells. `v_ctrl` has 100 kΩ in series |
 | Electromigration and current | Checked with average-current limits. **Some metal is over them**, including `ANT` ([details](../build/README.md#power-ground-and-pa-wiring)) |
-| Post-layout simulation | **Partly done.** All earlier post-layout runs used wrong wiring capacitance ([details](extraction_correction.md)). With the right values the RF runs pass at all four corners on this file, and a TT/27 data run is in progress. **Lock, power-up, Monte Carlo, prescaler range, supply corners, pad to pad and the other data runs have to be repeated** |
+| Post-layout simulation | **Partly done.** All earlier post-layout runs used wrong capacitances ([details](extraction_correction.md)). With the right values the RF runs pass at all four corners on this file, and data runs at all four are in progress. **Lock, power-up, Monte Carlo, prescaler range, supply corners and pad to pad have to be repeated** |
 | Package, pad and bond map | **Organizers** (package) |
 | Exact PDK and deck versions frozen | Recorded above. DRC was also run with the newest rules, but **the rest of the PDK is older than the organizers' current one** |
 | Submitted GDS is the verified GDS | Yes: DRC, antenna, LVS, pad fit and the salicide check all used this file (checksums above) |
@@ -66,7 +66,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Connectivity (`build/verification/audit/erc2.py`) | Every pin connected, every pad-control output driven; 0 undriven gates, 0 nets with one connection, 0 nodes without a DC path, 0 floating wells |
 | Same-name labels (Magic `extract unique`) | Identical to the plain extraction: no wires joined only by name |
 | Simulation netlist against ad94b28 (`build/verification/audit/lvs2.sh`) | Matches: 23,425 devices, 12,850 nets, all 23 pins on the right nets |
-| Shapes compared with ad94b28 (`build/layout/calfix/xor_cal.py`, every drawn layer, flat) | The 12 areas of the Calibre fixes, the areas of the [changes of 2026-12-30](extraction_correction.md#what-changed-in-the-layout) and the 14 substrate ties differ. Everything else is identical |
+| Shapes compared with ad94b28 (`build/layout/calfix/xor_cal.py`, every drawn layer, flat) | The 12 areas of the Calibre fixes, the areas of the [changes for the right capacitances](extraction_correction.md#what-changed-in-the-layout) and the 14 substrate ties differ. Everything else is identical |
 | Digital tests (GitHub Actions) | The `model` and `sim` workflows passed on every commit from 791335c to 3988876 |
 
 [`reproduce.md`](reproduce.md) has the commands to repeat them.

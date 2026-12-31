@@ -18,7 +18,11 @@
                    metal, empty labels and cells, repeated path points, polygons over 200 points.  No mask changes
   LU.10            49 of the 1,815 substrate taps, 14 strips beside resistor banks, had no metal path to VSS, only the substrate.  Each strip
                    is tied now (Metal1, for the RF chain a Metal3 wire up to the Metal5 ground).  LVS cannot see this
-No device changes: the netlist is the one of main ad94b28.
+  2026-12-31, right capacitances:
+  VCO, RF chain    the wiring, varactor and well capacitances of the earlier simulations had been wrong.  RF driver twice as wide (driver2x.py),
+  VTUNE            stages 1 and 2 of the RF chain as strong as stage 3 (chain12.py), its feedback resistors half as long (chainres.py),
+                   VTUNE from 1.20 to 1.73 V (tunebias.py), no fill near the VCO and the RF chain (nofill.py)
+The fixes for the DRC do not change the circuit; the last group does, and build/spice/macros has the same sizes.
     python3 eco_cal.py IN.gds OUT.gds          (IN = trk/out_res4/PLL_C5.gds; then export_cal.sh)
 Coordinates: PLL frame; e(...) takes E03 coordinates (E03 = PLL + (685.25, 374.18))."""
 import sys
@@ -443,11 +447,13 @@ add("top", "m3", e(637.30, YT[0] - 0.20, 637.70, YT[-1] + 0.20))
 add("top", "v3", es(637.50, YT[0]))
 add("top", "m4", es(637.50, YT[0], 0.40))
 add("top", "v4", es(637.50, YT[0]))                                                                # the Metal5 ground lies above
-# ---- ring load, wider RF driver, chain resistors, fill marker (2026-12-30: the wiring capacitance in the post-layout simulations had been wrong)
-from ringload import ringload, nofill  # noqa: E402
+# ---- RF driver, RF chain and tuning voltage for the right capacitances (docs/extraction_correction.md), fill marker
 from driver2x import driver2x  # noqa: E402
+from chain12 import chain12  # noqa: E402
 from chainres import chainres  # noqa: E402
-ringload(ly, top); driver2x(ly); chainres(ly, 0.7); nofill(ly, top)
+from tunebias import tunebias  # noqa: E402
+from nofill import nofill  # noqa: E402
+driver2x(ly); chain12(ly); chainres(ly); tunebias(ly); nofill(ly, top)
 prune()
 from tidy import tidy  # noqa: E402
 tidy(ly)

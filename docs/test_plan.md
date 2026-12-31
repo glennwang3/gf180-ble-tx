@@ -115,9 +115,9 @@ after releasing it.
 *Expected:* about 6–14 mA at 3.3 V. **Stop if the current passes 25 mA or rises suddenly.**
 
 **T3. Bias.** With `vdd` at 3.3 V, 1.5 V off, `clk` running and reset released, measure `v_ctrl`.
-*Expected:* 1.20 V (1.195–1.214 V in simulation). A 10 MΩ meter reads about 1 % low because of the 100 kΩ resistor, so
-the reading should be about 1.19 V.
-*Pass:* 1.10–1.30 V, steady to 10 mV. The limits are wide because of chip-to-chip variation.
+*Expected:* 1.74 V (1.731–1.742 V in simulation). A 10 MΩ meter reads about 1 % low because of the 100 kΩ resistor, so
+the reading should be about 1.72 V.
+*Pass:* 1.60–1.85 V, steady to 10 mV. The limits are wide because of chip-to-chip variation.
 
 ### Level 2: PLL
 
@@ -269,7 +269,7 @@ equipment, settings, supply voltages and currents, temperature, raw data and pas
 | What you see | Check first |
 |---|---|
 | `vdd` current too high (T2) | Turn the power off. Check for shorts, supply polarity, and inputs driven above `vdd` |
-| `v_ctrl` far from 1.20 V (T3) | Meter input resistance and probe loading. Then compare with the other chips |
+| `v_ctrl` far from 1.74 V (T3) | Meter input resistance and probe loading. Then compare with the other chips |
 | No clock on `clk_fdbk` (T4, T5) | `clk` level and frequency, whether `reset_n` was low after power-up, and whether `clk_fdbk` was low as reset was released |
 | `clk_fdbk` is not `clk` / 8 (T5) | Lock: wait longer, reset again, and change `clk` by ±10 kHz. Then run T9 |
 | T9 works but T5 fails | The fault is probably in the prescaler or divider |

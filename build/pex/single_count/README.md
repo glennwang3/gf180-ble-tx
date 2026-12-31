@@ -11,4 +11,7 @@ capacitance to the substrate on the others ([details](../../../docs/extraction_c
    `FasterCap vco.lst -b -a0.03` in `DIR` solves them (without `-ap`, which does not converge here), and
    `python3 fsnet.py OUT.spice FINAL.spice DIR/fc.log` puts the result into the netlist.
 
+4. `python3 junctions.py FINAL.spice SIM.spice` replaces the VCO's varactors by transistors and adds the junction of the Schottky diodes' well. The PDK's
+   two-terminal models leave both out ([why it matters](../../../docs/extraction_correction.md#2-varactors)).
+
 `barsv.py` is the RF test bench `build/sim/bars/bars.py` with the supply voltage as an extra setting (`VDDV`).

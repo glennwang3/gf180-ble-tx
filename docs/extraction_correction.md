@@ -1,10 +1,12 @@
-# Correction of the post-layout capacitance (2026-12-30)
+# Correction of the post-layout capacitance (2026-12-30 and 2026-12-31)
 
-**Every post-layout simulation in this repository before 2026-12-30 used wrong wiring capacitance.** With the right values the chip file up to
-6f4cb78 misses its specification. The layout was changed for that. This page says what was wrong, what changed and what has been
-tested since.
+**Every post-layout simulation in this repository before 2026-12-31 used wrong capacitances.** Three things were wrong: the wiring, the VCO's varactors and the well
+under the Schottky diodes. The layout was changed for the first one on 2026-12-30 (main d0cd1e3) and for all three on 2026-12-31. This page says what was wrong,
+what changed and what has been tested since. **Please do not use d0cd1e3 or 18b3856 (md5 `46c00442…`):** their VCO is too slow.
 
 ## What was wrong
+
+### 1. Wiring
 
 The RC netlists came from Magic 8.3.636 with `extresist` and `ext2spice extresist on`. For the wiring capacitance this gives:
 
@@ -18,51 +20,77 @@ same tool does not have the error. On the VCO ring it was compared with a 3-D fi
 
 | Wiring capacitance (fF) | O1P | O1N | O2P | O2N | O3P | O3N | O4P | O4N | Sum |
 |---|---|---|---|---|---|---|---|---|---|
-| RC netlist used until now | 17.0 | 17.9 | 9.4 | 8.4 | 10.5 | 9.1 | 8.8 | 9.7 | 90.7 |
+| RC netlist used until 2026-12-30 | 17.0 | 17.9 | 9.4 | 8.4 | 10.5 | 9.1 | 8.8 | 9.7 | 90.7 |
 | Field solver, layout 6f4cb78 | 11.7 | 12.6 | 6.4 | 6.3 | 8.1 | 6.6 | 5.9 | 6.9 | 64.4 |
 | Capacitance-only extraction, layout 6f4cb78 | 10.7 | 11.4 | 5.5 | 5.5 | 7.0 | 5.7 | 5.3 | 6.2 | 57.2 |
-| **Field solver, this file** | **16.7** | **17.6** | **8.9** | **8.9** | **10.1** | **9.5** | **8.9** | **9.1** | **89.8** |
+| **Field solver, this file** | **11.5** | **12.4** | **6.3** | **6.2** | **8.0** | **6.5** | **5.8** | **6.8** | **63.6** |
 
-## What it did to the chip (6f4cb78)
+### 2. Varactors
 
-- **The VCO was about 12 % faster than simulated.** Channel 37 needed VDD_VCO = 2.15 V at TT/27 instead of 2.34 V. At FF/−40 it needed 1.68 V, and the
-  regulator goes down to about 1.70 V, so the loop could not reach the channel.
-- **The modulation index would have been about 0.57 – 0.59** at TT/27, TT/50 and SS/50 (estimate from the tuning sensitivity; limit 0.55).
-- **The RF chain had about 6 dB less gain and got a smaller signal from the VCO.** At SS/50 the output was about −4 dBm, with the half-frequency line
-  only 4 dB below the carrier. At TT/27 the output still followed the VCO, at about +1.9 dBm.
+The eight varactors of the ring are NMOS structures of 1 × 1 µm: the gate is on `VTUNE`, the n+ regions are on the ring, and the bulk is the substrate. The netlists used the
+PDK's capacitor model `cap_nmos_03v3`. It has two terminals and holds only while the n+ regions and the bulk are at the same voltage. On the ring this misses the junction of the n+
+regions (0.88 µm²), the overlap of the gate, and the threshold's dependence on the ring voltage, the corner and the temperature.
+
+The transistor model `nfet_03v3` has all of this. With source, drain and bulk connected, the two models agree within 0.4 fF of 4 fF above 0.8 V. As used in the ring, each output sees 3.5 fF on
+average over the swing, not 1.2 fF.
+
+### 3. Well under the Schottky diodes
+
+The cathode of the frequency doubler's two Schottky diodes is a deep n-well of 23.7 µm² with an edge of 20.1 µm. Its junction to the substrate (`diode_dw2ps` in the PDK) is about 16 fF at the
+doubler's output, three times the wiring there. No netlist had it: the PDK's `sc_diode` has two terminals, and the extraction leaves junctions to the device models.
+
+## What it did to the chip
+
+With all three right, on the layouts so far:
+
+| | FF/−40 | TT/27 | TT/50 | SS/50 |
+|---|---|---|---|---|
+| VDD_VCO for channel 37, 6f4cb78 | 1.77 V | 2.28 V | 2.34 V | 2.84 V |
+| Modulation index, estimate, 6f4cb78 | 0.56 | 0.47 | 0.47 | **0.35** |
+| VDD_VCO for channel 37, d0cd1e3 | 1.89 V | 2.47 V | 2.54 V | **3.11 V** |
+| Modulation index, estimate, d0cd1e3 | 0.51 | **0.41** | **0.41** | **0.30** |
+
+- The regulator reaches 3.07 – 3.11 V at SS/50 with 3.3 V. **d0cd1e3 could not reach channel 37 there.** The metal added around its ring made up for the wiring error, but the varactors had already done most of that.
+- The limits of the modulation index are 0.45 – 0.55. The tuning sensitivity at `VTUNE` = 1.20 V depended on where the varactors' threshold lies, so it changed a lot over the corners.
+- The well took 3 to 4 dB off the 2.4 GHz signal. At SS/50 the RF chain then gave −4.5 dBm, with the half-frequency line only 5 dB below the carrier (sizes of d0cd1e3).
 
 ## What changed in the layout
 
+Compared with 6f4cb78:
+
 | Change | Where | Why |
 |---|---|---|
-| Grounded Metal2 – Metal4 at 0.32 µm from the wires of the ring, and short branches (1.4 – 11 µm) on six of its eight outputs. No device changes | VCO, 20.5 × 25.8 µm (`ringload.py`) | Puts the missing capacitance on the ring, equal on both sides of each stage. VDD_VCO and the tuning sensitivity at channel 37 are back within 1 % of the old simulation |
-| The inverter that drives the RF chain is twice as wide: NFET 1 → 2 µm, PFET 2 → 4 µm | VCO cell (`driver2x.py`) | Brings back the 6 dB of gain |
-| The 22 strips of the chain's feedback resistors are 30 % shorter | RF chain (`chainres.py`) | The chain amplified half the carrier frequency too much at SS/50 (−10 dBc in the output, now −14.5 dBc) |
-| Marker `PMNDMY` (152/5) over the VCO and the RF chain | | Keeps metal fill 6 µm away, so fill cannot change the capacitance |
+| `VTUNE` is 1.74 V, before 1.20 V: resistor to `vdd` 6.65 → 3.25 µm, the five to the DAC 11.23 → 8.30 µm | `E03_VTN4` (`tunebias.py`) | The varactors now switch in the middle of the ring's swing, so the tuning sensitivity is nearly the same at every corner. The DAC gain at `VTUNE` stays (−2 %) |
+| The inverter that drives the RF chain is twice as wide: NFET 1 → 2 µm, PFET 2 → 4 µm | VCO cell (`driver2x.py`) | More 2.4 GHz signal |
+| Stages 1 and 2 of the RF chain are as strong as stage 3: NFET 1 and 1.6 → 2.5 µm, PFET 2 and 3.2 → 5 µm | RF chain (`chain12.py`) | The first stage mostly drove its own wiring |
+| The 22 strips of the chain's feedback resistors are half as long | RF chain (`chainres.py`) | The chain amplified half the carrier frequency too much |
+| Marker `PMNDMY` (152/5) over the VCO and the RF chain | (`nofill.py`) | Keeps metal fill 6 µm away, so fill cannot change the capacitance |
 
-The outline, the pins and the pads are the same. The scripts are in `build/layout/calfix/` and run as part of `eco_cal.py`.
+The metal that d0cd1e3 had around the ring is gone. The outline, the pins and the pads are the same. The scripts are in `build/layout/calfix/` and run as part of `eco_cal.py`.
 
 ## Tests on this file
 
-The netlists now take every capacitance once, from the capacitance-only extraction, and the field solver's values on the ring (91.0 fF, from a version
-that differs in a few details)
+The netlists take every wiring capacitance once, from the capacitance-only extraction, with the field solver's values on the ring. The varactors are `nfet_03v3`, and the well junction is in
 ([scripts](../build/pex/single_count/)). The ground is the wiring alone in the DAC part, without a path through the substrate.
 
 RF runs at channel 37 (`barsv.py`, 200 ns, vdd 3.3 V, with bond wires and board). Limits: ÷33, output locked to the VCO.
 
 | Corner | VDD_VCO | Output frequency | Output | Half-frequency line | Strongest other line | PA current | Prescaler |
 |---|---|---|---|---|---|---|---|
-| FF/−40 | 1.79 V | 2.4059 GHz | +3.40 dBm | −33.8 dBc | −32.5 dBc | 8.4 mA | 33 |
-| TT/27 | 2.33 V | 2.4232 GHz | +2.03 dBm | −26.8 dBc | −30.1 dBc | 7.6 mA | 33 |
-| TT/50 | 2.39 V | 2.4212 GHz | +1.73 dBm | −26.2 dBc | −29.3 dBc | 7.4 mA | 33 |
-| SS/50 | 2.91 V | 2.4134 GHz | −0.18 dBm | −14.5 dBc | −33.0 dBc | 6.1 mA | 33 |
+| FF/−40 | 1.84 V | 2.4102 GHz | +3.37 dBm | −32.1 dBc | −32.6 dBc | 8.5 mA | 33 |
+| TT/27 | 2.37 V | 2.4236 GHz | +2.06 dBm | −27.9 dBc | −31.6 dBc | 7.6 mA | 33 |
+| TT/50 | 2.43 V | 2.4225 GHz | +1.73 dBm | −28.0 dBc | −32.0 dBc | 7.4 mA | 33 |
+| SS/50 | 2.91 V | 2.4042 GHz | −0.38 dBm | −14.5 dBc | −32.4 dBc | 7.2 mA | 33 |
+
+The loop is not in these runs, so the frequency is a little off the channel. The output's phase follows the VCO within 3.1° at every corner. The 3.3 V current is 6.4 – 8.2 mA.
 
 | Check | Result |
 |---|---|
-| VCO alone, channel 37 | VDD_VCO 1.80 / 2.33 / 2.38 / 2.91 V and −228 / −196 / −192 / −163 MHz/V at VTUNE (FF/−40, TT/27, TT/50, SS/50). The old simulations gave 1.80 / 2.34 / 2.40 / 2.93 V and −226 / −195 / −190 / −161 MHz/V |
-| Modulation index, estimate from these | about 0.49 – 0.53 at the four corners (limits 0.45 – 0.55) |
-| **Data transmission, TT/27** | **Running** (started 2026-12-30) |
+| VCO alone, channel 37 | VDD_VCO 1.84 / 2.36 / 2.42 / 2.91 V (FF/−40, TT/27, TT/50, SS/50), inside the regulator's range of 1.70 V (FF/−40) to 3.07 V (SS/50) |
+| Tuning sensitivity at `VTUNE` | −237 / −195 / −190 / −154 MHz/V |
+| Modulation index, estimate from these | 0.52 / 0.52 / 0.51 / 0.49 (limits 0.45 – 0.55) |
+| **Data transmission** | **Running at all four corners** (started 2026-12-31) |
 | Layout checks | All pass ([list](signoff_record.md#checks-on-this-file)); the organizers' Calibre has not run on this file |
 
-**The results of the older layouts in [signoff_tests.md](signoff_tests.md) are kept for reference only.** Not repeated yet with the right capacitance: lock, power-up,
-Monte Carlo, the prescaler over its whole range, supply corners, pad to pad, and the data runs at the other three corners.
+**The results of the older layouts in [signoff_tests.md](signoff_tests.md) are kept for reference only.** Not repeated yet with the right capacitances: lock, power-up,
+Monte Carlo, the prescaler over its whole range, supply corners and pad to pad. The new `VTUNE` resistors are shorter, so the spread of the DAC gain from mismatch grows from about 2 % to 2.4 % (estimate).

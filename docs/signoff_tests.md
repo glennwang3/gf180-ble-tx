@@ -1,10 +1,10 @@
 # E03 sign-off tests
 
 Every sign-off test that has been run on E03: what it checks, which layout it ran on, its result and its limit. The
-chip file is [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds), md5 `46c004429c899947656d4a7ce8859f62`.
+chip file is [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds), md5 `518dbb59f015861bb6866dd4e9014026`.
 The checksums, tool versions and open items are in the [sign-off record](signoff_record.md).
 
-**All post-layout results on this page were simulated with wrong wiring capacitance and do not count for the submitted file**
+**All post-layout results on this page were simulated with wrong capacitances and do not count for the submitted file**
 ([what was wrong, what changed, what has been repeated](extraction_correction.md)). They are kept for reference. The layout checks in section 1 are not affected.
 
 Corners: TT/27 °C, FF/−40 °C, TT/50 °C and SS/50 °C. Supplies: `vdd` 3.3 V, PA from 1.5 V through the choke on
@@ -20,7 +20,7 @@ layout before the fixes, ad94b28, which has the same circuit.
 |---|---|
 | [Layout checks](#1-layout-checks) (DRC, antenna, LVS, pad fit, salicide, connectivity) | **Pass** on the submitted file |
 | [Calibre DRC errors of the organizers' run](calibre_drc.md) | Two runs so far. The layout is changed for every rule they reported in this block, and our look-alike checks find nothing left; **Calibre has not been run on the current file** |
-| [Data transmission on the submitted layout, TT/27](extraction_correction.md#tests-on-this-file) | **Running** (started 2026-12-30). The RF runs pass at all four corners |
+| [Data transmission on the submitted layout, four corners](extraction_correction.md#tests-on-this-file) | **Running** (started 2026-12-31). The RF runs pass at all four corners |
 | [PLL and RF](#2-pll-and-rf) (channel search, prescaler, cold-start lock, RF, power-up, Monte Carlo, DC point) | **Pass** at all four corners, on ad94b28 |
 | [Supply range, DC point at 3.0 and 3.6 V](#2-pll-and-rf) (full chip, from the pins) | **SS/50 at 3.0 V cannot reach channel 37**: VDD_VCO reaches 2.79 V of the 2.93 V needed; about 3.15 V of `vdd` is enough. The other corners have ≥ 0.43 V to spare |
 | [Full chip from the pins only, transient](#2-pll-and-rf) | **Running** at FF/−40, TT/27 and TT/50; SS/50 queued. The first TT/27, TT/50 and SS/50 runs stopped at 0.92 – 0.93 µs because the testbench clock sat above the ramping `vdd`; with the clock following `vdd`, TT/27 runs past that point |
@@ -42,7 +42,8 @@ is still open.
 | a70d889 (second Calibre fix, 2026-12-25) | c029088 with Metal5 over every MIM top plate and a marker layer on the PA. Same circuit | One TT/27 data run ([result](calibre_drc.md#second-calibre-run-2026-12-25)) |
 | a652886 (2026-12-30) | a70d889 without two shapes that had no area. Same masks | Layout checks |
 | 6f4cb78 (2026-12-30) | a652886 with the file [cleaned up](calibre_drc.md#recheck-and-clean-up-2026-12-30) and 14 strips of substrate taps tied to `vss`. **Misses its specification with the right wiring capacitance** | Layout checks |
-| **Submitted file** (2026-12-30) | 6f4cb78 with the [changes for the right wiring capacitance](extraction_correction.md): metal around the VCO ring, a wider RF driver, shorter feedback resistors in the RF chain | Layout checks (section 1), RF runs at four corners; a TT/27 data run is in progress |
+| d0cd1e3 (2026-12-30) | 6f4cb78 with metal around the VCO ring, a wider RF driver and shorter feedback resistors in the RF chain. **Its VCO is [too slow](extraction_correction.md#what-it-did-to-the-chip); do not use it** | Layout checks, RF runs that lacked two junctions |
+| **Submitted file** (2026-12-31) | 6f4cb78 with the [changes for the right capacitances](extraction_correction.md#what-changed-in-the-layout): higher tuning voltage, a wider RF driver, wider first stages and shorter feedback resistors in the RF chain | Layout checks (section 1), RF runs at four corners; data runs at four corners are in progress |
 | ad94b28, md5 `8cf84dbb…` (DAC mismatch fix) | `EV2` frame; `E03_DACR4` / `E03_VTN4` with segmented resistors | Every test in sections 2 – 6 |
 | a93fc7e | `EV2` frame, tracking DAC with `E03_DACR2` / `E03_VTN` | None (layout checks only, repeated here) |
 | 23bd0ec | v9 frame (`CV7`), tracking DAC with `E03_DACR2` / `E03_VTN` | The first PLL, RF and data runs (run letter T), kept for comparison |
@@ -73,7 +74,7 @@ On the submitted file, except two rows marked ad94b28. `scripts/verify_e03.sh` r
 | Pad fit with the PDK pad cells (`ev2fit.py`) | 23 of 23 pins join their own pad; no opens or shorts | Pass |
 | DRC of the block with its pad cells | 609 violations, all CUP.3 inside the PDK pad cells | Organizers |
 | Blocks on their own (`PLL_C5`) | DRC 0, LVS unique | Pass |
-| Differences from ad94b28 (`calfix/xor_cal.py`) | All inside the 12 areas of the Calibre fixes, the 14 substrate ties and the areas of the [changes of 2026-12-30](extraction_correction.md#what-changed-in-the-layout) | Pass |
+| Differences from ad94b28 (`calfix/xor_cal.py`) | All inside the 12 areas of the Calibre fixes, the 14 substrate ties and the areas of the [changes for the right capacitances](extraction_correction.md#what-changed-in-the-layout) | Pass |
 | The organizers' Calibre rules (`calibre_checks.py`) | 0 in the block; 40 findings on c029088, as in Calibre | Pass here, Calibre not rerun |
 | Raw file: shapes without area or drawn twice, points off the 5 nm grid, empty labels and cells (`calibre_checks.py`) | Nothing left ([clean-up](calibre_drc.md#recheck-and-clean-up-2026-12-30)) | Pass |
 | Organizers' project audit and project DRC options | No errors, 0 violations ([details](calibre_drc.md#recheck-and-clean-up-2026-12-30)) | Pass |

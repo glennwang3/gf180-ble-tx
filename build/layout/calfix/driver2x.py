@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """RF driver (the inverter between the doubler and the RF chain, in Differential_VCO_LC) made twice as wide: NFET 1 -> 2 um, PFET 2 -> 4 um.
 
-Why: with the correct wiring capacitance (see ringload.py) the RF chain has about 6 dB less gain than the post-layout simulations showed.  This one
-inverter brings it back.  Both transistors grow to the left on the same gate line; their two well taps move out of the way with their via stacks,
+Why: with the correct wiring capacitance (docs/extraction_correction.md) the RF chain has about 6 dB less gain than the post-layout simulations showed.
+This inverter brings part of it back, chain12.py the rest.  Both transistors grow to the left on the same gate line; their two well taps move out of the way with their via stacks,
 and the unused ends of the old output wire are cut.      python3 driver2x.py IN.gds OUT.gds"""
 import sys
 import klayout.db as db

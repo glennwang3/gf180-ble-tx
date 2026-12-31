@@ -94,9 +94,9 @@ block has a GDS and an extracted SPICE netlist. Details are in
   own file does not read the two Schottky diodes correctly ([details](docs/integration_notes.md#lvs-schottky-diodes)). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/A01_topcell.gds`.
 - **Calibre DRC:** the organizers' second run (on c029088) left 40 results in this block, from two rules. The layout is changed for both, and our
   look-alike checks find nothing left. Calibre has not been run on the current file yet ([docs/calibre_drc.md](docs/calibre_drc.md)).
-- **Sign-off simulations:** **the post-layout results before 2026-12-30 are not valid.** Their wiring capacitance was wrong, and the layout was changed
-  after it was corrected ([docs/extraction_correction.md](docs/extraction_correction.md)). With the right values the RF part works at all four corners: it
-  divides by 33 and gives −0.18 dBm (SS/50) to +3.40 dBm (FF/−40) into 100 Ω. A TT/27 data run is in progress. Lock, power-up, Monte Carlo
+- **Sign-off simulations:** **the post-layout results before 2026-12-31 are not valid.** Their capacitances were wrong, and the layout was changed
+  after they were corrected ([docs/extraction_correction.md](docs/extraction_correction.md)). With the right values the RF part works at all four corners: it
+  divides by 33 and gives −0.38 dBm (SS/50) to +3.37 dBm (FF/−40) into 100 Ω. Data runs at all four corners are in progress. Lock, power-up, Monte Carlo
   and the other runs in [docs/signoff_tests.md](docs/signoff_tests.md) have to be repeated.
 - **After PEX (earlier layouts):** BLE channel 37 is reached at TT/27 (+3.7 dBm), FF/−40 (+0.2 dBm), TT/125 (+3.8 dBm) and SS/85
   (+3.3 dBm). A pins-only DC run of the whole extracted chip gives VTUNE 1.20 V. With the on-chip 1 MHz reference

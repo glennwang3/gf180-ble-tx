@@ -97,11 +97,11 @@ if DECAP_ON:
     OWN_REF["decap"] = (f"{lm.OUT}/DECAP_100P.spice", "DECAP_100P")
     MAP["decap"] = {"VDD": "VDD", "VSS": "VSS"}
 # final chip only: blocks with a schematic netlist in the repository's build/spice/macros.  They were drawn outside these scripts, except the
-# RF chain, whose resistors calfix/chainres.py made shorter after build_chain_c.py had written its netlist
+# RF chain and VTN4, whose sizes calfix/eco_cal.py changes after build_chain_c.py and build_res4.py have written their netlists
 SCH = os.path.normpath(os.path.join(HERE, "..", "spice", "macros"))
 SCHEM = {"prescaler": "32_33_Complete_Prescaler", "divider": "ble_feedback_divider", "pump": "Charge_Pump_FE",
          "tx": "ble_tx_uart", "glue_a": "e03_glue_a", "glue_b": "e03_glue_b", "vco": "Differential_VCO_LC",
-         "tspfd": "TS_PFD", "chain": "RF_CHAIN_PA"} if lm.LM5 and BT.PINS8 else {}
+         "tspfd": "TS_PFD", "chain": "RF_CHAIN_PA", "vtn": "VTN4"} if lm.LM5 and BT.PINS8 else {}
 STDLIB = "/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/spice/gf180mcu_fd_sc_mcu7t5v0.spice"
 TX0 = (-340.0, -95.0)
 TOP_LABELS = [  # net, layer(l, d), x, y  -- one per net

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Every difference between main ad94b28 and the submitted chip must lie in one of the intended areas (E03 um): the Calibre fixes and the
-ties of the substrate-tap strips, and the changes for the right wiring capacitance (both 2026-12-30)."""
+ties of the substrate-tap strips (2026-12-30), and the changes for the right capacitances (2026-12-31)."""
 import sys
 import klayout.db as db
 a, b = db.Layout(), db.Layout(); a.read(sys.argv[1]); b.read(sys.argv[2])
@@ -14,8 +14,8 @@ AREAS = {"loop filter C2 row gap": (384, 306, 571, 313.5), "loop filter C1X row"
          "tap ties, PLL_BIAS": (612.2, 510.1, 612.6, 510.6), "tap tie, PLL_BIAS lower right": (634.0, 486.7, 634.4, 487.2),
          "tap tie, PLL_BIAS upper right": (633.9, 499.9, 634.5, 502.6), "tap tie, DACR4": (447.7, 467.2, 458.4, 468.6),
          "tap tie, VTN4": (703.9, 372.9, 716.2, 374.4), "tap ties, RF chain": (637.2, 373.5, 637.8, 416.9), "tap tie, RF chain top": (637.2, 416.4, 641.3, 416.9),
-         "ring load": (673.2, 364.4, 694.0, 390.5), "RF driver": (663.5, 377.3, 669.5, 382.2), "chain resistors and fill marker": (624.6, 373.4, 658.3, 465.0),
-         "fill marker, VCO": (659.6, 364.5, 693.9, 398.1)}
+         "RF driver": (663.5, 377.3, 669.5, 382.2), "RF chain stages 1 and 2, resistors, fill marker": (624.6, 373.4, 658.3, 465.0),
+         "fill marker, VCO": (659.6, 364.5, 693.9, 398.1), "VTUNE resistors": (707.8, 377.0, 716.1, 391.8)}
 reg = {k: db.Region(db.Box(*[u(x) for x in v])) for k, v in AREAS.items()}
 allr = db.Region(); [allr.__iadd__(r) for r in reg.values()]; allr.merge()
 hits, bad = {}, 0

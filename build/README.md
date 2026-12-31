@@ -2,9 +2,9 @@
 
 Final chip block for the Chipathon 2026 GF180MCU shuttle, team E03: block **`EV2`** (1005 × 605 µm) of the organizers' padframe template, pads N07–N14 in `info.yaml` order.
 
-**2026-12-30: right wiring capacitance** ([`docs/extraction_correction.md`](../docs/extraction_correction.md)). All earlier post-layout simulations used wrong wiring
-capacitance. The VCO ring has more metal around it, the RF driver is twice as wide and the feedback resistors of the RF chain are 30 % shorter. The
-RC netlists in `build/pex/` and the results of older layouts below are not valid any more.
+**2026-12-31: right capacitances** ([`docs/extraction_correction.md`](../docs/extraction_correction.md)). All earlier post-layout simulations used wrong capacitances: the
+wiring, the VCO's varactors and the well of the Schottky diodes. `VTUNE` is now 1.74 V instead of 1.20 V, the RF driver is twice as wide, the first two stages of the RF chain are as
+strong as the third, and the chain's feedback resistors are half as long. The RC netlists in `build/pex/` and the results of older layouts below are not valid any more.
 
 **2026-12-30: recheck and clean-up** ([`docs/calibre_drc.md`](../docs/calibre_drc.md#recheck-and-clean-up-2026-12-30)). Two shapes without area and other leftovers in the
 file are removed, which changes no mask. 14 strips of substrate taps that had no metal path to `vss` are tied to it. The circuit and its
@@ -65,7 +65,7 @@ connections (23 of 23 pins join their own pad only).
 | N08 (`in_c`) | `reset_n` 118.95, `reset_n_PD` 179.48, `reset_n_PU` 183.84 | reset in (pad Y); PU 1, PD 0 |
 | N09 (`in_s`) | `clk` 218.95, `clk_PD` 279.48, `clk_PU` 283.85 | 8 MHz clock in (pad Y); PU 0, PD 0 |
 | N10 (`bi_t`) | `clk_fdbk_IN` 318.95, `clk_fdbk_OE` 319.68, `clk_fdbk_OUT` 320.41, `clk_fdbk_SL` 321.14, `clk_fdbk_IE` 378.43, `clk_fdbk_PD` 379.48, `clk_fdbk_PDRV1` 381.99, `clk_fdbk_PDRV0` 382.70, `clk_fdbk_PU` 383.85, `clk_fdbk_CS` 386.45 | `IN` = pad Y: PFD feedback input in external mode, strap level during reset. `OUT` = pad A: the 1 MHz divider clock. `OE` is 0 during reset and in external mode, 1 in divider mode; **`IE` = not `OE`**. PU 0, PD 1, CS 1 (Schmitt), SL 1 (slow), PDRV 00 (4 mA) |
-| N11 (`asig_5p0`) | `v_ctrl` (8 × Metal2, 430.34–474.66) | **VTUNE** (VCO tuning node, DAC output) through 100 kΩ |
+| N11 (`asig_5p0`) | `v_ctrl` (8 × Metal2, 430.34–474.66) | **VTUNE** (VCO tuning node, DAC output, 1.74 V) through 100 kΩ |
 | N12 (`in_c`) | `Tx` 518.95, `Tx_PD` 579.48, `Tx_PU` 583.84 | UART RX in (pad Y); PU 1, PD 0 |
 | N13 (`asig_5p0`) | `ANT` (8 × Metal2, 630.34–674.66) | PA drain (external choke / matching): a straight 6 µm strap from the PA; a 45 × 4 µm bar (Metal2 + Metal3) reaches all eight terminals |
 | N14 (`dvdd`) | `vdd` (6 × Metal2, 716.36–788.64) | 3.3 V supply: 14 µm wide Metal5 strap down the block's east side (it never crosses `ANT`) |
@@ -250,7 +250,7 @@ connections at the block's pins) for new RF runs.
 | `E03_ble_tx_uart` | BLE modulator with the one-pin UART (8 MHz clock) |
 | `E03_e03_glue_a` | 1 MHz reference (clk / 8), VTUNE DAC data buffers (into `E03_TRKDAC`), pad ties |
 | `E03_e03_glue_b` | Divider channel (cfg = 17: 2402 MHz, BLE channel 37), prescaler-output inverter, `clk_fdbk` buffer, ties and `IE` = not `OE`, PFD feedback mux with the reset strap latch |
-| `E03_DACR4`, `E03_VTN4` | VTUNE DAC: R-2R ladder and attenuator (RM = 3 × 5.85 × 3.2 µm in series), VTUNE node (RVT_0 = 2 × 1.97 × 4 µm in series) |
+| `E03_DACR4`, `E03_VTN4` | VTUNE DAC: R-2R ladder and attenuator (RM = 3 × 5.85 × 3.2 µm in series), VTUNE node at 1.74 V (RVT_0 = 2 × 1.97 × 4 µm in series, RVT_1 = 3.25 µm, RVT_2 – 6 = 8.3 µm) |
 | `E03_TRKDAC` | The 9 ladder drivers (3.3 V inverter, then an inverter supplied from VREF) and the buffer that makes VREF follow VDD_VCO: NMOS-input amplifier, 5 × 8 µm PMOS output, Miller 22 × 22 µm MIM-B + 5 µm resistor, 32 × 32 µm output capacitor. 161 × 39 µm, east of `glue_a` |
 | `E03_TRKSEN` | The buffer's input filter (10 × 20 µm `ppolyf_u_1k`, 22 × 22 µm `cap_nmos_03v3`) beside the VDD_VCO strap, so the long wire to `E03_TRKDAC` carries the filtered node, not VDD_VCO |
 | `E03_VCR` | 100 kΩ from VTUNE to the `v_ctrl` pin |

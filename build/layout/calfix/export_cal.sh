@@ -9,7 +9,8 @@ main() {
   R=$PDK_ROOT/$PDK/libs.tech/klayout/tech/drc/run_drc.py
   S=/foss/designs/Diff_VCO_Second_Layout/vco_xor_layout/lyrdb_summary.py
   T=$TRK_TAPEOUT
-  cp -n out_res4/{DACR4,VTN4,TRKDAC,TRKSEN}.spice out_res4/{DACR4,VTN4,TRKDAC,TRKSEN}.json out_res4/eco.json $TRK_OUT/
+  cp -n out_res4/{DACR4,TRKDAC,TRKSEN}.spice out_res4/{DACR4,VTN4,TRKDAC,TRKSEN}.json out_res4/eco.json $TRK_OUT/
+  (cd $K && python3 -c "from tunebias import spice; open('$TRK_OUT/VTN4.spice', 'w').write(spice(open('/foss/designs/pll_compact/layout/trk/out_res4/VTN4.spice').read()))")   # its new resistor lengths
   python3 lvs_trk.py > $TRK_OUT/lvs.log 2>&1
   echo "$(date +%T) PLL_C5 LVS:"; tail -8 $TRK_OUT/lvs.log
   mkdir -p $T
