@@ -24,7 +24,7 @@ DAC, an RF buffer chain with the PA device, and the UART/modulator. The PLL bloc
 |---|---|
 | [docs/signoff_record.md](docs/signoff_record.md) | Checksums, versions, check results, device list and open items. **E03 is not signed off yet** |
 | [docs/signoff_tests.md](docs/signoff_tests.md) | Every sign-off test (layout, PLL and RF, data transmission, DAC mismatch, pad to pad, supply current), the layout it ran on and its result |
-| [docs/plots/](docs/plots/README.md) | Plots of the submitted layout, as PNG and PDF: data transmission, prescaler and divider, VCO, phase detector and charge pump, DAC and the chip layout. Also the earlier GLayout VCO designs |
+| [docs/plots/](docs/plots/README.md) | Plots of the submitted layout, as PNG and PDF: data transmission, prescaler and divider, VCO, phase detector and charge pump, PLL cold start, DAC and the chip layout. Also the earlier GLayout VCO designs |
 | [docs/integration_notes.md](docs/integration_notes.md) | For the Chip 13 integrator: block `EV2`, pads, the LVS fix and currents |
 | [docs/reproduce.md](docs/reproduce.md) | How to repeat the chip checks from a clone (`scripts/verify_e03.sh`) |
 | [docs/test_plan.md](docs/test_plan.md) | Chip test plan. Its tools are in [test/](test/README.md) |
@@ -98,7 +98,7 @@ block has a GDS and an extracted SPICE netlist. Details are in
 - **Sign-off simulations:** **the post-layout results before 2026-12-31 are not valid.** Their capacitances were wrong, and the layout was changed
   after they were corrected ([docs/extraction_correction.md](docs/extraction_correction.md)). With the right values the RF part works at all four corners: it
   divides by 33 and gives −0.38 dBm (SS/50) to +3.37 dBm (FF/−40) into 100 Ω. Data transmission (index 0.49 – 0.51,
-  every bit right), prescaler range, power-up and DAC mismatch pass at all four corners too. The PLL lock is being repeated. Monte Carlo of the RF part, supply corners and pad to pad
+  every bit right), prescaler range, power-up, PLL lock (after 220 µs to 1.1 ms) and DAC mismatch pass at all four corners too. Monte Carlo of the RF part, supply corners and pad to pad
   have to be repeated.
 - **After PEX (earlier layouts):** BLE channel 37 is reached at TT/27 (+3.7 dBm), FF/−40 (+0.2 dBm), TT/125 (+3.8 dBm) and SS/85
   (+3.3 dBm). A pins-only DC run of the whole extracted chip gives VTUNE 1.20 V. With the on-chip 1 MHz reference

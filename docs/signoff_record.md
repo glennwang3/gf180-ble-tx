@@ -39,7 +39,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Appendix B (rules not coded) | **Not reviewed** |
 | ESD for every pad | **Not reviewed as a whole.** All pads are GF I/O cells. `v_ctrl` has 100 kΩ in series |
 | Electromigration and current | Checked with average-current limits. **Some metal is over them**, including `ANT` ([details](../build/README.md#power-ground-and-pa-wiring)) |
-| Post-layout simulation | **Partly done.** All earlier post-layout runs used wrong capacitances ([details](extraction_correction.md)). With the right values the RF output, data transmission, prescaler range, power-up and DAC mismatch [pass at all four corners](extraction_correction.md#tests-on-this-file) on this file. The PLL lock is being repeated. **Monte Carlo of the RF part, supply corners and pad to pad have to be repeated** |
+| Post-layout simulation | **Partly done.** All earlier post-layout runs used wrong capacitances ([details](extraction_correction.md)). With the right values the RF output, data transmission, prescaler range, power-up, PLL lock and DAC mismatch [pass at all four corners](extraction_correction.md#tests-on-this-file) on this file. **Monte Carlo of the RF part, supply corners and pad to pad have to be repeated** |
 | Package, pad and bond map | **Organizers** (package) |
 | Exact PDK and deck versions frozen | Recorded above. DRC was also run with the newest rules, but **the rest of the PDK is older than the organizers' current one** |
 | Submitted GDS is the verified GDS | Yes: DRC, antenna, LVS, pad fit and the salicide check all used this file (checksums above) |

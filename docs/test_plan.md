@@ -7,8 +7,8 @@ organizers, is in [section 9](#9-still-to-do). Items marked **TBD** need informa
 
 The expected values come from simulations. The values in T6 and the modulation index in T10 are from the
 [data runs on the submitted file](extraction_correction.md#data-transmission) (2026-12-31), and `v_ctrl` in T3 is from a DC simulation of
-the same file. Some other values are from earlier layouts, and the settled PLL lock has not been simulated. Use them as
-estimates, not guaranteed limits. Details are in [`build/README.md`](../build/README.md).
+the same file. The lock times in T5 are from [lock simulations of the same file](extraction_correction.md#pll-lock). Some other values are from
+earlier layouts. Use them as estimates, not guaranteed limits. Details are in [`build/README.md`](../build/README.md).
 
 ## 1. What we want to show
 
@@ -98,7 +98,7 @@ A test board has not been designed yet. It needs:
 
 - Use ESD protection at all times.
 - **Power on:** hold `reset_n` low. Turn on 3.3 V, then start `clk`, then turn on 1.5 V if the test uses it. Release
-  `reset_n` after at least 1 ms.
+  `reset_n` after at least 1 ms. Wait another 5 ms before sending data: a slow chip may need more than 1.1 ms to lock.
 - **Power off:** turn off 1.5 V first, then stop `clk` and the other inputs, then turn off 3.3 V.
 - Give every chip a number, and record it with every result.
 
@@ -139,9 +139,8 @@ the reading should be about 1.72 V.
 3. Change `clk` in 10 kHz steps from 7.95 to 8.05 MHz (2387–2417 MHz RF), and wait 5 ms after each step. Reset and
    repeat at each end of the range.
 
-*Expected:* the lock time depends on the chip. In simulations, a fast, cold chip (FF/−40) locks about 0.4 ms after
-reset. A slow chip (SS/50) takes about 0.9 ms just to reach channel 37. Its lock time is not known yet and may be more
-than 1 ms.
+*Expected:* the lock time depends on the chip. In simulations, a fast, cold chip (FF/−40) locks about 220 µs after
+reset, a typical one after about 590 µs and a slow, warm one (SS/50) after about 1.1 ms.
 *Pass:* `clk_fdbk` equals `clk` / 8 within 10 Hz, averaged over 1 s, at every step, with no missing pulses in the last
 1 ms of each 5 ms capture. Record the actual lock time.
 

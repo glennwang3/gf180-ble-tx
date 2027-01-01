@@ -12,6 +12,7 @@ and as a PDF, the chip layout only as a PNG.
 - [VCO: start-up and doubled output](#vco-start-up-and-doubled-output)
 - [Phase detector and charge pump](#phase-detector-and-charge-pump)
 - [Charge pump current at small phase errors](#charge-pump-current-at-small-phase-errors)
+- [PLL cold start](#pll-cold-start)
 - [DAC: modulation index](#dac-modulation-index)
 - [DAC: transmitted data, side by side](#dac-transmitted-data-side-by-side)
 - [DAC: output steps](#dac-output-steps)
@@ -66,6 +67,13 @@ The three-state phase detector and the charge pump with the on-chip bias, extrac
 The pump's output current with the feedback 10 ns early, on time and 10 ns late. Peaks above 1.6 µA are cut off. [PDF](pfdcp_pulses.pdf)
 
 ![Charge pump current at small phase errors](pfdcp_pulses.png)
+
+## PLL cold start
+
+The output frequency from power-up until the PLL has locked on channel 37 (2402 MHz). Nothing is preset; `reset_n` goes high at 12 µs. The VCO and the divide-by-1201 are a
+model made from the prescaler runs, the rest of the loop is the extracted layout ([details](../extraction_correction.md#pll-lock)). [PDF](ch37_cold_start_lock.pdf)
+
+![Channel 37 PLL cold start and lock](ch37_cold_start_lock.png)
 
 ## DAC: modulation index
 

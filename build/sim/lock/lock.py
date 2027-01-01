@@ -48,7 +48,7 @@ L = "/foss/designs/pll_compact/layout"
 # private copy of LOOP_PART with a precharge source on the C2 net, active for the same 10 us (env C2IC=0: off).
 LOOP = os.environ.get("LOOPNET", f"{L}/pex_loop/LOOP_PART_rcpex.spice")   # LOOPNET: e.g. pex_loop_ts (TS_PFD)
 C2NODE = next(l.split()[1] for l in open(LOOP) if "cap_nmos" in l and "c_width=20.4u" in l)
-assert not re.match(r"(VDD|VSS|VCTRL)", C2NODE), ("not the loop filter's C2 node", C2NODE)   # e.g. the decap's gate
+assert not re.match(r"(VDD|VSS|VCTRL)\b", C2NODE), ("not the loop filter's C2 node", C2NODE)   # e.g. the decap's gate
 COLD = os.environ.get("COLD") == "1"
 UIC = COLD or os.environ.get("UIC") == "1"   # skip the DC op (all nodes 0 V); the 10 us precharge then sets VCTRL / C2          # cold start: VDD ramps 0 -> 3.3 V in 10 us, no precharge at all
 C2PRE = os.environ.get("C2IC", "1") == "1" and not COLD

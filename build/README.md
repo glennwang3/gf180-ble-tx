@@ -345,13 +345,12 @@ settles at a lower VCTRL with nearly the same dynamics.
    TT/27 and TT/50 about 0.50–0.52 (rough: their RF response is not an accepted value), df2/df1 0.92, all bits decoded.
    VTUNE before the packet is unchanged (within 0.8 mV). **Confirmed by the data runs on the submitted file: 0.49 – 0.51 at all
    four corners** ([results](../docs/extraction_correction.md#data-transmission)).
-4. **FF cycle slip** seen once in the earlier 6-metal FF closed loop. It has not been re-run on this layout.
-5. **Lock time.** With the on-chip reference the TT loop settles on a ~50 µs tail (±50 kHz projected at ~365 µs
-   from a 1.60 V precharge). A cold start takes longer, because the
-   0.47 µA pump current has to charge the loop filter, and it depends on the corner. At FF/−40 the loop stays within
-   ±150 kHz from about 0.36 ms after reset (simulated on this layout). **At SS/50, VCTRL takes about 0.9 ms just to
-   reach channel 37, and lock has not been shown.** That run ended at 1 ms, before the loop settled, and its prescaler
-   table was up to 2.8 % off, so 0.9 ms is only a rough figure. A corrected 1.5 ms run is not finished.
+4. **FF cycle slip** seen once in the earlier 6-metal FF closed loop: the phase detector's DN output fired twice in one cycle. The lock runs of the submitted
+   file do not show it: once the loop is close to channel 37, every cycle has exactly one UP and one DN pulse at all four corners (`sim/lock/dnup.py`; 258 cycles at FF/−40).
+5. **Lock time.** On the submitted file the loop locks at all four corners, 220 µs (FF/−40) to 1.1 ms (SS/50) after reset ([results](../docs/extraction_correction.md#pll-lock)).
+   The pump has to charge the loop filter, to a higher voltage on a slower chip. Runs on earlier layouts, with the old capacitances: from a 1.60 V precharge the TT loop
+   settles on a ~50 µs tail (±50 kHz projected at ~365 µs), FF/−40 stays within ±150 kHz from about 0.36 ms after reset, and SS/50 needs about 0.9 ms just to reach
+   channel 37 (that run ended at 1 ms).
 6. **Integration:** this block is drawn for the organizers' `EV2` block (pads N07–N14); every pin sits on its pad terminal. Pad routing drawn for
    earlier pin layouts (e.g. `E03_PAD_ROUTES` in `CHIP13_E03`) is not needed and must not be reused. Chip-level DRC,
    antenna and LVS still need to run. The block has no metal fill.

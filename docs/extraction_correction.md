@@ -80,7 +80,7 @@ The netlists take every wiring capacitance once, from the capacitance-only extra
 | [Prescaler over the VCO's range](#prescaler) | **Pass** | **Pass** | **Pass** | **Pass** |
 | [Power-up](#power-up) | **Pass** | **Pass** | **Pass** | **Pass** |
 | [DAC mismatch](#dac-mismatch), chips that pass | **30 of 30** | **100 of 100** | **30 of 30** | **30 of 30** |
-| PLL lock from a cold start | Running | Running | Running | Running |
+| [PLL lock from a cold start](#pll-lock) | **Pass** | **Pass** | **Pass** | **Pass** |
 
 ### RF output
 
@@ -114,7 +114,7 @@ The extracted DAC drives the RF part for 9.5 µs with the bits 01010011 at 1 Mb/
 | TT/50 | 0.510 | 0.91 | all right | +1.81 dBm | −28.3 dBc | 7.4 mA | 7.4 mA | **Pass** |
 | SS/50 | 0.488 | 0.91 | all right | −0.47 dBm | −14.2 dBc | 7.2 mA | 6.4 mA | **Pass** |
 
-Each dot is the output frequency in one 125 ns slot, relative to the carrier. This plot and the DAC's are also available as PDF ([all plots](plots/README.md)).
+Each dot is the output frequency in one 125 ns slot, relative to the carrier. All plots are also available as PDF ([plots](plots/README.md)).
 
 ![Data transmission on channel 37 at all four corners](plots/ch37_data_transmission.png)
 
@@ -147,6 +147,29 @@ at the end of 3 µs and the prescaler divides by 33.
 - **After that:** at these three corners VDD_VCO dips at 1.5 – 1.9 µs (lowest at FF/−40, 0.91 V) and settles, and the output follows. ad94b28 did the same. The PLL needs hundreds of µs
   to lock, so this is over long before.
 
+### PLL lock
+
+`vdd` rises from 0 to 3.3 V in 10 µs and `reset_n` goes high at 12 µs. Nothing is preset. The phase detector, charge pump, bias, regulator, loop filter, reference divider and
+`clk_fdbk` switch are the extracted layout, at transistor level. The VCO and the divide-by-1201 are a model made from the prescaler runs above: the VCO's frequency over VDD_VCO and
+its supply current ([`so_h.sh`](../build/sim/signoff/so_h.sh), `vcotab.py`). The run passes if the output stays within ±50 kHz of 2402 MHz and no clock cycle is lost after that.
+Times count from the start of `vdd`.
+
+| Corner | Within ±1 MHz from | Within ±50 kHz from | Highest frequency | Offset at the end | `VCTRL` | VDD_VCO | Lost cycles | Result |
+|---|---|---|---|---|---|---|---|---|
+| FF/−40 | 165 µs | 235 µs | 2.512 GHz | 1.1 kHz | 0.665 V | 1.831 V | 0 of 114 | **Pass** |
+| TT/27 | 471 µs | 599 µs | 2.486 GHz | 0.7 kHz | 1.473 V | 2.351 V | 0 of 150 | **Pass** |
+| TT/50 | 445 µs | 559 µs | 2.506 GHz | 1.1 kHz | 1.569 V | 2.414 V | 0 of 190 | **Pass** |
+| SS/50 | 958 µs | 1108 µs | 2.462 GHz | 0.2 kHz | 2.321 V | 2.904 V | 0 of 241 | **Pass** |
+
+- **The lock time depends on the corner:** the pump (0.65 µA at FF/−40, 0.40 µA at SS/50) has to charge the loop filter to 0.66 V on a fast, cold chip and to 2.32 V on a slow,
+  warm one.
+- **The step before lock:** for the last 40 – 90 µs the output is 0.2 – 0.45 MHz high, then it drops into lock. In that time the feedback, 6 – 12 ns late at first, catches up
+  with the reference. While the delay shrinks tenfold, from 5 to 0.5 ns, the pump's charge per cycle only halves (about 2.3 to 1.1 fC, [plot](plots/README.md#phase-detector-and-charge-pump)),
+  so the frequency hardly changes. The charge then falls to zero within the next 1 – 1.3 ns.
+- The frequency is measured at the divider's output, over 10 periods of the 1 MHz reference (`coldx.py`).
+
+![Channel 37 PLL cold start and lock at all four corners](plots/ch37_cold_start_lock.png)
+
 ### DAC mismatch
 
 Every resistor and transistor of the extracted DAC gets random mismatch ([`mmH.sh`](../build/sim/signoff/mmH.sh), `mmHfull.py`), with the same assumptions and limits as in the
@@ -171,5 +194,5 @@ every chip.
 
 ### Not repeated yet
 
-**The results of the older layouts in [signoff_tests.md](signoff_tests.md) are kept for reference only.** The PLL lock is being repeated
-with the right capacitances. Monte Carlo of the RF part, supply corners and pad to pad have not been repeated.
+**The results of the older layouts in [signoff_tests.md](signoff_tests.md) are kept for reference only.** Monte Carlo of the RF part, supply corners
+and pad to pad have not been repeated with the right capacitances.
