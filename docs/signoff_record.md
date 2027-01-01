@@ -10,9 +10,9 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 |---|---|
 | Project | BLE 4.0 LE Transmitter, team E03 (Brown University Group 3) |
 | Tapeout / shuttle | SSCS Chipathon 2026, Chip 13 (GF180MCU) |
-| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (14,589,796 bytes). Layout: ad94b28 with the [Calibre DRC fixes](calibre_drc.md) (2026-12-19 and 2026-12-25), the [clean-up](calibre_drc.md#recheck-and-clean-up-2026-12-30) of 2026-12-30, the [changes for the right capacitances](extraction_correction.md) of 2026-12-31 and the [supply of the VCO](vco_supply.md) of 2027-01-01 |
-| SHA-256 | `2bffa34aea726c75d3d56df934267043cd0c02a5868bab214b00dcd8e61540e6` |
-| MD5 | `dd77bfbcea1635e43bae019a821a4cb4` |
+| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (14,589,828 bytes). Layout: ad94b28 with the [Calibre DRC fixes](calibre_drc.md) (2026-12-19 and 2026-12-25), the [clean-up](calibre_drc.md#recheck-and-clean-up-2026-12-30) of 2026-12-30, the [changes for the right capacitances](extraction_correction.md) of 2026-12-31 and the [supply of the VCO](vco_supply.md) of 2027-01-01, with [narrower Metal3 strips](calibre_drc.md#metal3-strips-wider-than-30-µm) |
+| SHA-256 | `647fa0cce957d8623a76b2e4296db7dc1ab838e6c08a93274a3fd09809c4f7f9` |
+| MD5 | `1e0ba2cf6d82377103f2d90a335635c8` |
 | Top cell | `E03` (230 cells including `E03`, database unit 0.001 µm, no undefined cells) |
 | Size | 1005 × 605 µm (`EV2`), PR boundary on 0/0 |
 | GF180MCU option | `gf180mcuD`, KLayout DRC variant D |
@@ -36,7 +36,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | ERC / latch-up | **Connectivity done. Latch-up: the PA's guard rings (IO.1, IO.2) and the distances to the taps (LU.1 – LU.4) pass our own checks** ([details](calibre_drc.md#recheck-2026-12-21)). In a flat extraction every pin is connected and every pad-control output is driven. There is no undriven gate, no net with one connection, no node without a DC path and no floating well ([details](signoff_tests.md#1-layout-checks)). Every substrate tap is [tied to `vss`](calibre_drc.md#recheck-and-clean-up-2026-12-30) through metal |
 | Antenna clean | Done: 0 errors with all three rule versions |
 | Density and fill | **Organizers.** The block has no fill, so these rules are not met by the block alone |
-| Appendix B (rules not coded) | **Not reviewed** |
+| Appendix B (rules not coded) | **Partly reviewed** (2027-01-01). Deep n-well, well resistors, length marks of the MIM capacitors, well and substrate taps: met. Guidelines for matched pairs, for contact and via resistance, and the current density in Poly2: not checked |
 | ESD for every pad | **Not reviewed as a whole.** All pads are GF I/O cells. `v_ctrl` has 100 kΩ in series |
 | Electromigration and current | Checked with average-current limits. **Some metal is over them**, including `ANT` ([details](../build/README.md#power-ground-and-pa-wiring)) |
 | Post-layout simulation | **Partly done.** All post-layout runs before 2026-12-31 used wrong capacitances ([details](extraction_correction.md)). With the right values RF output, data transmission, prescaler range, power-up, PLL lock, DAC mismatch and RF mismatch [pass at all four corners](extraction_correction.md#tests-on-89f8fb5) on 89f8fb5. On this file RF output, and noise and supply current of the VCO's regulator [were repeated](vco_supply.md#tests-on-this-file). **Power-up and PLL lock on this file are still running. Data transmission on this file and pad to pad have to be repeated** |

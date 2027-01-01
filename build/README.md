@@ -4,6 +4,7 @@ Final chip block for the Chipathon 2026 GF180MCU shuttle, team E03: block **`EV2
 
 **2027-01-01: supply of the VCO** ([`docs/vco_supply.md`](../docs/vco_supply.md)). The DAC, the UART and the blocks west of the VCO have their own `vdd` and `vss` wires from the pads, and the
 VCO's regulator makes 6 times less noise: five of its transistors are resized, and the new cell `E03_REG_CAPS` holds three capacitors. Before, this noise alone would have broken nearly every packet.
+The Metal3 strips of that cell are at most 29.9 µm wide (MSLOT.1); in the first version, 6c7ca60, eight of them were [wider than 30 µm](../docs/calibre_drc.md#metal3-strips-wider-than-30-µm).
 
 **2026-12-31: right capacitances** ([`docs/extraction_correction.md`](../docs/extraction_correction.md)). All earlier post-layout simulations used wrong capacitances: the
 wiring, the VCO's varactors and the well of the Schottky diodes. `VTUNE` is now 1.74 V instead of 1.20 V, the RF driver is twice as wide, the first two stages of the RF chain are as

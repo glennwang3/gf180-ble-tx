@@ -22,7 +22,7 @@ For the people who integrate Chip 13. The chip file is `build/gds/A01_topcell.gd
    fill squares.
    On 2026-12-31 a few devices in the VCO, the RF chain and the tuning voltage cell were [changed](extraction_correction.md#what-changed-in-the-layout), because the capacitances in the simulations had been wrong.
    The metal that the file of 2026-12-30 had around the VCO ring is gone. Since 2027-01-01 part of the
-   blocks have their own supply wires (Metal5), and the VCO's regulator is changed and has a new block of capacitors ([why](vco_supply.md)). **Please use only the current file** (md5 `dd77bfbcea1635e43bae019a821a4cb4`): with any earlier one the chip sends too much noise to be received. It carries the marker `PMNDMY` (152/5) over the VCO and the RF chain; please keep it, so that no fill is placed there.
+   blocks have their own supply wires (Metal5), and the VCO's regulator is changed and has a new block of capacitors ([why](vco_supply.md)). **Please use only the current file** (md5 `1e0ba2cf6d82377103f2d90a335635c8`): with any earlier one the chip sends too much noise to be received. It carries the marker `PMNDMY` (152/5) over the VCO and the RF chain; please keep it, so that no fill is placed there.
    If IO.0_deck still marks the PA on `ANT`, please tell us before adding an `io_secondary` cell there. Its 80 Ω resistor would be in
    series with the antenna and the PA's 7–9 mA.
 

@@ -10,6 +10,7 @@ Results inside `E03`. The numbers of the first run come from its marker database
 |---|---|---|---|
 | MIMTM.10 | 910 | 0 | 910 / 0 / **0** (on the plate's whole net: 1087 / 0 / **0**) |
 | MSLOT.1_M1 | 1 | 0 | 1 / 0 / **0** |
+| MSLOT.1 on Metal2 – Metal5 | 0 | 0 | 0 / 0 / **0** (8 on Metal3 in [6c7ca60](#metal3-strips-wider-than-30-µm)) |
 | IO.1a1 | 1 | 0 | 1 / 0 / **0** |
 | IO.1a2 | 1 | 0 | 1 / 0 / **0** |
 | IO.1b | 24 | 0 | 15 (counted per PMOS) / 0 / **0** |
@@ -18,20 +19,39 @@ Results inside `E03`. The numbers of the first run come from its marker database
 
 ## The current file (2027-01-01)
 
-The layout has changed twice since the clean-up below, for the [right capacitances](extraction_correction.md) and for the [supply of the VCO](vco_supply.md). Every check was repeated on the current file
-(md5 `dd77bfbc…`), with nothing to fix:
+The layout has changed three times since the clean-up below: for the [right capacitances](extraction_correction.md), for the [supply of the VCO](vco_supply.md), and for
+[Metal3 strips that were too wide](#metal3-strips-wider-than-30-µm) and a [narrow gap in the UART](#space-next-to-wide-metal5). Every check was repeated on the current file (md5 `1e0ba2cf…`), with nothing left to fix:
 
 | Check | Result |
 |---|---|
 | KLayout DRC (three versions of the rules), antenna, the organizers' DRC options, zero-area script | 0 errors; fill and density only with the newest rules (33) |
 | `calibre_checks.py` (the rules of both Calibre runs, raw file) | Nothing found in the block |
 | Second implementation of the design rules | 172 values, all within their limits |
-| Dimensions against c029088, the last layout Calibre checked | Nothing new is tighter than what Calibre accepted |
+| Dimensions against c029088, the last layout Calibre checked | Nothing new is tighter than what Calibre accepted. Metal1 – Metal4 are at most 30 µm wide, Metal5 is wider (31.9 µm) only in the 8 places that Calibre accepted |
+| The stricter checks [of 2026-12-21](#recheck-2026-12-21): slots on every metal, MIM, wells, taps, Schottky diodes, antenna, via arrays, grid | Pass |
+| Every MIM rule of the design manual, read strictly, on all 56 capacitors ([`strict/mim.py`](../build/verification/strict/mim.py)) | Pass |
+| Spacing rules with corners measured as a square ([`square.py`](../build/verification/strict/square.py)), wide-metal spacing with the whole connected piece counted as wide ([`wide.py`](../build/verification/strict/wide.py)), distance to the taps ([`taps.py`](../build/verification/strict/taps.py)) | No place beyond the layout Calibre checked |
+| Newest KLayout deck in flat mode, and without the marker layers (MIM, MOS capacitor, latch-up, no-fill) | The same result: fill and density only |
+| The block in the organizers' chip file of 2026-12-26, next to its pad cells and neighbours, without the old fill | 0 errors at our frame |
 | Latch-up: distance to the taps | Pass |
 | Magic DRC | The same six rules as before, all false errors |
 | LVS, flat and with the organizers' scripts, and their project audit | Unique match, no errors |
 
 The MIM capacitors of the new cell `E03_REG_CAPS` are contacted from above, as in the other blocks.
+
+### Metal3 strips wider than 30 µm
+
+**Please do not use the file of 6c7ca60 (md5 `dd77bfbc…`).** In its new cell `E03_REG_CAPS`, eight Metal3 strips were 30.1 – 30.5 µm wide. Metal without slots may be at most 30 µm wide (MSLOT.1).
+The newest KLayout deck has this rule, but it leaves out all metal below MIM capacitors, so it reported nothing. Calibre reported a Metal1 plate for the same rule in its first run, so it could well
+have reported these strips.
+
+The strips are now 29.5 – 29.9 µm wide. `calibre_checks.py` checks the rule on every metal now. The circuit is the same: LVS matches the same netlists, and only the nets of the three new capacitors change, by less than 5 fF on nodes with 30 – 80 pF.
+
+### Space next to wide Metal5
+
+In 6c7ca60 the UART's lower `vdd` bar became part of the wide `vdd` wire. A signal track of the UART runs 0.52 µm below this bar for 31 µm. Next to Metal5 that is more than 10 µm wide, the
+space has to be 0.60 µm (MT.2b). The bar is 1.6 µm wide there, so the rule does not apply and no tool reported it. A tool that counts the whole connected piece of metal as wide would. The bar is
+now 0.14 µm narrower along the track, and the gap is 0.66 µm.
 
 ## Recheck and clean-up (2026-12-30)
 

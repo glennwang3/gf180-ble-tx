@@ -131,6 +131,6 @@ output of the run circled in red. [PDF](glayout_vco_dots.pdf)
 
 ## Chip layout
 
-The current file (md5 `dd77bfbc…`), drawn with KLayout without the frame layer (0/0) and without labels. The background is transparent.
+The current file (md5 `1e0ba2cf…`), drawn with KLayout without the frame layer (0/0) and without labels. The background is transparent.
 
 ![Chip layout](chip_layout_transparent.png)

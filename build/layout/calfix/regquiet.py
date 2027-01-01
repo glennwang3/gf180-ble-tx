@@ -81,7 +81,8 @@ def caps(ly):
         for x in fx:
             for y in fy: cv.place(m, x, y)
         for i in [i for i in top.each_inst() if i.cell.name == m.name]: i.flatten()
-        sy = (snap(fy[0] + hf + 0.9), snap(fy[1] - 0.9)); strips = [(snap(x - 0.9), snap(x + wf + 0.9)) for x in fx]; cv.rect("m3", strips[0][0], sy[0], strips[-1][1], sy[1])
+        sy = (snap(fy[0] + hf + 0.9), snap(fy[1] - 0.9)); strips = [(snap(x - 0.6), snap(x + wf + 0.6)) for x in fx]; assert max(q - a for a, q in strips) <= 30.0, strips          # MSLOT.1: metal without slots is at most 30 um wide
+        cv.rect("m3", strips[0][0], sy[0], strips[-1][1], sy[1])
         for a, b in strips: cv.rect("m3", a, 0.3, b, Hb + 0.3)
         for yg, ybar, _, gx in rows:
             cv.hline("m2", gx[0], gx[-1], yg, w=0.40)

@@ -29,8 +29,8 @@ Expected result for the submitted layout (2027-01-01, [last change](vco_supply.m
 
 ```
 GDS        build/gds/A01_topcell.gds, top cell E03
-           md5 dd77bfbcea1635e43bae019a821a4cb4
-           sha256 2bffa34aea726c75d3d56df934267043cd0c02a5868bab214b00dcd8e61540e6
+           md5 1e0ba2cf6d82377103f2d90a335635c8
+           sha256 647fa0cce957d8623a76b2e4296db7dc1ab838e6c08a93274a3fd09809c4f7f9
 drc       PASS  0 errors (variant D: 5LM, MIM-B, 11 kA top metal)
 antenna   PASS  0 errors (variant D: 5LM, MIM-B, 11 kA top metal)
 lvs       PASS  circuits match uniquely, 23428 devices, no property errors (magic tech: gf180mcuD_sk.tech)
@@ -103,7 +103,7 @@ run e03_check/control_ant.gds CONTROL_ANT control_ant
   tap), MSLOT1.1 once (the metal plate has no slots), and eight for fill and density. The good gate (x ≈ 151.5 µm)
   has no antenna error.
 
-Commit `0df548b2ba5a255b6a914b107d89bd7ed1063a39` (2026-11-17) gives the same results. Neither version has Calibre's MSLOT.9d,
+Commit `0df548b2ba5a255b6a914b107d89bd7ed1063a39` (2026-11-17) gives the same results. Both leave out the metal below MIM capacitors in MSLOT.1. Neither version has Calibre's MSLOT.9d,
 IO.0 and IO.1 rules; [`calibre_checks.py`](calibre_drc.md#repeat-the-checks) covers those.
 
 ## Magic DRC

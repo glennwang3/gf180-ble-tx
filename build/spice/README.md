@@ -37,7 +37,7 @@ The transistor sizes in the Xschem sheets are older than the chip. The sizes in 
 
 ## LVS
 
-| Check of `build/gds/A01_topcell.gds` (md5 `dd77bfbc…`) | Result |
+| Check of `build/gds/A01_topcell.gds` (md5 `1e0ba2cf…`) | Result |
 |---|---|
 | `scripts/verify_e03.sh`, flat | Matches uniquely: 23,428 devices, 12,850 nets, no property errors |
 | [The organizers' LVS scripts](../../docs/reproduce.md#the-organizers-lvs-scripts), cell by cell | Matches uniquely, exit code 0 |

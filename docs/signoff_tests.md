@@ -1,7 +1,7 @@
 # E03 sign-off tests
 
 Every sign-off test that has been run on E03: what it checks, which layout it ran on, its result and its limit. The
-chip file is [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds), md5 `dd77bfbcea1635e43bae019a821a4cb4`.
+chip file is [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds), md5 `1e0ba2cf6d82377103f2d90a335635c8`.
 The checksums, tool versions and open items are in the [sign-off record](signoff_record.md).
 
 **All post-layout results on this page were simulated with wrong capacitances and do not count for the submitted file**
@@ -51,7 +51,8 @@ is still open.
 | a652886 (2026-12-30) | a70d889 without two shapes that had no area. Same masks | Layout checks |
 | 6f4cb78 (2026-12-30) | a652886 with the file [cleaned up](calibre_drc.md#recheck-and-clean-up-2026-12-30) and 14 strips of substrate taps tied to `vss`. **Misses its specification with the right wiring capacitance** | Layout checks |
 | d0cd1e3 (2026-12-30) | 6f4cb78 with metal around the VCO ring, a wider RF driver and shorter feedback resistors in the RF chain. **Its VCO is [too slow](extraction_correction.md#what-it-did-to-the-chip); do not use it** | Layout checks, RF runs that lacked two junctions |
-| **Submitted file** (2027-01-01) | 89f8fb5 with [separate supply wires and a quieter regulator](vco_supply.md) | Layout checks (section 1), [noise, supply current and RF output](vco_supply.md#tests-on-this-file). Power-up and lock are still running |
+| **Submitted file** (2027-01-01) | 6c7ca60 with eight [Metal3 strips](calibre_drc.md#metal3-strips-wider-than-30-µm) in `E03_REG_CAPS` made 0.6 µm narrower, and a [wider gap](calibre_drc.md#space-next-to-wide-metal5) in the UART's Metal5. Same circuit | Layout checks (section 1) |
+| 6c7ca60 (2027-01-01) | 89f8fb5 with [separate supply wires and a quieter regulator](vco_supply.md). **Do not use this file:** the eight strips are wider than 30 µm | [noise, supply current and RF output](vco_supply.md#tests-on-this-file). Power-up and lock are still running |
 | 89f8fb5 (2026-12-31) | 6f4cb78 with the [changes for the right capacitances](extraction_correction.md#what-changed-in-the-layout): higher tuning voltage, a wider RF driver, wider first stages and shorter feedback resistors in the RF chain | Layout checks, [RF, data, prescaler, power-up, lock, DAC mismatch, RF mismatch and supply range at four corners](extraction_correction.md#tests-on-89f8fb5) |
 | ad94b28, md5 `8cf84dbb…` (DAC mismatch fix) | `EV2` frame; `E03_DACR4` / `E03_VTN4` with segmented resistors | Every test in sections 2 – 6 |
 | a93fc7e | `EV2` frame, tracking DAC with `E03_DACR2` / `E03_VTN` | None (layout checks only, repeated here) |

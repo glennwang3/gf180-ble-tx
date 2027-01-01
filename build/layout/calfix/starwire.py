@@ -10,6 +10,8 @@ frequency error per 125 ns slot while a packet was sent.  Now these blocks (the 
          to the UART's vdd.  It does not cross ANT
   VSS    6 um Metal5 from the vss pad's bar down over the UART to its vss bar, and a 9 um wire below the pad bar to the ground rail of the DAC's drivers (its code-dependent current
          through a long ground path would cost linearity: 5 steps at 19 ohm, 2 at the 8 ohm of the old wiring, 0.8 at 2.5 ohm)
+  UART   the UART's lower vdd bar now belongs to the wide vdd wire.  A signal track of the UART runs 0.52 um below it for 31 um.  Next to wide Metal5 the rule is 0.60 um (MT.2b); the bar itself
+         is 1.6 um wide, so the rule does not apply there, but if a tool counted the whole piece of metal as wide, it would.  The bar is trimmed by 0.14 um along the track: 0.66 um
 Coordinates: PLL frame, um.      apply(ly, top)  or  python3 starwire.py IN.gds OUT.gds"""
 import sys
 import klayout.db as db
@@ -26,11 +28,24 @@ ADD5 = [(-78.20, 55.72, -76.20, 60.72), (-78.20, 58.72, -73.90, 60.72),        #
         (-563.50, 188.50, -182.00, 197.50), (-190.40, 111.00, -182.00, 189.00)]                                                                         # ... and to the vss rail of the DAC's drivers (TRKDAC)
 VIA4 = [((-561.84, 131.40, -560.24, 141.10), 0.70), ((-561.84, 119.30, -560.24, 129.00), 0.70),       # on the UART's vss strap (Metal4), both sides of the signal at y = 130
         ((-190.40, 112.10, -182.00, 113.30), 0.60)]                             # on TRKDAC's vss rail (Metal4)
+TRIM5 = (-559.56, -125.60, -526.72, -125.35)                                    # the UART's vdd bar (y -125.49 .. -123.89) along its signal track (y -126.45 .. -126.01)
 W, ENC = 0.26, 0.12                                                             # via4 size, distance to the Metal4 edge
 
 
 def box(b):
     return db.Box(*[int(round(v * 200)) * 5 for v in b])
+
+
+def trim(ly, top):
+    """cut TRIM5 out of the UART's own Metal5; the cell is used once"""
+    l5, l4v = ly.layer(*M5), ly.layer(*V4); w = db.Region(box(TRIM5)); it = top.begin_shapes_rec_touching(l5, box(TRIM5)); hit = []
+    while not it.at_end():
+        if not (db.Region(it.shape().polygon.transformed(it.itrans())) & w).is_empty(): hit.append((it.cell(), it.itrans(), it.shape().polygon))
+        it.next()
+    assert len(hit) == 1, hit; cell, t, poly = hit[0]; assert sum(i.size() for c in ly.each_cell() for i in c.each_inst() if i.cell.cell_index() == cell.cell_index()) == 1, "the cell is used more than once"
+    near = db.Region(top.begin_shapes_rec_touching(l4v, box(TRIM5).enlarged(300, 300))); assert near.is_empty(), "a via4 near the trimmed edge"
+    old = db.Region(poly); new = (old - w.transformed(t.inverted())).merged(); sh = cell.shapes(l5); s = [s for s in sh.each() if s.is_box() and s.polygon == poly or s.is_polygon() and s.polygon == poly]; assert len(s) == 1; sh.erase(s[0]); sh.insert(new)
+    print(f"starwire: {cell.name}: Metal5 bar trimmed by {(old - new).area() / 1e6:.2f} um2")
 
 
 def apply(ly, top):
@@ -50,7 +65,7 @@ def apply(ly, top):
                 x, y = x0 + i * P, y0 + k * P; top.shapes(v4).insert(box((x - W / 2, y - W / 2, x + W / 2, y + W / 2))); n += 1
     after = db.Region(top.begin_shapes_rec(l5)).merged(); new = (after - before["m5"]).merged(); gone = (before["m5"] - after).merged()
     # new metal may touch only vdd / vss: checked by the caller with the net list; here only the distance to other Metal5
-    print(f"starwire: {n} via4, Metal5 +{new.area() / 1e6:.0f} / -{gone.area() / 1e6:.1f} um2, {new.count()} new pieces, {gone.count()} cuts"); return new, gone
+    trim(ly, top); print(f"starwire: {n} via4, Metal5 +{new.area() / 1e6:.0f} / -{gone.area() / 1e6:.1f} um2, {new.count()} new pieces, {gone.count()} cuts"); return new, gone
 
 
 if __name__ == "__main__":

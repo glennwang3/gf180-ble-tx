@@ -107,7 +107,8 @@ the old wires it is 315 kHz (model: 331).
 - **Power-up**, 0.9 – 1.3 µs of 3: the output follows the VCO at all four corners, and the VCO's supply is rising to its final value.
 - **PLL lock**, 105 – 112 µs of 200: after one overshoot the frequency is closing in on channel 37 at all four corners.
 
-All layout checks were repeated on this file ([list](signoff_record.md#checks-on-this-file)).
+All layout checks were repeated on this file ([list](signoff_record.md#checks-on-this-file)). The simulations use the netlists of 6c7ca60. In the submitted file, eight Metal3 strips of the new
+capacitors are 0.6 µm narrower and a gap in the UART is wider ([why](calibre_drc.md#metal3-strips-wider-than-30-µm)). The circuit is the same: only the nets of the three new capacitors change, by less than 5 fF on nodes with 30 – 80 pF.
 
 Not repeated, because the change does not touch them: [prescaler range and DAC mismatch](extraction_correction.md#tests-on-89f8fb5), [static timing](signoff_tests.md#7-digital).
 

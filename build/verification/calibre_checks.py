@@ -5,6 +5,8 @@ marker database of the first run (the 1086 MIMTM.10, 5 IO.1a2 of the whole chip 
   MIMTM.10   a MIM bottom plate (Metal4 under FuseTop) must go up through Via4 first.  Calibre reports the Via3 on the plate itself
              (ad94b28: 910, and 910 here).  The target here is stricter: no Via3 on the plate's net below Via4 (ad94b28: 1087)
   MSLOT.1_M1 no Metal1 that holds a 30 x 30 um square (Metal1 slot layer 34/3 and drawn openings count as openings).  ad94b28: 1 / 1
+  MSLOT.1_M2 .. _M5   the same limit on the other metals.  Calibre has not reported them on E03, but the KLayout decks leave out all metal below MIM
+             capacitors and so would miss them.  6c7ca60: 8 on Metal3.  Metal5 over FuseTop + 5 um is left out (Calibre accepted 31.9 um there)
   MSLOT.9d   Metal5 must cover the whole FuseTop; coincident edges pass.  ad94b28: 0 / 0, c029088: 39 / 39
   IO.0       n+ or p+ diffusion wired straight to a pad carries Latchup_MK (137/5), overlap 0, as in the PDK pad cells.  c029088: 1 / 1
   IO.1a1     n+ in the substrate wired straight to a signal pad needs a closed p+ ring.  ad94b28: 1 / 1 (the PA on ANT)
@@ -82,10 +84,14 @@ def block(path):
                     n += l2n.shapes_of_net(net, L["v3"], True).count()
                 break
     print(f"MIMTM.10    {n:5d}   via3 on the nets of {plates.count()} MIM bottom plates below Via4 ({on} on the plates themselves)")
-    m1 = L["m1"] - R(34, 3)
-    h = 15 * UM
-    wide = m1.sized(-h).sized(h).merged()
-    print(f"MSLOT.1_M1  {wide.count():5d}   " + " ".join(str(p.bbox().to_dtype(ly.dbu)) for p in wide.each()))
+    h, wide = 15 * UM, 0
+    for k, lay in enumerate((34, 36, 42, 46, 81), 1):
+        m = R(lay) - R(lay, 3)
+        if lay == 81:
+            m -= R(75).sized(5 * UM)
+        w = m.sized(-h).sized(h).merged()
+        wide += w.count()
+        print(f"MSLOT.1_M{k}  {w.count():5d}   " + " ".join(str(p.bbox().to_dtype(ly.dbu)) for p in w.each()))
     ft, m5 = R(75), R(81)
     open9d = [p for p in ft.each() if not (db.Region(p) - m5).is_empty()]
     print(f"MSLOT.9d    {len(open9d):5d}   of {ft.count()} FuseTop plates with an edge that Metal5 does not cover")
@@ -94,7 +100,7 @@ def block(path):
     print(f"zero area   {len(flat):5d}   shapes without area" + "".join("\n              " + t for t in flat))
     left = {k: v for k, v in tidy(ly, log=lambda *a: None).items() if k[0] != "shape without area removed"}
     print(f"raw file    {sum(left.values()):5d}   things to clean up" + "".join(f"\n              {v} x {' '.join(k)}" for k, v in left.items()))
-    return n + wide.count() + len(open9d) + len(flat) + sum(left.values())
+    return n + wide + len(open9d) + len(flat) + sum(left.values())
 
 
 def hull(p):
