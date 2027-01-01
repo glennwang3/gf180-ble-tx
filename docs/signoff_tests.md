@@ -22,7 +22,7 @@ layout before the fixes, ad94b28, which has the same circuit.
 |---|---|
 | [Layout checks](#1-layout-checks) (DRC, antenna, LVS, pad fit, salicide, connectivity) | **Pass** on the submitted file |
 | [Calibre DRC errors of the organizers' run](calibre_drc.md) | Two runs so far. The layout is changed for every rule they reported in this block, and our look-alike checks find nothing left; **Calibre has not been run on the current file** |
-| [Submitted file](vco_supply.md#tests-on-this-file) | RF output **passes** at all four corners. **Power-up and PLL lock are still running** |
+| [RF output, power-up and PLL lock](vco_supply.md#tests-on-this-file) on the submitted file | **Pass** at all four corners |
 | [Simulations with the right capacitances](extraction_correction.md#tests-on-89f8fb5) ([plots](plots/README.md)), on 89f8fb5 | RF output, data transmission (index 0.49 – 0.51, every bit right), prescaler range, power-up, PLL lock from a cold start, DAC mismatch (190 of 190 chips) and RF mismatch (40 of 40) **pass** at all four corners |
 | [Digital](#7-digital) (GitHub Actions, static timing at 3.3 V) | **Pass** |
 
@@ -52,7 +52,7 @@ is still open.
 | 6f4cb78 (2026-12-30) | a652886 with the file [cleaned up](calibre_drc.md#recheck-and-clean-up-2026-12-30) and 14 strips of substrate taps tied to `vss`. **Misses its specification with the right wiring capacitance** | Layout checks |
 | d0cd1e3 (2026-12-30) | 6f4cb78 with metal around the VCO ring, a wider RF driver and shorter feedback resistors in the RF chain. **Its VCO is [too slow](extraction_correction.md#what-it-did-to-the-chip); do not use it** | Layout checks, RF runs that lacked two junctions |
 | **Submitted file** (2027-01-01) | 6c7ca60 with eight [Metal3 strips](calibre_drc.md#metal3-strips-wider-than-30-µm) in `E03_REG_CAPS` made 0.6 µm narrower, and a [wider gap](calibre_drc.md#space-next-to-wide-metal5) in the UART's Metal5. Same circuit | Layout checks (section 1) |
-| 6c7ca60 (2027-01-01) | 89f8fb5 with [separate supply wires and a quieter regulator](vco_supply.md). **Do not use this file:** the eight strips are wider than 30 µm | [noise, supply current and RF output](vco_supply.md#tests-on-this-file). Power-up and lock are still running |
+| 6c7ca60 (2027-01-01) | 89f8fb5 with [separate supply wires and a quieter regulator](vco_supply.md). **Do not use this file:** the eight strips are wider than 30 µm | [noise, supply current, RF output, power-up and lock](vco_supply.md#tests-on-this-file) |
 | 89f8fb5 (2026-12-31) | 6f4cb78 with the [changes for the right capacitances](extraction_correction.md#what-changed-in-the-layout): higher tuning voltage, a wider RF driver, wider first stages and shorter feedback resistors in the RF chain | Layout checks, [RF, data, prescaler, power-up, lock, DAC mismatch, RF mismatch and supply range at four corners](extraction_correction.md#tests-on-89f8fb5) |
 | ad94b28, md5 `8cf84dbb…` (DAC mismatch fix) | `EV2` frame; `E03_DACR4` / `E03_VTN4` with segmented resistors | Every test in sections 2 – 6 |
 | a93fc7e | `EV2` frame, tracking DAC with `E03_DACR2` / `E03_VTN` | None (layout checks only, repeated here) |
@@ -333,11 +333,10 @@ currents within 0.03 mA.
 | `vdd` below about 3.15 V at SS/50 | VDD_VCO cannot reach channel 37 (2.79 of 2.90 V at 3.0 V). The other corners are fine at 3.0 V ([results](extraction_correction.md#supply-range)) |
 | DAC mismatch at TT/27 | On ad94b28, 2 of 100 dies are just over 0.55 at 6 %·µm. With the DAC of the submitted file all 190 chips pass ([results](extraction_correction.md#dac-mismatch)) |
 | `ANT` current with the VCO off | 12 – 13 mA at FF/−40, over the pad's 10 mA |
-| FF/−40 power-up | VDD_VCO dips to 0.90 V at 1.5 µs before it recovers (0.91 V on the submitted file); the output follows the VCO at the end |
 | LVS with the PDK's own tech file | Fails on the Schottky diodes; the fix has to be agreed with the organizers |
-| Latch-up, Appendix B, ESD review | Not run. The connectivity check is done (section 1); see the [sign-off record](signoff_record.md#status-of-the-final-gate) |
+| Latch-up, Appendix B, ESD review | The latch-up distances and guard rings pass our own checks, Appendix B is partly reviewed, and ESD is not reviewed as a whole. See the [sign-off record](signoff_record.md#status-of-the-final-gate) |
 | Pad to pad | Not repeated with the right capacitances. On ad94b28 only TT/27 was run |
-| Power-up and PLL lock on the submitted file | Still running ([state](vco_supply.md#tests-on-this-file)). 89f8fb5 passes at all four corners |
+| PLL lock from a cold start on the submitted file | Not finished. The [lock runs on this file](vco_supply.md#pll-lock) start with `VCTRL` near its final value. 89f8fb5 passes from a cold start at all four corners |
 | Data transmission on the submitted file | Not repeated with the new supply yet. 89f8fb5 passes at all four corners, with ideal supplies and without noise |
 | Noise of the VCO | Half of the 128-bit packets at FF/−40 and 1 – 8 % at the other corners would have a wrong bit in a simple receiver ([estimate](vco_supply.md)) |
 

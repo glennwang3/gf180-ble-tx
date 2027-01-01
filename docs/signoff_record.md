@@ -39,7 +39,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Appendix B (rules not coded) | **Partly reviewed** (2027-01-01). Deep n-well, well resistors, length marks of the MIM capacitors, well and substrate taps: met. Guidelines for matched pairs, for contact and via resistance, and the current density in Poly2: not checked |
 | ESD for every pad | **Not reviewed as a whole.** All pads are GF I/O cells. `v_ctrl` has 100 kΩ in series |
 | Electromigration and current | Checked with average-current limits. **Some metal is over them**, including `ANT` ([details](../build/README.md#power-ground-and-pa-wiring)) |
-| Post-layout simulation | **Partly done.** All post-layout runs before 2026-12-31 used wrong capacitances ([details](extraction_correction.md)). With the right values RF output, data transmission, prescaler range, power-up, PLL lock, DAC mismatch and RF mismatch [pass at all four corners](extraction_correction.md#tests-on-89f8fb5) on 89f8fb5. On this file RF output, and noise and supply current of the VCO's regulator [were repeated](vco_supply.md#tests-on-this-file). **Power-up and PLL lock on this file are still running. Data transmission on this file and pad to pad have to be repeated** |
+| Post-layout simulation | **Partly done.** All post-layout runs before 2026-12-31 used wrong capacitances ([details](extraction_correction.md)). With the right values RF output, data transmission, prescaler range, power-up, PLL lock, DAC mismatch and RF mismatch [pass at all four corners](extraction_correction.md#tests-on-89f8fb5) on 89f8fb5. On this file RF output, power-up and PLL lock [were repeated](vco_supply.md#tests-on-this-file) and pass at all four corners, and the noise and supply current of the VCO's regulator were simulated. **Data transmission and a cold start on this file, and pad to pad, have to be repeated** |
 | Package, pad and bond map | **Organizers** (package) |
 | Exact PDK and deck versions frozen | Recorded above. DRC was also run with the newest rules, but **the rest of the PDK is older than the organizers' current one** |
 | Submitted GDS is the verified GDS | Yes: DRC, antenna, LVS, pad fit and the salicide check all used this file (checksums above) |
@@ -108,7 +108,7 @@ The extracted layout has these devices, counted before parallel and series ones 
 1. **Export control form.** The organizers ask for `Export_Control_GF_Rev8.2.docx`. The form in this repository is a
    different one, and some answers are blank.
 2. **LVS with the PDK's own files.** Agree with the organizers on the Schottky diode fix.
-3. **Simulation sign-off:** finish power-up and PLL lock and repeat data transmission on this file, and repeat pad to pad. Decide whether `vdd` below about
+3. **Simulation sign-off:** repeat data transmission and the cold start on this file, and repeat pad to pad. Decide whether `vdd` below about
    3.15 V at SS/50 matters ([what is open](signoff_tests.md#8-not-done-failed-or-open)).
 4. **Current limits on `ANT`.** Accept them, or widen the strap.
 5. Review Appendix B of the design manual, latch-up, and ESD.

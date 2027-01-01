@@ -25,3 +25,5 @@ machine, like the others in `build/sim/`.
 | `pllpm.py` | Phase margin of the PLL |
 | **Chip** | |
 | `rf8.sh`, `lock8.sh`, `pup8.sh` | RF output, PLL lock and power-up on this layout |
+| `endstate.py`, `lockR.sh` | Continue a lock run from the state at its end |
+| `lockeval8.py`, `pupeval8.py` | Evaluation of the lock and power-up runs ([results](../../../docs/vco_supply.md#tests-on-this-file)) |

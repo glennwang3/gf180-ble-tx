@@ -99,7 +99,7 @@ block has a GDS and an extracted SPICE netlist. Details are in
 - **Sign-off simulations:** **the post-layout results before 2026-12-31 are not valid** ([docs/extraction_correction.md](docs/extraction_correction.md)). With the right capacitances, RF output,
   data transmission, prescaler range, power-up, PLL lock, DAC mismatch and RF mismatch passed at all four corners on the file of 2026-12-31. That file still had too much noise on the VCO's supply. On
   2027-01-01 the supply wires and the VCO's regulator were changed ([docs/vco_supply.md](docs/vco_supply.md)). RF output was repeated and passes: +0.1 dBm (SS/50) to
-  +3.5 dBm (FF/−40) into 100 Ω. **Power-up and PLL lock are still running on the new file**, and data transmission and pad to pad have not been repeated.
+  +3.5 dBm (FF/−40) into 100 Ω. Power-up and PLL lock were repeated and pass at all four corners. Data transmission and pad to pad have not been repeated on the new file.
 - **After PEX (earlier layouts):** BLE channel 37 is reached at TT/27 (+3.7 dBm), FF/−40 (+0.2 dBm), TT/125 (+3.8 dBm) and SS/85
   (+3.3 dBm). A pins-only DC run of the whole extracted chip gives VTUNE 1.20 V. With the on-chip 1 MHz reference
   the TT loop locks onto channel 37 without lost cycles, within 3.2 MHz at 160 µs (±50 kHz projected at ~365 µs),

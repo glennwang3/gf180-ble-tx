@@ -98,19 +98,50 @@ the old wires it is 315 kHz (model: 331).
 |---|---|---|---|---|
 | RF output, 200 ns (÷33, output follows the VCO) | **Pass** | **Pass** | **Pass** | **Pass** |
 | Output power into 100 Ω / line at half the frequency | +3.5 dBm / −34 dBc | +2.3 dBm / −28 dBc | +1.8 dBm / −28 dBc | +0.1 dBm / −17 dBc |
-| Power-up, 3 µs | still running | still running | still running | still running |
-| PLL lock, 200 µs, started with `VCTRL` just below its final value | still running | still running | still running | still running |
-| Distance from channel 37 after 100 µs of it | +1.5 MHz | +3.6 MHz | +4.3 MHz | +4.2 MHz |
-
-**Power-up and PLL lock were not finished when this file was pushed**, so they do not count as passed yet:
-
-- **Power-up**, 0.9 – 1.3 µs of 3: the output follows the VCO at all four corners, and the VCO's supply is rising to its final value.
-- **PLL lock**, 105 – 112 µs of 200: after one overshoot the frequency is closing in on channel 37 at all four corners.
+| [Power-up](#power-up), 3 µs | **Pass** | **Pass** | **Pass** | **Pass** |
+| [PLL lock](#pll-lock), started with `VCTRL` near its final value | **Pass** | **Pass** | **Pass** | **Pass** |
 
 All layout checks were repeated on this file ([list](signoff_record.md#checks-on-this-file)). The simulations use the netlists of 6c7ca60. In the submitted file, eight Metal3 strips of the new
 capacitors are 0.6 µm narrower and a gap in the UART is wider ([why](calibre_drc.md#metal3-strips-wider-than-30-µm)). The circuit is the same: only the nets of the three new capacitors change, by less than 5 fF on nodes with 30 – 80 pF.
 
 Not repeated, because the change does not touch them: [prescaler range and DAC mismatch](extraction_correction.md#tests-on-89f8fb5), [static timing](signoff_tests.md#7-digital).
+
+### Power-up
+
+`vdd` rises from 0 to 3.3 V in 100 ns, and `VCTRL` goes from 0 to about its channel-37 value between 150 and 300 ns. Every node starts at 0 V ([`pup8.sh`](../build/sim/vco_supply/pup8.sh)). The
+run passes if the output follows the VCO at the end of 3 µs and the prescaler divides by 33.
+
+| Corner | Output follows the VCO from | Lowest VDD_VCO on the way | VDD_VCO at 3 µs | Output frequency at 3 µs | Output at 3 µs | VCO cycles per prescaler period | Result |
+|---|---|---|---|---|---|---|---|
+| FF/−40 | 550 ns | 1.59 V | 1.79 V | 2.303 GHz | +1.3 dBm | 33 in all 16 periods | **Pass** |
+| TT/27 | 650 ns | 1.68 V | 2.15 V | 2.118 GHz | −1.9 dBm | 33 in all 14 periods | **Pass** |
+| TT/50 | 625 ns | 1.71 V | 2.21 V | 2.142 GHz | −2.0 dBm | 33 in all 14 periods | **Pass** |
+| SS/50 | 75 ns | 1.74 V | 2.41 V | 1.886 GHz | −4.8 dBm | 33 in all 12 periods | **Pass** |
+
+The VCO's supply is still rising at 3 µs, because the quieter regulator needs 5 – 10 µs to reach its final value. So the output is still below channel 37, and weaker than in the RF output test. The VCO
+keeps running on the way: its supply dips to 1.6 – 1.7 V. The old regulator let it fall to 0.9 V at FF/−40.
+
+### PLL lock
+
+The phase detector, charge pump, bias, regulator, loop filter, reference divider and `clk_fdbk` switch are the extracted layout, at transistor level. The VCO and the divide-by-1201 are the same
+model as in the [earlier lock runs](extraction_correction.md#pll-lock). `VCTRL` is held 34 – 39 mV below its final value for the first 10 µs, then the loop runs by itself. The phase detector starts
+with DN on and the regulator still has to settle, so the output is first far too low and then overshoots.
+
+Each corner ran for 200 µs ([`lock8.sh`](../build/sim/vco_supply/lock8.sh)). A second run continued from the state at the end: same `VCTRL`, same loop filter voltage, same phase error
+([`lockR.sh`](../build/sim/vco_supply/lockR.sh)). Where the two runs meet, the phase errors agree within 0.4 ns. The test passes if the output stays within ±50 kHz of 2402 MHz to the end and no clock
+cycle is lost after that. Times count from the release of `reset_n`.
+
+| Corner | Lowest / highest offset | Within ±1 MHz from | Within ±50 kHz from | Evaluated until | Offset at the end | `VCTRL` | VDD_VCO | Lost cycles | Result |
+|---|---|---|---|---|---|---|---|---|---|
+| FF/−40 | −136 / +26 MHz | 109 µs | 218 µs | 290 µs | −2.1 kHz | 0.659 V | 1.831 V | 0 of 67 | **Pass** |
+| TT/27 | −85 / +10 MHz | 161 µs | 289 µs | 357 µs | +6.0 kHz | 1.468 V | 2.351 V | 0 of 63 | **Pass** |
+| TT/50 | −80 / +10 MHz | 163 µs | 282 µs | 361 µs | +5.9 kHz | 1.564 V | 2.414 V | 0 of 74 | **Pass** |
+| SS/50 | −128 / +6 MHz | 179 µs | 334 µs | 367 µs | −5.8 kHz | 2.318 V | 2.904 V | 0 of 28 | **Pass** |
+
+- **Pulses:** from 60 µs on, every cycle has exactly one UP and one DN pulse at all four corners (`build/sim/lock/dnup.py`).
+- **The step before lock** is the same as in the [earlier runs](extraction_correction.md#pll-lock): the output stays 0.25 – 0.35 MHz high for 30 – 70 µs, then it drops into lock.
+- **FF/−40:** the two runs meet just when the loop drops into lock. This moves the frequency by up to 0.15 MHz for a moment, so the real lock time may be up to 30 µs shorter.
+- **Not a cold start:** these runs do not start from 0 V. A cold start on this file is not finished yet; 89f8fb5 passed it at [all four corners](extraction_correction.md#pll-lock).
 
 ## What is left
 

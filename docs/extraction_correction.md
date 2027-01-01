@@ -72,8 +72,8 @@ The metal that d0cd1e3 had around the ring is gone. The outline, the pins and th
 
 ## Tests on 89f8fb5
 
-The RF part, the DAC and the loop filter are the same in the current file, so these results still hold, except where the VCO's supply matters: RF output was
-[repeated on the current file](vco_supply.md#tests-on-this-file), and power-up and PLL lock are still running on it.
+The RF part, the DAC and the loop filter are the same in the current file, so these results still hold, except where the VCO's supply matters: RF output, power-up and PLL lock were
+[repeated on the current file](vco_supply.md#tests-on-this-file) and pass.
 
 The netlists take every wiring capacitance once, from the capacitance-only extraction, with the field solver's values on the ring. The varactors are `nfet_03v3`, and the well junction is in
 ([scripts](../build/pex/single_count/)). The ground is the wiring alone in the DAC part, without a path through the substrate.
