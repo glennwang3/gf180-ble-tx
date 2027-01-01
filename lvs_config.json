@@ -28,6 +28,7 @@
 		"$UPRJ_ROOT/build/spice/macros/E03_Differential_VCO_LC.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_PLL_BIAS.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_PLL_LF_L10.spice",
+		"$UPRJ_ROOT/build/spice/macros/E03_REG_CAPS.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_RF_CHAIN_PA.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_TRKDAC.spice",
 		"$UPRJ_ROOT/build/spice/macros/E03_TRKSEN.spice",

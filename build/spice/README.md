@@ -3,7 +3,7 @@
 These are schematic netlists: they describe the circuit as designed, and none of them is extracted from the layout. They are the source for LVS
 ([`lvs_config.json`](../../lvs_config.json) lists them), and each block can be used on its own.
 
-`E03_lvs.spice` connects the 18 blocks in `macros/`. Every block has the name of its GDS cell.
+`E03_lvs.spice` connects the 19 blocks in `macros/`. Every block has the name of its GDS cell.
 
 | Blocks (`macros/E03_….spice`) | Where the netlist comes from |
 |---|---|
@@ -12,7 +12,7 @@ These are schematic netlists: they describe the circuit as designed, and none of
 | `Differential_VCO_LC` | Xschem sheet [`Differential_Ring_Oscillator_DAC_MOSCAP.sch`](../../analog/pll_blocks/schematics/Differential_Ring_Oscillator_DAC_MOSCAP.sch) and its sub-sheets, with the final sizes and the later circuit changes (listed in the file) |
 | `TS_PFD` | Exported from the Xschem sheets of its flip-flops ([`phase_detector/cells/`](../../analog/pll_blocks/phase_detector/cells)), plus its gates |
 | `ble_feedback_divider`, `e03_glue_a`, `e03_glue_b`, `ble_tx_uart` | Gate-level netlists from place and route, converted by [`digital.sh`](digital.sh) and [`nl2spice.py`](nl2spice.py). Each file names its Verilog netlist and its RTL |
-| `RF_CHAIN_PA`, `VCO_REG_L`, `PLL_BIAS`, `PLL_LF_L10`, `TRKDAC`, `TRKSEN`, `DACR4`, `VTN4`, `VCR`, `DECAP_100P` | Written by the scripts that draw these blocks (`build/layout/`) |
+| `RF_CHAIN_PA`, `VCO_REG_L`, `PLL_BIAS`, `PLL_LF_L10`, `TRKDAC`, `TRKSEN`, `DACR4`, `VTN4`, `VCR`, `DECAP_100P`, `REG_CAPS` | Written by the scripts that draw these blocks (`build/layout/`). `VCO_REG_L` and `REG_CAPS` belong together: the regulator needs its three capacitors, connected at `REF` and `FB` |
 
 The transistor sizes in the Xschem sheets are older than the chip. The sizes in these files are the ones in the chip.
 
@@ -37,11 +37,11 @@ The transistor sizes in the Xschem sheets are older than the chip. The sizes in 
 
 ## LVS
 
-| Check of `build/gds/A01_topcell.gds` (md5 `518dbb59…`) | Result |
+| Check of `build/gds/A01_topcell.gds` (md5 `dd77bfbc…`) | Result |
 |---|---|
-| `scripts/verify_e03.sh`, flat | Matches uniquely: 23,425 devices, 12,850 nets, no property errors |
+| `scripts/verify_e03.sh`, flat | Matches uniquely: 23,428 devices, 12,850 nets, no property errors |
 | [The organizers' LVS scripts](../../docs/reproduce.md#the-organizers-lvs-scripts), cell by cell | Matches uniquely, exit code 0 |
-| Six mistakes planted in the netlists: a wrong gate, a wrong width, a reversed varactor, crossed ring inputs, a wrong channel bit, a wrong switch gate | All six are found |
+| Six mistakes planted in the netlists (on the file of 2026-12-31): a wrong gate, a wrong width, a reversed varactor, crossed ring inputs, a wrong channel bit, a wrong switch gate | All six are found |
 
 **Until 2026-12-30, seven of these files were extractions of the blocks' own layouts:** the prescaler, the charge pump, the VCO and the four digital blocks. LVS
 compared these blocks with themselves, so it could not have found an error inside them. It does now, and it finds none. The layout did not change.

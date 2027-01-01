@@ -10,10 +10,10 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 |---|---|
 | Project | BLE 4.0 LE Transmitter, team E03 (Brown University Group 3) |
 | Tapeout / shuttle | SSCS Chipathon 2026, Chip 13 (GF180MCU) |
-| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (11,818,190 bytes). Layout: ad94b28 with the [Calibre DRC fixes](calibre_drc.md) (2026-12-19 and 2026-12-25), the [clean-up](calibre_drc.md#recheck-and-clean-up-2026-12-30) of 2026-12-30 and the [changes for the right capacitances](extraction_correction.md) of 2026-12-31 |
-| SHA-256 | `70789c2384f70cbd79125b2a127ae4e721ece619ca251ab8333af873c05131bd` |
-| MD5 | `518dbb59f015861bb6866dd4e9014026` |
-| Top cell | `E03` (227 cells including `E03`, database unit 0.001 µm, no undefined cells) |
+| Chip file | [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds) (14,589,796 bytes). Layout: ad94b28 with the [Calibre DRC fixes](calibre_drc.md) (2026-12-19 and 2026-12-25), the [clean-up](calibre_drc.md#recheck-and-clean-up-2026-12-30) of 2026-12-30, the [changes for the right capacitances](extraction_correction.md) of 2026-12-31 and the [supply of the VCO](vco_supply.md) of 2027-01-01 |
+| SHA-256 | `2bffa34aea726c75d3d56df934267043cd0c02a5868bab214b00dcd8e61540e6` |
+| MD5 | `dd77bfbcea1635e43bae019a821a4cb4` |
+| Top cell | `E03` (230 cells including `E03`, database unit 0.001 µm, no undefined cells) |
 | Size | 1005 × 605 µm (`EV2`), PR boundary on 0/0 |
 | GF180MCU option | `gf180mcuD`, KLayout DRC variant D |
 | Metal stack / top metal | 5 metals / 11 kÅ Metal5 |
@@ -32,14 +32,14 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Gate | Status |
 |---|---|
 | Final GDS DRC clean | **KLayout: done. Calibre: to be rerun by the organizers.** Their second run, on c029088, left 40 results in the block (39 MSLOT.9d, 1 IO.0). The layout is changed for both, and our checks find nothing left in the block ([details](calibre_drc.md)). KLayout: 0 layout errors with the newest rules (`b3eb7dd8`), with `0df548b2` and with the October 2025 rules. Magic: no real errors. Fill and density are in their own row |
-| Final GDS LVS clean | **Clean with our tech file, fails with the PDK's own.** Ours matches uniquely (23,425 devices, 12,850 nets, no property errors), also in the [organizers' LVS scripts](reproduce.md#the-organizers-lvs-scripts). The PDK's differs only in the Schottky diodes. Since 2026-12-31 the layout is compared with [schematic netlists](../build/spice/README.md) in every block; before, seven blocks were compared with their own extraction |
+| Final GDS LVS clean | **Clean with our tech file, fails with the PDK's own.** Ours matches uniquely (23,428 devices, 12,850 nets, no property errors), also in the [organizers' LVS scripts](reproduce.md#the-organizers-lvs-scripts). The PDK's differs only in the Schottky diodes. Since 2026-12-31 the layout is compared with [schematic netlists](../build/spice/README.md) in every block; before, seven blocks were compared with their own extraction |
 | ERC / latch-up | **Connectivity done. Latch-up: the PA's guard rings (IO.1, IO.2) and the distances to the taps (LU.1 – LU.4) pass our own checks** ([details](calibre_drc.md#recheck-2026-12-21)). In a flat extraction every pin is connected and every pad-control output is driven. There is no undriven gate, no net with one connection, no node without a DC path and no floating well ([details](signoff_tests.md#1-layout-checks)). Every substrate tap is [tied to `vss`](calibre_drc.md#recheck-and-clean-up-2026-12-30) through metal |
 | Antenna clean | Done: 0 errors with all three rule versions |
 | Density and fill | **Organizers.** The block has no fill, so these rules are not met by the block alone |
 | Appendix B (rules not coded) | **Not reviewed** |
 | ESD for every pad | **Not reviewed as a whole.** All pads are GF I/O cells. `v_ctrl` has 100 kΩ in series |
 | Electromigration and current | Checked with average-current limits. **Some metal is over them**, including `ANT` ([details](../build/README.md#power-ground-and-pa-wiring)) |
-| Post-layout simulation | **Partly done.** All earlier post-layout runs used wrong capacitances ([details](extraction_correction.md)). With the right values the RF output, data transmission, prescaler range, power-up, PLL lock and DAC mismatch [pass at all four corners](extraction_correction.md#tests-on-this-file) on this file. **Monte Carlo of the RF part, supply corners and pad to pad have to be repeated** |
+| Post-layout simulation | **Partly done.** All post-layout runs before 2026-12-31 used wrong capacitances ([details](extraction_correction.md)). With the right values RF output, data transmission, prescaler range, power-up, PLL lock, DAC mismatch and RF mismatch [pass at all four corners](extraction_correction.md#tests-on-89f8fb5) on 89f8fb5. On this file RF output, and noise and supply current of the VCO's regulator [were repeated](vco_supply.md#tests-on-this-file). **Power-up and PLL lock on this file are still running. Data transmission on this file and pad to pad have to be repeated** |
 | Package, pad and bond map | **Organizers** (package) |
 | Exact PDK and deck versions frozen | Recorded above. DRC was also run with the newest rules, but **the rest of the PDK is older than the organizers' current one** |
 | Submitted GDS is the verified GDS | Yes: DRC, antenna, LVS, pad fit and the salicide check all used this file (checksums above) |
@@ -49,7 +49,7 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 
 | Check | Result |
 |---|---|
-| DRC and antenna, newest rules (`b3eb7dd8`, all rule decks, [steps](reproduce.md#newest-drc-rules)) | 0 layout errors and 0 antenna errors, the same as with `0df548b2`. The only violations are 35 for fill and density: 27 of DCF.1a and one each of DCF.1b, PL.8, M1.4–M5.4 and MT.3. Two control layouts contain three planted errors, and the rules found all three |
+| DRC and antenna, newest rules (`b3eb7dd8`, all rule decks, [steps](reproduce.md#newest-drc-rules)) | 0 layout errors and 0 antenna errors, the same as with `0df548b2`. The only violations are 33 for fill and density: 26 of DCF.1a and one each of DCF.1b, M1.4–M5.4 and MT.3. Two control layouts contain three planted errors, and the rules found all three |
 | DRC, October 2025 rules | 0 errors |
 | Magic DRC, full rules | Six rules reported, none of them an error in the drawn layout ([details](calibre_drc.md#klayout-and-magic-drc-2026-12-26)) |
 | The rules of the organizers' Calibre runs, re-created in KLayout (`build/verification/calibre_checks.py`) | 0 findings in the block ([details](calibre_drc.md)). Calibre has not been rerun |
@@ -57,16 +57,17 @@ This follows the sign-off record and the final gate in the organizers' tapeout c
 | Second implementation of the design rules, and dimensions against the last layout Calibre checked | All within the limits ([details](calibre_drc.md#recheck-and-clean-up-2026-12-30)) |
 | Latch-up (LU.1 – LU.4) and Schottky (SK.1 – SK.17) rules, which the KLayout decks do not contain | Pass, with our own scripts ([details](calibre_drc.md#recheck-2026-12-21)) |
 | Antenna, October 2025 rules | 0 errors |
-| Density, October 2025 rules | 8 whole-chip rules not met: DCF.1b, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4, MT.3. Block coverage of 6f4cb78: COMP 12.0 %, Poly2 11.6 %, Metal1 13.4 %, Metal2 3.2 %, Metal3 6.9 %, Metal4 12.9 %, Metal5 17.5 % |
-| LVS (Magic + Netgen), fresh clone, our tech file | Matches the [schematic netlists](../build/spice/README.md) uniquely, and the pin lists are equivalent. Six mistakes planted in the netlists were all found |
+| Density, October 2025 rules | Whole-chip rules, not met by the block alone. Coverage: COMP 15.7 %, Poly2 15.0 %, Metal1 17.2 %, Metal2 3.4 %, Metal3 11.4 %, Metal4 17.1 %, Metal5 24.1 % |
+| LVS (Magic + Netgen), fresh clone, our tech file | Matches the [schematic netlists](../build/spice/README.md) uniquely, and the pin lists are equivalent. Six mistakes planted in the netlists of 2026-12-31 were all found |
 | LVS, fresh clone, the PDK's tech file | **Fails** on the Schottky diodes only |
-| Circuit against ad94b28, extracted with the PDK's KLayout LVS deck | The same devices, nets and sizes. The deck needs [a correction](calibre_drc.md#two-tools-that-report-errors-here); without it, 7 MIM capacitors look open |
+| Circuit of 6f4cb78 against ad94b28, extracted with the PDK's KLayout LVS deck | The same devices, nets and sizes. The deck needs [a correction](calibre_drc.md#two-tools-that-report-errors-here); without it, 7 MIM capacitors look open |
 | Fit with the PDK pad cells (`build/layout/ev2fit.py`) | 23 of 23 pins join their own pad; nothing open or shorted. DRC of the block with its pads: 609 errors, all CUP.3 inside the pad cells |
-| Salicide shorts (`build/verification/buttedchk.py`) | None. No n+ and p+ diffusion touch, and none of the 11,354 diffusion shapes contains both. The check's five control layouts give the right answers |
-| Connectivity (`build/verification/audit/erc2.py`) | Every pin connected, every pad-control output driven; 0 undriven gates, 0 nets with one connection, 0 nodes without a DC path, 0 floating wells |
-| Same-name labels (Magic `extract unique`) | Identical to the plain extraction: no wires joined only by name |
+| Salicide shorts (`build/verification/buttedchk.py`) | None. No n+ and p+ diffusion touch. The check's five control layouts give the right answers |
+| Connectivity of 89f8fb5 (`build/verification/audit/erc2.py`) | Every pin connected, every pad-control output driven; 0 undriven gates, 0 nets with one connection, 0 nodes without a DC path, 0 floating wells |
+| Same-name labels of 89f8fb5 (Magic `extract unique`) | Identical to the plain extraction: no wires joined only by name |
 | Simulation netlist against ad94b28 (`build/verification/audit/lvs2.sh`) | Matches: 23,425 devices, 12,850 nets, all 23 pins on the right nets |
-| Shapes compared with ad94b28 (`build/layout/calfix/xor_cal.py`, every drawn layer, flat) | The 12 areas of the Calibre fixes, the areas of the [changes for the right capacitances](extraction_correction.md#what-changed-in-the-layout) and the 14 substrate ties differ. Everything else is identical |
+| Shapes of 89f8fb5 compared with ad94b28 (`build/layout/calfix/xor_cal.py`, every drawn layer, flat) | The 12 areas of the Calibre fixes, the areas of the [changes for the right capacitances](extraction_correction.md#what-changed-in-the-layout) and the 14 substrate ties differ. Everything else is identical |
+| Full build from ad94b28 (`build/layout/calfix/eco_cal.py`, with all changes up to 2027-01-01) against this file | All 39 layers identical |
 | Digital tests (GitHub Actions) | The `model` and `sim` workflows passed on every commit from 791335c to 3988876 |
 
 [`reproduce.md`](reproduce.md) has the commands to repeat them.
@@ -78,14 +79,14 @@ to check them when they build the full chip.
 
 ## Devices
 
-The extracted layout has these devices, counted before parallel and series ones are merged. LVS counts 23,425 after merging.
+The extracted layout has these devices, counted before parallel and series ones are merged. LVS counts 23,428 after merging.
 
 | Device | Count | Used in |
 |---|---|---|
 | `nfet_05v0` / `pfet_05v0` | 12,149 / 12,277 | Digital standard cells (7-track, 5 V devices) |
-| `nfet_03v3` / `pfet_03v3` | 198 / 234 | Analog and RF circuits, tracking-DAC buffer and drivers |
-| `cap_nmos_03v3` | 346 | Loop filter, supply capacitor, tracking DAC |
-| `cap_mim_2f0_m4m5_noshield` | 40 | MIM-B capacitors |
+| `nfet_03v3` / `pfet_03v3` | 196 / 252 | Analog and RF circuits, tracking-DAC buffer and drivers |
+| `cap_nmos_03v3` | 521 | Loop filter, supply capacitor, regulator, tracking DAC |
+| `cap_mim_2f0_m4m5_noshield` | 56 | MIM-B capacitors |
 | `ppolyf_u_1k` / `ppolyf_u` | 164 / 8 | Resistors |
 | `diode_nd2ps_06v0` / `diode_pd2nw_06v0` | 21 / 21 | Antenna diodes |
 | `sc_diode` | 2 | Frequency doubler in the VCO |
@@ -96,7 +97,7 @@ The extracted layout has these devices, counted before parallel and series ones 
 |---|---|
 | Supplies | `vdd` 3.3 V. At 3.0 and 3.6 V only the DC point is simulated: SS/50 needs `vdd` ≥ about 3.15 V to reach channel 37 ([details](signoff_tests.md#2-pll-and-rf); [T11](test_plan.md)). `ANT` through an external choke from 1.5 V |
 | Highest expected average current | `vdd` 14 mA, `ANT` 13 mA (with the VCO off), `vss` 26 mA (design limits). While transmitting: `vdd` ≤ 7.34 mA, `ANT` ≤ 8.4 mA, `vss` ≤ 15.8 mA ([budget](signoff_tests.md#6-supply-current)) |
-| RF output | 2402 MHz (BLE channel 37), +0.5 to +3.4 dBm into 100 Ω in the 400 ns runs (ad94b28) |
+| RF output | 2402 MHz (BLE channel 37), +0.1 to +3.5 dBm into 100 Ω |
 | VCO / clock / reference | 1201 MHz / 8 MHz / 1 MHz |
 | Simulated corners | TT/27 °C, FF/−40 °C, TT/50 °C, SS/50 °C |
 
@@ -107,7 +108,7 @@ The extracted layout has these devices, counted before parallel and series ones 
 1. **Export control form.** The organizers ask for `Export_Control_GF_Rev8.2.docx`. The form in this repository is a
    different one, and some answers are blank.
 2. **LVS with the PDK's own files.** Agree with the organizers on the Schottky diode fix.
-3. **Simulation sign-off:** repeat the [remaining tests](extraction_correction.md#not-repeated-yet) with the right capacitances. Decide whether `vdd` below about
+3. **Simulation sign-off:** finish power-up and PLL lock and repeat data transmission on this file, and repeat pad to pad. Decide whether `vdd` below about
    3.15 V at SS/50 matters ([what is open](signoff_tests.md#8-not-done-failed-or-open)).
 4. **Current limits on `ANT`.** Accept them, or widen the strap.
 5. Review Appendix B of the design manual, latch-up, and ESD.

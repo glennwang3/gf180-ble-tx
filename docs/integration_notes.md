@@ -21,7 +21,8 @@ For the people who integrate Chip 13. The chip file is `build/gds/A01_topcell.gd
    of substrate taps were tied to `vss` ([all changes](calibre_drc.md#recheck-and-clean-up-2026-12-30)). **Generate the fill again:** a new Metal3 wire crosses old
    fill squares.
    On 2026-12-31 a few devices in the VCO, the RF chain and the tuning voltage cell were [changed](extraction_correction.md#what-changed-in-the-layout), because the capacitances in the simulations had been wrong.
-   The metal that the file of 2026-12-30 had around the VCO ring is gone. **Please use only the current file** (md5 `518dbb59f015861bb6866dd4e9014026`), not d0cd1e3 or 18b3856. It carries the marker `PMNDMY` (152/5) over the VCO and the RF chain; please keep it, so that no fill is placed there.
+   The metal that the file of 2026-12-30 had around the VCO ring is gone. Since 2027-01-01 part of the
+   blocks have their own supply wires (Metal5), and the VCO's regulator is changed and has a new block of capacitors ([why](vco_supply.md)). **Please use only the current file** (md5 `dd77bfbcea1635e43bae019a821a4cb4`): with any earlier one the chip sends too much noise to be received. It carries the marker `PMNDMY` (152/5) over the VCO and the RF chain; please keep it, so that no fill is placed there.
    If IO.0_deck still marks the PA on `ANT`, please tell us before adding an `io_secondary` cell there. Its 80 Ω resistor would be in
    series with the antenna and the PA's 7–9 mA.
 
@@ -54,8 +55,8 @@ Before that, seven of the 18 blocks had netlists extracted from their own layout
 ## LVS: Schottky diodes
 
 The VCO has two `sc_diode` devices. The stock `gf180mcuD.tech` (open_pdks 7b70722e) extracts them as six fragments. Netgen
-merges those into three devices, one with an unconnected anode. LVS then finds 23,426 devices against 23,425 and
-12,851 nets against 12,850, and the top-level pins do not match either. Every other device count is the same.
+merges those into three devices, one with an unconnected anode. LVS then finds one device and one net too many (23,429 devices against 23,428,
+12,851 nets against 12,850), and the top-level pins do not match either. Every other device count is the same.
 
 [`schottky_import.patch`](../build/layout/lm5/tech/schottky_import.patch) changes four places in the stock file. The
 result is exactly `build/layout/lm5/tech/gf180mcuD_sk.tech`. With it, LVS matches uniquely, with no property errors.
@@ -70,7 +71,7 @@ LVS_TECH=stock STEPS=lvs scripts/verify_e03.sh out     # stock tech: fails on th
 
 Both tools report errors that are not in the layout:
 
-- **Magic DRC** gives about 1,460 messages from six rules ([what they are](calibre_drc.md#klayout-and-magic-drc-2026-12-26)).
+- **Magic DRC** gives a few thousand messages from six rules ([what they are](calibre_drc.md#klayout-and-magic-drc-2026-12-26)).
 - **The PDK's KLayout LVS deck** shows 7 MIM capacitors as open. It needs two lines changed ([why](calibre_drc.md#two-tools-that-report-errors-here)).
 
 ## Power and current
@@ -91,7 +92,7 @@ Both tools report errors that are not in the layout:
 - **The block contains no fill.** The full-chip fill scripts keep 2 µm away from drawn metal on the same layer and on the
   layers directly above and below. The effect of fill on `ANT` and the VCO has not been simulated.
 - There are no dummy layers, and nothing is drawn outside the block. There is one PR boundary shape on 0/0, directly in
-  the top cell. The layout is hierarchical (231 cells), with one top cell and no undefined or empty cells.
+  the top cell. The layout is hierarchical (230 cells), with one top cell and no undefined or empty cells.
 - Each netlist in `lvs_config.json` defines its cells once.
 
 ## After integration

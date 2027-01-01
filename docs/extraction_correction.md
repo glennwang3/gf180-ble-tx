@@ -4,6 +4,8 @@
 under the Schottky diodes. The layout was changed for the first one on 2026-12-30 (main d0cd1e3) and for all three on 2026-12-31. This page says what was wrong,
 what changed and what has been tested since. **Please do not use d0cd1e3 or 18b3856 (md5 `46c00442…`):** their VCO is too slow.
 
+**The layout was changed once more on 2027-01-01** ([supply wires and regulator of the VCO](vco_supply.md)). The tests on this page ran on the file before that, 89f8fb5 (md5 `518dbb59…`).
+
 ## What was wrong
 
 ### 1. Wiring
@@ -23,7 +25,7 @@ same tool does not have the error. On the VCO ring it was compared with a 3-D fi
 | RC netlist used until 2026-12-30 | 17.0 | 17.9 | 9.4 | 8.4 | 10.5 | 9.1 | 8.8 | 9.7 | 90.7 |
 | Field solver, layout 6f4cb78 | 11.7 | 12.6 | 6.4 | 6.3 | 8.1 | 6.6 | 5.9 | 6.9 | 64.4 |
 | Capacitance-only extraction, layout 6f4cb78 | 10.7 | 11.4 | 5.5 | 5.5 | 7.0 | 5.7 | 5.3 | 6.2 | 57.2 |
-| **Field solver, this file** | **11.5** | **12.4** | **6.3** | **6.2** | **8.0** | **6.5** | **5.8** | **6.8** | **63.6** |
+| **Field solver, 89f8fb5 and later** | **11.5** | **12.4** | **6.3** | **6.2** | **8.0** | **6.5** | **5.8** | **6.8** | **63.6** |
 
 ### 2. Varactors
 
@@ -68,7 +70,10 @@ Compared with 6f4cb78:
 
 The metal that d0cd1e3 had around the ring is gone. The outline, the pins and the pads are the same. The scripts are in `build/layout/calfix/` and run as part of `eco_cal.py`.
 
-## Tests on this file
+## Tests on 89f8fb5
+
+The RF part, the DAC and the loop filter are the same in the current file, so these results still hold, except where the VCO's supply matters: RF output was
+[repeated on the current file](vco_supply.md#tests-on-this-file), and power-up and PLL lock are still running on it.
 
 The netlists take every wiring capacitance once, from the capacitance-only extraction, with the field solver's values on the ring. The varactors are `nfet_03v3`, and the well junction is in
 ([scripts](../build/pex/single_count/)). The ground is the wiring alone in the DAC part, without a path through the substrate.
@@ -81,6 +86,8 @@ The netlists take every wiring capacitance once, from the capacitance-only extra
 | [Power-up](#power-up) | **Pass** | **Pass** | **Pass** | **Pass** |
 | [DAC mismatch](#dac-mismatch), chips that pass | **30 of 30** | **100 of 100** | **30 of 30** | **30 of 30** |
 | [PLL lock from a cold start](#pll-lock) | **Pass** | **Pass** | **Pass** | **Pass** |
+| [Mismatch of the RF part](#mismatch-of-the-rf-part), chips that pass | **10 of 10** | **10 of 10** | **10 of 10** | **10 of 10** |
+| [Supply from 3.0 to 3.6 V](#supply-range) | **Pass** | **Pass** | **Pass** | needs 3.15 V |
 
 ### RF output
 
@@ -192,7 +199,33 @@ every chip.
 
 ![DAC gain mismatch on the submitted layout](plots/dac_mismatch_gain.png)
 
-### Not repeated yet
+### Mismatch of the RF part
 
-**The results of the older layouts in [signoff_tests.md](signoff_tests.md) are kept for reference only.** Monte Carlo of the RF part, supply corners
-and pad to pad have not been repeated with the right capacitances.
+Every transistor of the VCO, the prescaler, the RF chain, the PA, the regulator and the bias block gets random mismatch from the PDK's model ([`mcH.sh`](../build/sim/signoff/mcH.sh), 80 ns at a fixed `VCTRL`).
+A chip passes if the output follows the VCO and the prescaler divides by 33.
+
+| Corner | Chips | Pass | Frequency spread (σ) | Output | Half-frequency line, worst |
+|---|---|---|---|---|---|
+| FF/−40 | 10 | 10 | 14.4 MHz | +3.2 to +3.6 dBm | −26 dBc |
+| TT/27 | 10 | 10 | 10.0 MHz | +2.2 to +2.6 dBm | −23 dBc |
+| TT/50 | 10 | 10 | 9.2 MHz | +1.8 to +2.2 dBm | −23 dBc |
+| SS/50 | 10 | 10 | 6.5 MHz | −2.4 to +0.9 dBm | −8 dBc |
+
+The PLL removes the frequency spread. The PA draws at most 8.7 mA and the 3.3 V supply at most 8.2 mA.
+
+### Supply range
+
+The highest supply voltage that the regulator can give the VCO, from DC points of the whole chip, and RF runs at 3.0 and 3.6 V (SS/50: 3.15 V instead of 3.0 V):
+
+| `vdd` | FF/−40 (needs 1.83 V) | TT/27 (2.35 V) | TT/50 (2.41 V) | SS/50 (2.90 V) |
+|---|---|---|---|---|
+| 3.0 V | ≥ 2.78 V | ≥ 2.78 V | ≥ 2.78 V | **2.79 V, too low** |
+| 3.1 V | – | – | – | 2.88 V, too low |
+| 3.15 V | – | – | – | 2.93 V |
+| RF part at 3.0 V (SS/50: 3.15 V) and 3.6 V | follows, ÷33 | follows, ÷33 | follows, ÷33 | follows, ÷33 |
+
+A slow, warm chip needs about 3.12 V or more to reach channel 37. The other corners work from 3.0 V.
+
+### Not repeated
+
+**The results of the older layouts in [signoff_tests.md](signoff_tests.md) are kept for reference only.** Pad to pad has not been repeated with the right capacitances.

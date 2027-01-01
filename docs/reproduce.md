@@ -25,15 +25,15 @@ scripts/verify_e03.sh e03_check
 The script reads `lvs_config.json`, so it checks the GDS, top cell and netlists that are submitted. It does not change the
 repository. Results and logs go to `e03_check/`. It takes about 10 minutes.
 
-Expected result for the submitted layout (tracking DAC in `EV2` with the [Calibre DRC fixes](calibre_drc.md)):
+Expected result for the submitted layout (2027-01-01, [last change](vco_supply.md)):
 
 ```
 GDS        build/gds/A01_topcell.gds, top cell E03
-           md5 518dbb59f015861bb6866dd4e9014026
-           sha256 70789c2384f70cbd79125b2a127ae4e721ece619ca251ab8333af873c05131bd
+           md5 dd77bfbcea1635e43bae019a821a4cb4
+           sha256 2bffa34aea726c75d3d56df934267043cd0c02a5868bab214b00dcd8e61540e6
 drc       PASS  0 errors (variant D: 5LM, MIM-B, 11 kA top metal)
 antenna   PASS  0 errors (variant D: 5LM, MIM-B, 11 kA top metal)
-lvs       PASS  circuits match uniquely, 23425 devices, no property errors (magic tech: gf180mcuD_sk.tech)
+lvs       PASS  circuits match uniquely, 23428 devices, no property errors (magic tech: gf180mcuD_sk.tech)
 butted    PASS  no n+ / p+ diffusion shorted by salicide; the check's own 5 test cases are right
 density   INFO  8 density rules not met by the block alone (no fill; the organizers add it after assembly)
 RESULT    all steps passed
@@ -95,8 +95,8 @@ run e03_check/control_ant.gds CONTROL_ANT control_ant
 
 **KLayout exits with code 0 even when it finds violations, so check the report.** Expected results:
 
-- **`e03`:** 35 violations, all for fill and density, which the organizers handle: 27 of DCF.1a, and one each of
-  DCF.1b, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4 and MT.3. There are no layout or antenna errors.
+- **`e03`:** 33 violations, all for fill and density, which the organizers handle: 26 of DCF.1a, and one each of
+  DCF.1b, M1.4, M2.4, M3.4, M4.4, M5.4 and MT.3. There are no layout or antenna errors.
 - **`control`:** M1.1 and M2.2a, the two planted errors, plus nine fill and density violations.
 - **`control_ant`:** 13 violations. ANT.16_i_ANT.2 is reported twice, once for the gate and once for the metal of the
   planted antenna error (x = 1 to 101 µm). The rest come from the simple test layout: DF.14_LV twice (no substrate
@@ -125,7 +125,7 @@ quit -noprompt
 EOF
 ```
 
-Expected: six rules, PP.8a (926), HRES.7 (388), NP.8a (136), DF.3a (6), CO.1 (2) and DN.11 (1). They are
+Expected: six rules, PP.8a, HRES.7, NP.8a, DF.3a, CO.1 and DN.11. They are
 [not errors in the layout](calibre_drc.md#klayout-and-magic-drc-2026-12-26).
 
 ## Tests

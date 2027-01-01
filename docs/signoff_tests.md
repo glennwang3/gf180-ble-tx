@@ -1,16 +1,16 @@
 # E03 sign-off tests
 
 Every sign-off test that has been run on E03: what it checks, which layout it ran on, its result and its limit. The
-chip file is [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds), md5 `518dbb59f015861bb6866dd4e9014026`.
+chip file is [`build/gds/A01_topcell.gds`](../build/gds/A01_topcell.gds), md5 `dd77bfbcea1635e43bae019a821a4cb4`.
 The checksums, tool versions and open items are in the [sign-off record](signoff_record.md).
 
 **All post-layout results on this page were simulated with wrong capacitances and do not count for the submitted file**
-([what was wrong, what changed, what has been repeated](extraction_correction.md)). They are kept for reference. The layout checks in section 1 are not affected.
+([what was wrong, what changed, what has been repeated](extraction_correction.md); the [last change](vco_supply.md) is newer). They are kept for reference. The layout checks in section 1 are not affected.
 
 Corners: TT/27 °C, FF/−40 °C, TT/50 °C and SS/50 °C. Supplies: `vdd` 3.3 V, PA from 1.5 V through the choke on
 `ANT`. Channel: BLE channel 37 (2402 MHz).
 
-**The submitted file has the Calibre DRC fixes of 2026-12-19 and 2026-12-25** ([what changed and what was tested](calibre_drc.md)).
+**The submitted file has a new supply for the VCO since 2027-01-01** ([what changed and what was tested](vco_supply.md)). It also has the Calibre DRC fixes of 2026-12-19 and 2026-12-25 ([what changed and what was tested](calibre_drc.md)).
 On 2026-12-30 the file was [cleaned up](calibre_drc.md#recheck-and-clean-up-2026-12-30) and 14 strips of substrate taps were tied to `vss`. Sections 2 – 6 ran on the
 layout before the fixes, ad94b28, which has the same circuit.
 
@@ -22,7 +22,8 @@ layout before the fixes, ad94b28, which has the same circuit.
 |---|---|
 | [Layout checks](#1-layout-checks) (DRC, antenna, LVS, pad fit, salicide, connectivity) | **Pass** on the submitted file |
 | [Calibre DRC errors of the organizers' run](calibre_drc.md) | Two runs so far. The layout is changed for every rule they reported in this block, and our look-alike checks find nothing left; **Calibre has not been run on the current file** |
-| [Simulations with the right capacitances](extraction_correction.md#tests-on-this-file) ([plots](plots/README.md)) | RF output, data transmission (index 0.49 – 0.51, every bit right), prescaler range, power-up, PLL lock from a cold start and DAC mismatch (190 of 190 chips) **pass** at all four corners |
+| [Submitted file](vco_supply.md#tests-on-this-file) | RF output **passes** at all four corners. **Power-up and PLL lock are still running** |
+| [Simulations with the right capacitances](extraction_correction.md#tests-on-89f8fb5) ([plots](plots/README.md)), on 89f8fb5 | RF output, data transmission (index 0.49 – 0.51, every bit right), prescaler range, power-up, PLL lock from a cold start, DAC mismatch (190 of 190 chips) and RF mismatch (40 of 40) **pass** at all four corners |
 | [Digital](#7-digital) (GitHub Actions, static timing at 3.3 V) | **Pass** |
 
 **Older layouts, simulated with wrong capacitances** (for reference only):
@@ -50,7 +51,8 @@ is still open.
 | a652886 (2026-12-30) | a70d889 without two shapes that had no area. Same masks | Layout checks |
 | 6f4cb78 (2026-12-30) | a652886 with the file [cleaned up](calibre_drc.md#recheck-and-clean-up-2026-12-30) and 14 strips of substrate taps tied to `vss`. **Misses its specification with the right wiring capacitance** | Layout checks |
 | d0cd1e3 (2026-12-30) | 6f4cb78 with metal around the VCO ring, a wider RF driver and shorter feedback resistors in the RF chain. **Its VCO is [too slow](extraction_correction.md#what-it-did-to-the-chip); do not use it** | Layout checks, RF runs that lacked two junctions |
-| **Submitted file** (2026-12-31) | 6f4cb78 with the [changes for the right capacitances](extraction_correction.md#what-changed-in-the-layout): higher tuning voltage, a wider RF driver, wider first stages and shorter feedback resistors in the RF chain | Layout checks (section 1), [RF, data, prescaler, power-up, lock and DAC mismatch at four corners](extraction_correction.md#tests-on-this-file) |
+| **Submitted file** (2027-01-01) | 89f8fb5 with [separate supply wires and a quieter regulator](vco_supply.md) | Layout checks (section 1), [noise, supply current and RF output](vco_supply.md#tests-on-this-file). Power-up and lock are still running |
+| 89f8fb5 (2026-12-31) | 6f4cb78 with the [changes for the right capacitances](extraction_correction.md#what-changed-in-the-layout): higher tuning voltage, a wider RF driver, wider first stages and shorter feedback resistors in the RF chain | Layout checks, [RF, data, prescaler, power-up, lock, DAC mismatch, RF mismatch and supply range at four corners](extraction_correction.md#tests-on-89f8fb5) |
 | ad94b28, md5 `8cf84dbb…` (DAC mismatch fix) | `EV2` frame; `E03_DACR4` / `E03_VTN4` with segmented resistors | Every test in sections 2 – 6 |
 | a93fc7e | `EV2` frame, tracking DAC with `E03_DACR2` / `E03_VTN` | None (layout checks only, repeated here) |
 | 23bd0ec | v9 frame (`CV7`), tracking DAC with `E03_DACR2` / `E03_VTN` | The first PLL, RF and data runs (run letter T), kept for comparison |
@@ -66,33 +68,33 @@ The PLL, RF and data tests were repeated on ad94b28, with its `EV2` supply and `
 
 ## 1. Layout checks
 
-On the submitted file, except two rows marked ad94b28. `scripts/verify_e03.sh` repeats the first four rows.
+On the submitted file, except the rows that name another layout. `scripts/verify_e03.sh` repeats the first four rows.
 
 | Check | Result | Status |
 |---|---|---|
 | DRC, KLayout variant D, October 2025 rules | 0 errors | Pass |
 | Antenna, October 2025 rules | 0 errors | Pass |
-| LVS, Magic + Netgen, our tech file (`gf180mcuD_sk.tech`) | Circuits match uniquely, 23,425 devices, 12,850 nets, no property errors | Pass |
+| LVS, Magic + Netgen, our tech file (`gf180mcuD_sk.tech`) | Circuits match uniquely, 23,428 devices, 12,850 nets, no property errors | Pass |
 | Salicide shorts (`buttedchk.py`) | No n+ / p+ diffusion shorted; the check's five control layouts give the right answers | Pass |
-| DRC and antenna, newest rules (`gf180mcu_fd_pv` `b3eb7dd8`, 2026-12-15) and `0df548b2`, all rule decks | The same with both: 0 layout and 0 antenna errors. 35 fill and density violations (27 DCF.1a, one each of DCF.1b, PL.8, M1.4–M5.4, MT.3). The control layouts' planted errors are all found | Pass |
+| DRC and antenna, newest rules (`gf180mcu_fd_pv` `b3eb7dd8`, 2026-12-15) and `0df548b2`, all rule decks | The same with both: 0 layout and 0 antenna errors. 33 fill and density violations (26 DCF.1a, one each of DCF.1b, M1.4–M5.4, MT.3). The control layouts' planted errors are all found | Pass |
 | Magic DRC (8.3.636, full rules) | Six rules reported, none of them an error in the drawn layout ([details](calibre_drc.md#klayout-and-magic-drc-2026-12-26)). The control layout's two planted errors are found | Pass |
 | Density (whole-chip rules) | Not met by the block alone; the organizers add fill | Organizers |
-| LVS with the PDK's own Magic tech file | Fails on the two Schottky diodes only: 23,426 against 23,425 devices ([why](integration_notes.md#lvs-schottky-diodes)) | Open |
+| LVS with the PDK's own Magic tech file | Fails on the two Schottky diodes only: one device too many ([why](integration_notes.md#lvs-schottky-diodes)) | Open |
 | Pad fit with the PDK pad cells (`ev2fit.py`) | 23 of 23 pins join their own pad; no opens or shorts | Pass |
 | DRC of the block with its pad cells | 609 violations, all CUP.3 inside the PDK pad cells | Organizers |
 | Blocks on their own (`PLL_C5`) | DRC 0, LVS unique | Pass |
-| Differences from ad94b28 (`calfix/xor_cal.py`) | All inside the 12 areas of the Calibre fixes, the 14 substrate ties and the areas of the [changes for the right capacitances](extraction_correction.md#what-changed-in-the-layout) | Pass |
+| Differences of 89f8fb5 from ad94b28 (`calfix/xor_cal.py`) | All inside the 12 areas of the Calibre fixes, the 14 substrate ties and the areas of the [changes for the right capacitances](extraction_correction.md#what-changed-in-the-layout) | Pass |
 | The organizers' Calibre rules (`calibre_checks.py`) | 0 in the block; 40 findings on c029088, as in Calibre | Pass here, Calibre not rerun |
 | Raw file: shapes without area or drawn twice, points off the 5 nm grid, empty labels and cells (`calibre_checks.py`) | Nothing left ([clean-up](calibre_drc.md#recheck-and-clean-up-2026-12-30)) | Pass |
 | Organizers' project audit and project DRC options | No errors, 0 violations ([details](calibre_drc.md#recheck-and-clean-up-2026-12-30)) | Pass |
 | Organizers' LVS scripts ([how to run](reproduce.md#the-organizers-lvs-scripts)) | Circuits match uniquely with our tech file; with the PDK's own only the two Schottky diodes differ | Pass / open |
 | Second implementation of the design rules; dimensions against c029088 | 172 values within the limits; nothing tighter than what Calibre accepted, except one Via4 that is within its limit ([details](calibre_drc.md#recheck-and-clean-up-2026-12-30)) | Pass |
-| Substrate taps and n-well taps joined by metal | All 1,815 substrate taps on `vss`; the taps of each n-well on one net | Pass |
+| Substrate taps and n-well taps joined by metal | All 2,240 substrate taps on `vss`; the taps of each n-well on one net | Pass |
 | Latch-up (LU.1 – LU.4) and Schottky (SK.1 – SK.17) rules, own scripts | 0 violations ([details](calibre_drc.md#recheck-2026-12-21)) | Pass |
-| Circuit against ad94b28, extracted with the PDK's KLayout LVS deck ([corrected](calibre_drc.md#two-tools-that-report-errors-here)) | The same: 25,462 devices (before merging), 12,978 nets, all sizes equal | Pass |
+| Circuit of 6f4cb78 against ad94b28, extracted with the PDK's KLayout LVS deck ([corrected](calibre_drc.md#two-tools-that-report-errors-here)) | The same: 25,462 devices (before merging), 12,978 nets, all sizes equal | Pass |
 | Only the DAC cells changed (`xor_res4.py`, ad94b28 against a93fc7e) | 2 areas differ, both inside `E03_DACR4` / `E03_VTN4` | Pass |
-| Connectivity (`build/verification/audit/erc2.py` on a flat extraction) | All 23 pins connect to circuitry, and every pad-control output is driven. No undriven gate, no net with only one connection, no node without a DC path to a supply or pin, no floating well. Nine gates are tied straight to `vdd` or `vss` as drawn (three in the charge pump) | Pass |
-| Same-name labels (`ext_unique.sh`, Magic `extract unique`) | The netlist is identical to the plain extraction, so no two wires are joined only by their name | Pass |
+| Connectivity of 89f8fb5 (`build/verification/audit/erc2.py` on a flat extraction) | All 23 pins connect to circuitry, and every pad-control output is driven. No undriven gate, no net with only one connection, no node without a DC path to a supply or pin, no floating well. Nine gates are tied straight to `vdd` or `vss` as drawn (three in the charge pump) | Pass |
+| Same-name labels of 89f8fb5 (`ext_unique.sh`, Magic `extract unique`) | The netlist is identical to the plain extraction, so no two wires are joined only by their name | Pass |
 | Simulation netlist against ad94b28 (`lvs2.sh`) | The full-chip netlist of the pins-only simulations matches: 23,425 devices, 12,850 nets, all 23 pins on the right nets (5 under other names, such as `ANT` = `PA_DRAIN`). Netgen reports a pin mismatch only because that netlist brings out 52 internal nodes as probe ports | Pass |
 
 ## 2. PLL and RF
@@ -327,13 +329,16 @@ currents within 0.03 mA.
 | Item | State |
 |---|---|
 | Lock of the full chip from the pins only | The 6 µs start-up runs pass at every corner (section 2). A transistor-level lock of the whole chip is not feasible; the lock runs use a behavioural VCO |
-| `vdd` below about 3.15 V at SS/50 | VDD_VCO cannot reach channel 37 (2.79 of 2.93 V at 3.0 V). The other corners are fine at 3.0 V |
-| DAC mismatch at TT/27 | On ad94b28, 2 of 100 dies are just over 0.55 at 6 %·µm. On the submitted file all 190 chips pass ([results](extraction_correction.md#dac-mismatch)) |
+| `vdd` below about 3.15 V at SS/50 | VDD_VCO cannot reach channel 37 (2.79 of 2.90 V at 3.0 V). The other corners are fine at 3.0 V ([results](extraction_correction.md#supply-range)) |
+| DAC mismatch at TT/27 | On ad94b28, 2 of 100 dies are just over 0.55 at 6 %·µm. With the DAC of the submitted file all 190 chips pass ([results](extraction_correction.md#dac-mismatch)) |
 | `ANT` current with the VCO off | 12 – 13 mA at FF/−40, over the pad's 10 mA |
 | FF/−40 power-up | VDD_VCO dips to 0.90 V at 1.5 µs before it recovers (0.91 V on the submitted file); the output follows the VCO at the end |
 | LVS with the PDK's own tech file | Fails on the Schottky diodes; the fix has to be agreed with the organizers |
 | Latch-up, Appendix B, ESD review | Not run. The connectivity check is done (section 1); see the [sign-off record](signoff_record.md#status-of-the-final-gate) |
-| Pad to pad at other corners | Only TT/27 was run |
+| Pad to pad | Not repeated with the right capacitances. On ad94b28 only TT/27 was run |
+| Power-up and PLL lock on the submitted file | Still running ([state](vco_supply.md#tests-on-this-file)). 89f8fb5 passes at all four corners |
+| Data transmission on the submitted file | Not repeated with the new supply yet. 89f8fb5 passes at all four corners, with ideal supplies and without noise |
+| Noise of the VCO | Half of the 128-bit packets at FF/−40 and 1 – 8 % at the other corners would have a wrong bit in a simple receiver ([estimate](vco_supply.md)) |
 
 ## 9. Scripts
 
@@ -342,7 +347,8 @@ not run from a fresh clone ([details](reproduce.md#rebuilding-the-chip-and-the-s
 
 | Test | Scripts |
 |---|---|
-| Submitted file, right capacitances | `signoff/tx6.sh`, `mkstream.py` (data transmission); `so_h.sh`, `vcotab.py` (prescaler, power-up, lock), `lock/lockstream.py`, `coldx.py`, `dnup.py` (lock); `mmH.sh`, `mmHfull.py`, `dacmm_plot.py` (DAC mismatch); `barsv.py` and the netlists: `build/pex/single_count/` |
+| Submitted file: supply current, noise, RF output, power-up, lock | [`vco_supply/`](../build/sim/vco_supply/README.md) |
+| 89f8fb5, right capacitances | `signoff/mcH.sh`, `mcHeval.py` (RF mismatch, supply range); `signoff/tx6.sh`, `mkstream.py` (data transmission); `so_h.sh`, `vcotab.py` (prescaler, power-up, lock), `lock/lockstream.py`, `coldx.py`, `dnup.py` (lock); `mmH.sh`, `mmHfull.py`, `dacmm_plot.py` (DAC mismatch); `barsv.py` and the netlists: `build/pex/single_count/` |
 | PLL and RF | `signoff/so_res4.sh` (log `so_res4_results.txt`), `rerun_mc_abstol.sh`; 23bd0ec: `so_trk.sh`. Both use `tune37_trk.py`, `tvT.py`, `pmap2.py`, `pupchk.py`, `pup5chk.py`, `slips.py`, `bars/bars.py`, `bars2c.py`, `bars3.py`, `quickres.py`, `speccmp.py`, `lock/lock.py`, `moscap_series.py`, `strap_eval.py` |
 | Full chip from the pins | `chip5/chip_tb.py`, `pins_run.sh`, `dcv_run.sh` (results `dcv_results.txt`); wire-resistance extraction `chip5/chip_rc/ext_rc.sh`; solver-settings check `bars/bars_numtest.py` |
 | Data transmission | `signoff/tx_trk.py` (run by `so_res4.sh`), `tx_trk_queue.sh`, `tt27_fix.sh`, `tt50_fix.sh`, `fmdemod.py`, `slotfreq.py`, `tx_plot.py`, `trkpex.py` |

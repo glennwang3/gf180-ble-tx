@@ -1,9 +1,9 @@
-# Plots of the submitted layout
+# Plots of the chip
 
-These plots show the submitted file ([`build/gds/A01_topcell.gds`](../../build/gds/A01_topcell.gds), md5 `518dbb59f015861bb6866dd4e9014026`), simulated with the
-[right capacitances](../extraction_correction.md) at FF/−40 °C, TT/27 °C, TT/50 °C and SS/50 °C. The numbers and limits are in the
-[test results](../extraction_correction.md#tests-on-this-file). The prescaler, VCO, phase detector and charge pump plots come from runs of these blocks alone. Every plot is here as a PNG
-and as a PDF, the chip layout only as a PNG.
+**The simulation plots were made from the file of 2026-12-31** (89f8fb5, md5 `518dbb59…`) with the [right capacitances](../extraction_correction.md) at FF/−40 °C, TT/27 °C, TT/50 °C and SS/50 °C.
+The current file has other supply wires and a quieter regulator for the VCO ([what changed](../vco_supply.md)); the blocks in these plots are the same. The data transmission and cold start runs have
+ideal supplies and no device noise, so a real chip scatters more. The numbers and limits are in the [test results](../extraction_correction.md#tests-on-89f8fb5). The prescaler, VCO, phase detector and
+charge pump plots come from runs of these blocks alone. Every plot is here as a PNG and as a PDF, the chip layout only as a PNG.
 
 - [Data transmission](#data-transmission)
 - [Prescaler and divider: input and output](#prescaler-and-divider-input-and-output)
@@ -131,6 +131,6 @@ output of the run circled in red. [PDF](glayout_vco_dots.pdf)
 
 ## Chip layout
 
-The submitted file, drawn with KLayout without the frame layer (0/0) and without labels. The background is transparent.
+The current file (md5 `dd77bfbc…`), drawn with KLayout without the frame layer (0/0) and without labels. The background is transparent.
 
 ![Chip layout](chip_layout_transparent.png)

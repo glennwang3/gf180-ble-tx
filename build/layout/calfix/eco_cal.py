@@ -22,7 +22,13 @@
   VCO, RF chain    the wiring, varactor and well capacitances of the earlier simulations had been wrong.  RF driver twice as wide (driver2x.py),
   VTUNE            stages 1 and 2 of the RF chain as strong as stage 3 (chain12.py), its feedback resistors half as long (chainres.py),
                    VTUNE from 1.20 to 1.73 V (tunebias.py), no fill near the VCO and the RF chain (nofill.py)
-The fixes for the DRC do not change the circuit; the last group does, and build/spice/macros has the same sizes.
+  2027-01-01, supply wiring:
+  vdd, vss         the DAC, the UART / modulator, the phase detector, the pump and the bias block get their own wires from the pads (starwire.py, Metal5 and
+                   84 Via4): their supply current no longer runs through the wires of the VCO's regulator
+  2027-01-01, quieter regulator:
+  VCO_REG_L        five transistors of its amplifier resized, three capacitors added (regquiet.py, new cell REG_CAPS): its own noise had made the carrier jump by
+                   80 - 150 kHz rms from bit to bit
+The DRC fixes and the supply wires do not change the circuit; the groups of 2026-12-31 and the regulator do, and build/spice/macros has the same sizes.
     python3 eco_cal.py IN.gds OUT.gds          (IN = trk/out_res4/PLL_C5.gds; then export_cal.sh)
 Coordinates: PLL frame; e(...) takes E03 coordinates (E03 = PLL + (685.25, 374.18))."""
 import sys
@@ -455,6 +461,12 @@ from tunebias import tunebias  # noqa: E402
 from nofill import nofill  # noqa: E402
 driver2x(ly); chain12(ly); chainres(ly); tunebias(ly); nofill(ly, top)
 prune()
+# ---- separate supply wires for the digital part, the DAC, the phase detector, the pump and the bias block (2027-01-01)
+from starwire import apply as starwire  # noqa: E402
+starwire(ly, top)
+# ---- less noise from the VCO supply regulator (2027-01-01)
+from regquiet import apply as regquiet  # noqa: E402
+regquiet(ly, top)
 from tidy import tidy  # noqa: E402
 tidy(ly)
 assert len(ly.top_cells()) == 1

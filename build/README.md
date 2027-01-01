@@ -2,6 +2,9 @@
 
 Final chip block for the Chipathon 2026 GF180MCU shuttle, team E03: block **`EV2`** (1005 × 605 µm) of the organizers' padframe template, pads N07–N14 in `info.yaml` order.
 
+**2027-01-01: supply of the VCO** ([`docs/vco_supply.md`](../docs/vco_supply.md)). The DAC, the UART and the blocks west of the VCO have their own `vdd` and `vss` wires from the pads, and the
+VCO's regulator makes 6 times less noise: five of its transistors are resized, and the new cell `E03_REG_CAPS` holds three capacitors. Before, this noise alone would have broken nearly every packet.
+
 **2026-12-31: right capacitances** ([`docs/extraction_correction.md`](../docs/extraction_correction.md)). All earlier post-layout simulations used wrong capacitances: the
 wiring, the VCO's varactors and the well of the Schottky diodes. `VTUNE` is now 1.74 V instead of 1.20 V, the RF driver is twice as wide, the first two stages of the RF chain are as
 strong as the third, and the chain's feedback resistors are half as long. The RC netlists in `build/pex/` and the results of older layouts below are not valid any more.
@@ -95,6 +98,9 @@ and `v_ctrl`, only Metal2 on the terminals reaches the last 1 µm of the block.
   overlaps keep small arrays.
 * **Capacitor:** one wide Metal3 tie, because with several ties the dc supply current also ran through the cell's narrow
   Metal3 joints.
+* **Second pair of wires (2027-01-01):** the UART / modulator, the DAC, the phase detector, the charge pump and the bias block have their own wires from the pads. `vdd`: 10 µm of Metal5 beside the
+  first strap, through the gap above the 100 pF capacitor and along the loop filter's lower edge. `vss`: 6 µm of Metal5 down over the UART and 9 µm to the DAC's drivers. They do not cross `ANT`
+  (`layout/calfix/starwire.py`). The table below is older.
 
 Wiring outside the blocks, and current paths (`layout/pwrstat.py`, `solve5.py`; `sim/bars/slim_results.txt`):
 
@@ -244,7 +250,8 @@ connections at the block's pins) for new RF runs.
 | `E03_RF_CHAIN_PA` | Graded self-biased 7-inverter buffer chain and the 50 µm class-C PA device |
 | `E03_32_33_Complete_Prescaler`, `E03_ble_feedback_divider`, `E03_Charge_Pump_FE` | 32/33 prescaler, integer-N divider, charge pump |
 | `E03_TS_PFD` | Three-state TSPC PFD with frequency detection (Centurelli et al., Fig. 4) |
-| `E03_VCO_REG_L` | 3.3 V VCO supply regulator, VDD_VCO = 1.40 V + 0.65·VCTRL; Ccomp 15.1 pF / Cbuf 2.2 pF MIM-B |
+| `E03_VCO_REG_L` | 3.3 V VCO supply regulator, VDD_VCO = 1.40 V + 0.65·VCTRL; Ccomp 15.1 pF / Cbuf 2.2 pF MIM-B. Its noise is filtered by `E03_REG_CAPS` |
+| `E03_REG_CAPS` | Three capacitors of the regulator, MIM-B over `cap_nmos_03v3` like `E03_DECAP_100P`: 46 pF at REF, 30 pF from the output to FB, 49 pF at the output. 260 × 116 µm, left of `E03_DECAP_100P` |
 | `E03_PLL_BIAS` | Charge-pump current and TAIL_BIAS |
 | `E03_PLL_LF_L10` | Stacked loop filter, Rz 440 kΩ, C2 143.6 pF, C1 10 pF |
 | `E03_ble_tx_uart` | BLE modulator with the one-pin UART (8 MHz clock) |
@@ -264,7 +271,7 @@ connections at the block's pins) for new RF runs.
 | Antenna, variant D, all three rule versions | 0 |
 | Magic DRC | No real errors ([details](../docs/calibre_drc.md#klayout-and-magic-drc-2026-12-26)) |
 | The organizers' five Calibre rules, re-created in KLayout (`verification/calibre_checks.py`) | 0 in the block, [rechecked on 2026-12-21](../docs/calibre_drc.md#recheck-2026-12-21). Calibre has not been rerun |
-| LVS: flat magic extraction (`layout/lm5/tech/gf180mcuD_sk.tech`) vs the [schematic netlists](spice/README.md) in `spice/`, netgen | Circuits match uniquely, 23,425 devices, 12,850 nets, no property errors. **With the PDK's own magic tech file LVS fails on the two Schottky diodes** ([why, and the patch](../docs/integration_notes.md#lvs-schottky-diodes)) |
+| LVS: flat magic extraction (`layout/lm5/tech/gf180mcuD_sk.tech`) vs the [schematic netlists](spice/README.md) in `spice/`, netgen | Circuits match uniquely, 23,428 devices, 12,850 nets, no property errors. **With the PDK's own magic tech file LVS fails on the two Schottky diodes** ([why, and the patch](../docs/integration_notes.md#lvs-schottky-diodes)) |
 | Salicide shorts (touching n+ / p+ diffusion; `verification/buttedchk.py`) | None. `verification/buttedtest.py` tests the check on five layouts with known answers |
 | 6LM-only layers (MetalTop 53/0, Via5 82/0) | 0 shapes |
 | Blocks (VCO, regulator, loop filter, chain + PA, TS_PFD, DAC cells incl. `E03_TRKDAC`, `E03_TRKSEN`, `E03_DACR4`, `E03_VTN4`) | DRC 0 (variant D) and LVS unique each |
@@ -343,11 +350,11 @@ settles at a lower VCTRL with nearly the same dynamics.
    makes the DAC full scale follow VDD_VCO (`E03_TRKDAC`). With the extracted DAC partition, the data runs' codes and
    VDD_VCO held at each corner's channel-37 value (`sim/signoff/trkpex.py`): **0.480 at FF/−40, 0.507 at SS/50**,
    TT/27 and TT/50 about 0.50–0.52 (rough: their RF response is not an accepted value), df2/df1 0.92, all bits decoded.
-   VTUNE before the packet is unchanged (within 0.8 mV). **Confirmed by the data runs on the submitted file: 0.49 – 0.51 at all
+   VTUNE before the packet is unchanged (within 0.8 mV). **Confirmed by the data runs on the file of 2026-12-31: 0.49 – 0.51 at all
    four corners** ([results](../docs/extraction_correction.md#data-transmission)).
-4. **FF cycle slip** seen once in the earlier 6-metal FF closed loop: the phase detector's DN output fired twice in one cycle. The lock runs of the submitted
-   file do not show it: once the loop is close to channel 37, every cycle has exactly one UP and one DN pulse at all four corners (`sim/lock/dnup.py`; 258 cycles at FF/−40).
-5. **Lock time.** On the submitted file the loop locks at all four corners, 220 µs (FF/−40) to 1.1 ms (SS/50) after reset ([results](../docs/extraction_correction.md#pll-lock)).
+4. **FF cycle slip** seen once in the earlier 6-metal FF closed loop: the phase detector's DN output fired twice in one cycle. The lock runs of the file of
+   2026-12-31 do not show it: once the loop is close to channel 37, every cycle has exactly one UP and one DN pulse at all four corners (`sim/lock/dnup.py`; 258 cycles at FF/−40).
+5. **Lock time.** On the file of 2026-12-31 the loop locks at all four corners, 220 µs (FF/−40) to 1.1 ms (SS/50) after reset ([results](../docs/extraction_correction.md#pll-lock)).
    The pump has to charge the loop filter, to a higher voltage on a slower chip. Runs on earlier layouts, with the old capacitances: from a 1.60 V precharge the TT loop
    settles on a ~50 µs tail (±50 kHz projected at ~365 µs), FF/−40 stays within ±150 kHz from about 0.36 ms after reset, and SS/50 needs about 0.9 ms just to reach
    channel 37 (that run ended at 1 ms).
@@ -393,6 +400,8 @@ settles at a lower VCTRL with nearly the same dynamics.
      [power-up simulations](../docs/extraction_correction.md#power-up) show them for the first 2 µs.
    * The ground at the PA moves 0.3–0.85 V peak to peak against the board.
    * No full-length run of this layout yet.
+10. **Noise of the VCO.** Its small transistors make −92 to −96 dBc/Hz at 1 MHz from the carrier. Together with the regulator, a simple receiver loses an estimated 1 – 8 % of the 128-bit packets at TT
+    and SS and half of them at FF/−40 ([estimate](../docs/vco_supply.md)). Less noise needs larger transistors in the ring.
 
 
 
@@ -401,12 +410,12 @@ settles at a lower VCTRL with nearly the same dynamics.
 | Path | Contents |
 |---|---|
 | `gds/A01_topcell.gds` | Tapeout GDS (self-contained, 0/0 frame) |
-| `spice/` | [Schematic netlists](spice/README.md) of the chip and its 18 blocks, used for LVS by the root `lvs_config.json`; the converter for the digital blocks; function tests |
+| `spice/` | [Schematic netlists](spice/README.md) of the chip and its 19 blocks, used for LVS by the root `lvs_config.json`; the converter for the digital blocks; function tests |
 | `layout/` | Build, route, check and export scripts. `lm.py` holds the stack settings (gf180mcuD, 5LM, variant D, magic tech); `route5.py` is the 5LM top-level router; `export_e03.py` writes the tapeout folder; `lm5/` holds the 5LM tech, check scripts, block netlists and pin table; `trk/` holds the tracking-DAC cells and the edit of the 791335c layout |
 | `pex/` | gf180mcuD RC extractions of the 5LM layout: `RF_PART` (VCO, chain + PA, prescaler, regulator, bias + routing) and `LOOP_PART` (TS_PFD, charge pump, bias, regulator, loop filter, glue_a, glue_b + routing) |
 | `macros/glue/` | glue_a / glue_b RTL, LibreLane configs and hardened GDS / LEF / netlists |
 | `macros/ble_tx_uart/` | Gate-level netlist and RTL of [the `ble_tx_uart` version in the chip](macros/ble_tx_uart/README.md) |
-| `sim/` | `chip5/` pins-only full chip, `tx_tt/` RF corners, `lock/` lock and cold start, `sta_uart/` UART timing at 3.3 V, `bars/` RF runs with the board at the pins: inductance and bond wires (`tt27_*`, layout 4ca4131), decoupling capacitor (`decap_*_results.txt`), `signoff/` corner tests that passed on the earlier layout 3d9ad43 (Monte Carlo, settled tuning, data, DC), and what did not |
+| `sim/` | `chip5/` pins-only full chip, `tx_tt/` RF corners, `lock/` lock and cold start, `sta_uart/` UART timing at 3.3 V, `bars/` RF runs with the board at the pins: inductance and bond wires (`tt27_*`, layout 4ca4131), decoupling capacitor (`decap_*_results.txt`), `signoff/` corner tests that passed on the earlier layout 3d9ad43 (Monte Carlo, settled tuning, data, DC), and what did not, `vco_supply/` supply current and regulator noise (2027-01-01) |
 | `doc/` | Layout renders of the first 5-metal version, 2026-11-28 (`E03_5LM.png`, `E03_5LM_m4m5.png`). The submitted layout is in [docs/plots/](../docs/plots/README.md#chip-layout) |
 
 The scripts ran in the IIC-OSIC-TOOLS container with absolute paths: the design folder at

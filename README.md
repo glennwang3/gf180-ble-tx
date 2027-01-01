@@ -24,7 +24,8 @@ DAC, an RF buffer chain with the PA device, and the UART/modulator. The PLL bloc
 |---|---|
 | [docs/signoff_record.md](docs/signoff_record.md) | Checksums, versions, check results, device list and open items. **E03 is not signed off yet** |
 | [docs/signoff_tests.md](docs/signoff_tests.md) | Every sign-off test (layout, PLL and RF, data transmission, DAC mismatch, pad to pad, supply current), the layout it ran on and its result |
-| [docs/plots/](docs/plots/README.md) | Plots of the submitted layout, as PNG and PDF: data transmission, prescaler and divider, VCO, phase detector and charge pump, PLL cold start, DAC and the chip layout. Also the earlier GLayout VCO designs |
+| [docs/plots/](docs/plots/README.md) | Plots as PNG and PDF: data transmission, prescaler and divider, VCO, phase detector and charge pump, PLL cold start, DAC and the chip layout. Also the earlier GLayout VCO designs |
+| [docs/vco_supply.md](docs/vco_supply.md) | The last change of the layout (2027-01-01): supply wires and noise of the VCO's regulator, with the tests |
 | [docs/integration_notes.md](docs/integration_notes.md) | For the Chip 13 integrator: block `EV2`, pads, the LVS fix and currents |
 | [docs/reproduce.md](docs/reproduce.md) | How to repeat the chip checks from a clone (`scripts/verify_e03.sh`) |
 | [docs/test_plan.md](docs/test_plan.md) | Chip test plan. Its tools are in [test/](test/README.md) |
@@ -91,15 +92,14 @@ block has a GDS and an extracted SPICE netlist. Details are in
   detector's feedback when `reset_n` rises: low or open = the on-chip divider (the pin then outputs the 1 MHz
   divider clock), held high = the pin itself drives the feedback input.
 - **Checks:** DRC (variant D) finds no layout or antenna errors with the October 2025 rules or with the newest ones
-  (`b3eb7dd8`, 2026-12-15), and Magic DRC shows no real errors. Fill and density are left to the organizers. With this repository's magic tech file, LVS against the schematic netlists in [`build/spice/`](build/spice/README.md) matches uniquely (23,425 devices, 12,850 nets). The PDK's
+  (`b3eb7dd8`, 2026-12-15), and Magic DRC shows no real errors. Fill and density are left to the organizers. With this repository's magic tech file, LVS against the schematic netlists in [`build/spice/`](build/spice/README.md) matches uniquely (23,428 devices, 12,850 nets). The PDK's
   own file does not read the two Schottky diodes correctly ([details](docs/integration_notes.md#lvs-schottky-diodes)). The root [`lvs_config.json`](lvs_config.json) points at `build/gds/A01_topcell.gds`.
 - **Calibre DRC:** the organizers' second run (on c029088) left 40 results in this block, from two rules. The layout is changed for both, and our
   look-alike checks find nothing left. Calibre has not been run on the current file yet ([docs/calibre_drc.md](docs/calibre_drc.md)).
-- **Sign-off simulations:** **the post-layout results before 2026-12-31 are not valid.** Their capacitances were wrong, and the layout was changed
-  after they were corrected ([docs/extraction_correction.md](docs/extraction_correction.md)). With the right values the RF part works at all four corners: it
-  divides by 33 and gives −0.38 dBm (SS/50) to +3.37 dBm (FF/−40) into 100 Ω. Data transmission (index 0.49 – 0.51,
-  every bit right), prescaler range, power-up, PLL lock (after 220 µs to 1.1 ms) and DAC mismatch pass at all four corners too. Monte Carlo of the RF part, supply corners and pad to pad
-  have to be repeated.
+- **Sign-off simulations:** **the post-layout results before 2026-12-31 are not valid** ([docs/extraction_correction.md](docs/extraction_correction.md)). With the right capacitances, RF output,
+  data transmission, prescaler range, power-up, PLL lock, DAC mismatch and RF mismatch passed at all four corners on the file of 2026-12-31. That file still had too much noise on the VCO's supply. On
+  2027-01-01 the supply wires and the VCO's regulator were changed ([docs/vco_supply.md](docs/vco_supply.md)). RF output was repeated and passes: +0.1 dBm (SS/50) to
+  +3.5 dBm (FF/−40) into 100 Ω. **Power-up and PLL lock are still running on the new file**, and data transmission and pad to pad have not been repeated.
 - **After PEX (earlier layouts):** BLE channel 37 is reached at TT/27 (+3.7 dBm), FF/−40 (+0.2 dBm), TT/125 (+3.8 dBm) and SS/85
   (+3.3 dBm). A pins-only DC run of the whole extracted chip gives VTUNE 1.20 V. With the on-chip 1 MHz reference
   the TT loop locks onto channel 37 without lost cycles, within 3.2 MHz at 160 µs (±50 kHz projected at ~365 µs),

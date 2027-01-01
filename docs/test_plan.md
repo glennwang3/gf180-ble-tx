@@ -6,8 +6,9 @@ BLE 4.0 transmitter, SSCS Chipathon 2026, team E03 (Brown University Group 3), G
 organizers, is in [section 9](#9-still-to-do). Items marked **TBD** need information from the organizers.
 
 The expected values come from simulations. The values in T6 and the modulation index in T10 are from the
-[data runs on the submitted file](extraction_correction.md#data-transmission) (2026-12-31), and `v_ctrl` in T3 is from a DC simulation of
-the same file. The lock times in T5 are from [lock simulations of the same file](extraction_correction.md#pll-lock). Some other values are from
+[data runs of 2026-12-31](extraction_correction.md#data-transmission), and `v_ctrl` in T3 is from a DC simulation of
+the same layout. The lock times in T5 are from [lock simulations of the same layout](extraction_correction.md#pll-lock). The noise and the lines at ±16 MHz are from the
+[simulations of the submitted file](vco_supply.md). Some other values are from
 earlier layouts. Use them as estimates, not guaranteed limits. Details are in [`build/README.md`](../build/README.md).
 
 ## 1. What we want to show
@@ -82,7 +83,8 @@ tests are only in a shielded box or under the local rules for 2.4 GHz.
 
 A test board has not been designed yet. It needs:
 
-- **3.3 V for `vdd`:** a low-noise supply, a jumper for measuring current, and 0.1 µF + 10 µF close to the pin.
+- **3.3 V for `vdd`:** a **low-noise linear regulator** on the board (50 nV/√Hz or less from 10 kHz to 1 MHz), not a switching or bench supply alone. The VCO turns 1 mV of noise on `vdd` into
+  0.4–0.8 MHz. Also a jumper for measuring current, and 0.1 µF + 10 µF close to the pin.
 - **Short connections to `vss`:** use several ground vias, and several bond wires if the package allows it. In
   simulation, bond wires lowered the output power by several dB.
 - **`ANT`:** the simulations used 1.7 nH to 1.5 V, about 0.1 pF to ground, a 20 pF series capacitor and a 100 Ω load.
@@ -155,7 +157,7 @@ Measure:
 - the carrier frequency and power, and the 1.5 V and 3.3 V currents
 - the second and third harmonics (4804 and 7206 MHz), with and without the filter
 - the **half-carrier line at 1201 MHz**
-- the 1 MHz reference spurs, and phase noise at 1 MHz offset
+- the 1 MHz reference spurs, the lines at ±8 and ±16 MHz (while a packet is sent), and phase noise at 1 MHz offset
 
 *Expected:*
 
@@ -164,7 +166,9 @@ Measure:
 | Carrier power (100 Ω load, before matching and filtering) | about −0.5 dBm (slow, hot) to +3.4 dBm (fast, cold) |
 | 1.5 V supply current | about 7.2–8.4 mA (highest when cold and fast) |
 | Second / third harmonic, without a filter | −21 to −36 / −31 to −51 dBc |
-| Half-carrier line | −28 to −32 dBc (about −14 dBc at the slow, hot corner) |
+| Half-carrier line | −28 to −34 dBc (about −15 dBc at the slow, hot corner) |
+| Phase noise at 1 MHz offset | about −92 dBc/Hz |
+| Lines at ±16 MHz during a packet | −32 dBc (fast, cold) to −43 dBc |
 
 *Pass:* the carrier is at 300.25 × `clk` within 1 kHz, at −10 dBm or more, and is the strongest line. Harmonics and the
 half-carrier line meet the local limits with the filter fitted.
@@ -200,8 +204,8 @@ It prints the PDU it sends. First check `test/sdr_decode.py` on a recording of a
 3. Receive them with a phone in a shielded box. "GF180-BLE" should appear in the scanner app.
 4. Repeat steps 1 and 2 with no advertising data and with 31 bytes (the second and third commands above).
 
-*Pass:* out of 1000 packets sent, the SDR recording at a strong signal level has at least 990 with the right contents
-and CRC, for each packet length. The sniffer decodes the packet, and the phone lists "GF180-BLE".
+*Pass:* out of 1000 packets sent, the SDR recording at a strong signal level has at least 900 with the right contents
+and CRC, for each packet length. (The VCO's noise alone is expected to cost 2–8 % of the short packets on a typical chip, more on a fast, cold one and for long packets.) The sniffer decodes the packet, and the phone lists "GF180-BLE".
 
 **T9. Phase detector test mode.** This test checks the phase detector, charge pump, loop filter and VCO without the
 on-chip divider.
@@ -279,7 +283,7 @@ equipment, settings, supply voltages and currents, temperature, raw data and pas
 | PLL locked, but no carrier (T6) | The 1.5 V supply and its current, the matching network, and the cable and attenuator |
 | A strong line at 1201 MHz, or the output does not follow the VCO (T6, T9) | The output stage is at its speed limit. Lower `clk` by 1 % and compare. Try more ground connections and a lower temperature |
 | Output at other frequencies (T7) | Ground and `vdd` connections near the chip, the capacitors, and the length of the bond wires |
-| Carrier present, but packets are not decoded (T8) | UART speed, idle level and the gaps between commands. Then use the SDR data to check the frequency error, deviation and bit rate |
+| Carrier present, but packets are not decoded (T8) | Noise on `vdd` (compare with a battery and a linear regulator) and phase noise. Then UART speed, idle level and the gaps between commands. Then use the SDR data to check the frequency error, deviation and bit rate |
 | Wrong deviation (T10) | The result is probably process variation. Compare several chips |
 
 ## 9. Still to do

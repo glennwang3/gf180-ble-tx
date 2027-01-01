@@ -16,6 +16,23 @@ Results inside `E03`. The numbers of the first run come from its marker database
 | MSLOT.9d_OptionB | 0 | 39 | 0 / 39 / **0** |
 | IO.0_deck | not listed | 1 | – / 1 / **0** |
 
+## The current file (2027-01-01)
+
+The layout has changed twice since the clean-up below, for the [right capacitances](extraction_correction.md) and for the [supply of the VCO](vco_supply.md). Every check was repeated on the current file
+(md5 `dd77bfbc…`), with nothing to fix:
+
+| Check | Result |
+|---|---|
+| KLayout DRC (three versions of the rules), antenna, the organizers' DRC options, zero-area script | 0 errors; fill and density only with the newest rules (33) |
+| `calibre_checks.py` (the rules of both Calibre runs, raw file) | Nothing found in the block |
+| Second implementation of the design rules | 172 values, all within their limits |
+| Dimensions against c029088, the last layout Calibre checked | Nothing new is tighter than what Calibre accepted |
+| Latch-up: distance to the taps | Pass |
+| Magic DRC | The same six rules as before, all false errors |
+| LVS, flat and with the organizers' scripts, and their project audit | Unique match, no errors |
+
+The MIM capacitors of the new cell `E03_REG_CAPS` are contacted from above, as in the other blocks.
+
 ## Recheck and clean-up (2026-12-30)
 
 Two "zero-area geometry" errors were reported for the chip file, by the format of the message by the organizers' project audit. They were

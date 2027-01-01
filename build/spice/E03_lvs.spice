@@ -9,7 +9,8 @@ Xglue_a vdd vss clk FINE_CODE[0] FINE_CODE[1] FINE_CODE[2] FINE_CODE[3] FINE_COD
 Xglue_b vdd vss CFG[0] CFG[1] CFG[2] CFG[3] CFG[4] CFG[5] FB_1M clk_fdbk_CS clk_fdbk_IE clk_fdbk_IN clk_fdbk_OE clk_fdbk_OUT clk_fdbk_PD clk_fdbk_PDRV0 clk_fdbk_PDRV1 clk_fdbk_PU clk_fdbk_SL PRESCALED PRESCALED_N PFD_FB reset_n E03_e03_glue_b
 Xvco VTUNE VDD_VCO vss vdd vdd TAIL_BIAS RF_DRV1 CORE_CLK E03_Differential_VCO_LC
 Xtspfd REF_1M PFD_FB tspfd_UP UPB DN vdd vss E03_TS_PFD
-Xreg vdd VCTRL VDD_VCO vss E03_VCO_REG_L
+Xreg vdd VCTRL VDD_VCO vss reg_REF reg_FB E03_VCO_REG_L
+Xregcaps reg_REF reg_FB VDD_VCO vss E03_REG_CAPS
 Xlf VCTRL vss lf_LF_RZ E03_PLL_LF_L10
 Xchain RF_DRV1 vdd vss ANT chain_D1 E03_RF_CHAIN_PA
 Xbias vdd vss CP_IBIAS TAIL_BIAS E03_PLL_BIAS
