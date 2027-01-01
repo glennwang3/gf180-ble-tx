@@ -24,7 +24,7 @@ DAC, an RF buffer chain with the PA device, and the UART/modulator. The PLL bloc
 |---|---|
 | [docs/signoff_record.md](docs/signoff_record.md) | Checksums, versions, check results, device list and open items. **E03 is not signed off yet** |
 | [docs/signoff_tests.md](docs/signoff_tests.md) | Every sign-off test (layout, PLL and RF, data transmission, DAC mismatch, pad to pad, supply current), the layout it ran on and its result |
-| [docs/plots/](docs/plots/README.md) | Plots of the submitted layout, as PNG and PDF: data transmission, DAC, DAC mismatch and the chip layout |
+| [docs/plots/](docs/plots/README.md) | Plots of the submitted layout, as PNG and PDF: data transmission, prescaler and divider, VCO, phase detector and charge pump, DAC and the chip layout. Also the earlier GLayout VCO designs |
 | [docs/integration_notes.md](docs/integration_notes.md) | For the Chip 13 integrator: block `EV2`, pads, the LVS fix and currents |
 | [docs/reproduce.md](docs/reproduce.md) | How to repeat the chip checks from a clone (`scripts/verify_e03.sh`) |
 | [docs/test_plan.md](docs/test_plan.md) | Chip test plan. Its tools are in [test/](test/README.md) |
